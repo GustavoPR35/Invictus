@@ -12,8 +12,11 @@
 
 ## Professores responsáveis
 
-* [Nome completo do professor 1]
-* [Nome completo do professor 2]
+* Cristiane Neri Nobre
+* Cristiano Neves Rodrigues
+* Ilo Amy Saldanha Rivero
+* Pedro Henrique Ramos Costa
+* Rosilane Ribeiro da Mota
 
 ## Instruções de utilização
 
