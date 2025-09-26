@@ -1,31 +1,48 @@
 cff-version: 1.0.1
 message: Please cite this software using these metadata.
-title: 
+title: Invictus
 authors:
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names: 
-  - family-names: 
-    given-names:
+  - family-names: Castro Figueredo
+    given-names: Enzo
+  - family-names: Pereira Rodrigues
+    given-names: Gustavo
+  - family-names: Eduardo Dias Lopes
+    given-names: Rian
+  - family-names: Soares Ianinni
+    given-names: Rafael
+  - family-names: Victor Zevallos
+    given-names: Sirius
   - name-suffix: Professor
     affiliation: PUC Minas
-    family-names: 
-    given-names: 
+    family-names: Neri Nobre
+    given-names: Cristiane
   - name-suffix: Professor
     affiliation: PUC Minas
-    family-names: 
-    given-names: 
+    family-names: Neves Rodrigues
+    given-names: Cristiano
+  - name-suffix: Professor
+    affiliation: PUC Minas
+    family-names: Amy Saldanha Rivero
+    given-names: Ilo
+  - name-suffix: Professor
+    affiliation: PUC Minas
+    family-names: Henrique Ramos Costa
+    given-names: Pedro
+  - name-suffix: Professor
+    affiliation: PUC Minas
+    family-names: Ribeiro da Mota
+    given-names: Rosilane
 keywords:
-  - 
-  - 
-repository-code: 
+  - Dieta
+  - Exercícios
+  - Academia
+  - Saúde
+  - Treino
+  - Fitness
+  - Alimentação
+  - Nutrição
+  - Bem-estar
+repository-code: https://github.com/ICEI-PUC-Minas-CC-TI/plmg-cc-ti4-2025-2-g04-invictus
 license: CC-BY-4.0
 version: 1.0.0
 date-released: 2022-07-14
