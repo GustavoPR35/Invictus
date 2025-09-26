@@ -16,6 +16,10 @@ class AppTheme {
         foregroundColor: Colors.white,
       ),
     ),
+    unselectedWidgetColor: Color(0xAA303030),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: Color(0xFFF4EDE4),
+    ),
     textTheme: const TextTheme(
       bodyLarge: TextStyle(color: AppColors.textLight),
     ),
@@ -34,6 +38,10 @@ class AppTheme {
         backgroundColor: AppColors.primaryDark,
         foregroundColor: Colors.black,
       ),
+    ),
+    unselectedWidgetColor: Color(0xAAe8e8e8),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: Color(0xFF057BC1),
     ),
     textTheme: const TextTheme(bodyLarge: TextStyle(color: AppColors.textDark)),
   );

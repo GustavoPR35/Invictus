@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:invictus/app/pages/home_page.dart';
-import 'package:invictus/app/pages/login_page.dart';
 import 'package:invictus/core/theme/app_theme.dart';
 import 'package:invictus/presentation/managers/theme_manager.dart';
+import 'package:invictus/presentation/views/main_screen.dart';
 import 'package:provider/provider.dart';
 
 void main() {
@@ -25,11 +24,7 @@ class App extends StatelessWidget {
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
           themeMode: themeManager.themeMode,
-          initialRoute: "/",
-          routes: {
-            '/': (context) => const HomePage(),
-            '/login': (context) => const LoginPage(),
-          },
+          home: const MainScreen(),
         );
       },
     );
