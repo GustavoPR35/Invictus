@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:invictus/app/pages/dietas_page.dart';
 import 'package:invictus/app/pages/fichas_page.dart';
 import 'package:invictus/app/pages/home_page.dart';
+import 'package:invictus/app/pages/mais_page.dart';
+import 'package:invictus/presentation/widgets/navigation/custom_bottom_app_bar.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -16,6 +18,7 @@ class _MainScreenState extends State<MainScreen> {
     HomePage(),
     FichasPage(),
     DietasPage(),
+    MaisPage(),
   ];
 
   static const List<IconData> _icons = <IconData>[
@@ -23,6 +26,13 @@ class _MainScreenState extends State<MainScreen> {
     Icons.assignment,
     Icons.restaurant,
     Icons.more_horiz,
+  ];
+
+  static const List<String> _tooltips = <String>[
+    "Home",
+    "Fichas",
+    "Dietas",
+    "Mais opcoes",
   ];
 
   void _onItemTapped(int index) {
@@ -34,6 +44,9 @@ class _MainScreenState extends State<MainScreen> {
   Widget _navItem(int index, IconData icon, Color color, Color notSelected) {
     final isSelected = _selectedIndex == index;
     return IconButton(
+      iconSize: 24,
+      padding: EdgeInsets.zero,
+      tooltip: _tooltips[index],
       icon: Icon(icon),
       color: (isSelected && index < 3) ? color : notSelected,
       onPressed: () => _onItemTapped(index),
@@ -48,6 +61,7 @@ class _MainScreenState extends State<MainScreen> {
     final notSelected = Theme.of(context).unselectedWidgetColor;
     return Scaffold(
       body: Center(child: _widgetOptions.elementAt(_selectedIndex)),
+      extendBody: true,
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       floatingActionButton: FloatingActionButton(
         shape: RoundedRectangleBorder(
@@ -57,17 +71,32 @@ class _MainScreenState extends State<MainScreen> {
         child: Icon(Icons.add, color: textColor),
         onPressed: () {},
       ),
-      bottomNavigationBar: BottomAppBar(
-        color: navBarColor,
-        shape: const CircularNotchedRectangle(),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            _navItem(0, _icons[0], primaryColor, notSelected),
-            _navItem(1, _icons[1], primaryColor, notSelected),
-            _navItem(2, _icons[2], primaryColor, notSelected),
-            _navItem(3, _icons[3], primaryColor, notSelected),
-          ],
+      bottomNavigationBar: Container(
+        height: 48,
+        margin: EdgeInsets.only(left: 15, right: 15, bottom: 30),
+        child: ClipRRect(
+          borderRadius: BorderRadiusGeometry.circular(20),
+          child: CustomBottomAppBar(
+            height: 48,
+            positionInHorizontal: (0.0 - 15),
+            padding: EdgeInsets.zero,
+            color: navBarColor,
+            shape: const CircularNotchedRectangle(),
+            notchMargin: 10.0,
+            clipBehavior: Clip.antiAlias,
+            surfaceTintColor: Colors.transparent,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _navItem(0, _icons[0], primaryColor, notSelected),
+                _navItem(1, _icons[1], primaryColor, notSelected),
+                const SizedBox(width: 48),
+                _navItem(2, _icons[2], primaryColor, notSelected),
+                _navItem(3, _icons[3], primaryColor, notSelected),
+              ],
+            ),
+          ),
         ),
       ),
     );
