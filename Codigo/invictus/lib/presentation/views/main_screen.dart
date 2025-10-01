@@ -32,7 +32,7 @@ class _MainScreenState extends State<MainScreen> {
     "Home",
     "Fichas",
     "Dietas",
-    "Mais opcoes",
+    "Mais opções",
   ];
 
   void _onItemTapped(int index) {

@@ -1,13 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:invictus/auth_wrapper.dart';
 import 'package:invictus/core/theme/app_theme.dart';
+import 'package:invictus/presentation/viewmodels/login_viewmodel.dart';
 import 'package:invictus/presentation/managers/theme_manager.dart';
-import 'package:invictus/presentation/views/main_screen.dart';
+import 'package:invictus/presentation/viewmodels/onboarding_viewmodel.dart';
+import 'package:invictus/presentation/viewmodels/register_viewmodel.dart';
+import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:provider/provider.dart';
 
 void main() {
   runApp(
-    ChangeNotifierProvider(
-      create: (context) => ThemeManager(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (context) => ThemeManager()),
+        ChangeNotifierProvider(create: (context) => LoginViewModel()),
+        ChangeNotifierProvider(create: (context) => RegisterViewModel()),
+        ChangeNotifierProvider(create: (context) => UserViewModel()),
+        ChangeNotifierProvider(create: (context) => OnboardingViewModel()),
+      ],
       child: const App(),
     ),
   );
@@ -24,7 +34,7 @@ class App extends StatelessWidget {
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
           themeMode: themeManager.themeMode,
-          home: const MainScreen(),
+          home: const AuthWrapper(),
         );
       },
     );
