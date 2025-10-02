@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:invictus/core/theme/app_colors.dart';
+import 'package:invictus/presentation/widgets/week_calendar.dart';
 
 class DietasPage extends StatelessWidget {
   @override
@@ -6,11 +8,183 @@ class DietasPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const consumedCals = 1247;
+    const totalCals = 2100;
+    const carbs = 156;
+    const protein = 87;
+    const fats = 45;
+
     return Scaffold(
-      body: Center(
+      appBar: AppBar(centerTitle: true, title: const Text("Dietas")),
+      body: SingleChildScrollView(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [const Text("Dietas")],
+          children: [
+            // Week Calendar
+            WeekCalendar(
+              onDaySelected: (DateTime selectedDate) {
+                // Handle day selection
+              },
+            ),
+            // Existing content
+            Container(
+              padding: const EdgeInsets.all(16.0),
+              margin: const EdgeInsets.all(16.0),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color.fromRGBO(181, 241, 98, 1),
+                    Color.fromRGBO(16, 96, 124, 1),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(8.0),
+              ),
+              child: Column(
+                children: [
+                  // Total Calories
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        children: [
+                          Text(
+                            'Calorias Consumidas',
+                            style: TextStyle(
+                              color: AppColors.textLight,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 20,
+                            ),
+                          ),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                '$consumedCals',
+                                style: TextStyle(
+                                  color: AppColors.textLight,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 38,
+                                ),
+                              ),
+                              Text(
+                                '/',
+                                style: TextStyle(
+                                  color: AppColors.textLight,
+                                  fontSize: 20,
+                                ),
+                              ),
+
+                              Text(
+                                '$totalCals kcal',
+                                style: TextStyle(
+                                  color: AppColors.textLight,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      const SizedBox(width: 8),
+
+                      Container(
+                        padding: const EdgeInsets.all(30),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppColors.textLight,
+                            width: 2,
+                          ),
+                        ),
+                        child: Center(
+                          child: Text(
+                            '${(consumedCals / totalCals * 100).round()}%',
+                            style: TextStyle(
+                              color: AppColors.textLight,
+                              fontSize: 24,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 16),
+                  // Macronutrient breakdown
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        children: [
+                          Text(
+                            '${carbs}g',
+                            style: const TextStyle(
+                              color: AppColors.textLight,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          Text(
+                            'Carboidratos',
+                            style: const TextStyle(
+                              color: AppColors.textLight,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w300,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Column(
+                        children: [
+                          Text(
+                            '${protein}g',
+                            style: const TextStyle(
+                              color: AppColors.textLight,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          Text(
+                            'Proteínas',
+                            style: const TextStyle(
+                              color: AppColors.textLight,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w300,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Column(
+                        children: [
+                          Text(
+                            '${fats}g',
+                            style: const TextStyle(
+                              color: AppColors.textLight,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          Text(
+                            'Gorduras',
+                            style: const TextStyle(
+                              color: AppColors.textLight,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w300,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+
+          
+        
         ),
       ),
     );
