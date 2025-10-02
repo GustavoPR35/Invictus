@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:invictus/presentation/viewmodels/login_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
-import 'package:invictus/presentation/views/register_screen.dart';
+import 'package:invictus/presentation/views/register_screen_step_2.dart';
 import 'package:provider/provider.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -38,15 +38,12 @@ class _LoginScreenState extends State<LoginScreen> {
     final userViewModel = Provider.of<UserViewModel>(context, listen: false);
 
     return Scaffold(
-        appBar: AppBar(
+      appBar: AppBar(
         elevation: 3,
         centerTitle: true,
         title: Text(
           "Entrar",
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 22,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 22),
         ),
       ),
       body: Align(
@@ -60,8 +57,12 @@ class _LoginScreenState extends State<LoginScreen> {
             children: [
               const Text(
                 "Bem vindo de volta!",
-                style: TextStyle(fontSize: 40, fontWeight: FontWeight.bold, color: Color(0xFFCCFF00)),
-                textAlign: TextAlign.left, 
+                style: TextStyle(
+                  fontSize: 40,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFFCCFF00),
+                ),
+                textAlign: TextAlign.left,
               ),
               const SizedBox(height: 5),
               const Text(
@@ -83,9 +84,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   border: const OutlineInputBorder(),
                   labelText: "Senha",
                   suffixIcon: IconButton(
-                    icon: Icon(_obscurePassword
-                        ? Icons.visibility_off
-                        : Icons.visibility),
+                    icon: Icon(
+                      _obscurePassword
+                          ? Icons.visibility_off
+                          : Icons.visibility,
+                    ),
                     onPressed: () {
                       setState(() {
                         _obscurePassword = !_obscurePassword;
@@ -96,6 +99,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 obscureText: _obscurePassword,
                 onChanged: viewModel.setSenha,
               ),
+
               /// Lembrar-me e Esqueci a senha
               const SizedBox(height: 30),
               Row(
@@ -104,7 +108,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: CheckboxListTile(
                       contentPadding: EdgeInsets.zero,
                       dense: true,
-                      title: const Text("Lembrar-me", style: TextStyle(fontSize: 14)),
+                      title: const Text(
+                        "Lembrar-me",
+                        style: TextStyle(fontSize: 14),
+                      ),
                       value: _rememberMe,
                       onChanged: (value) {
                         setState(() {
@@ -148,6 +155,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       : const Text("Entrar"),
                 ),
               ),
+
               /// Alternativas de login
               const SizedBox(height: 50),
               Row(
@@ -180,7 +188,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const RegisterScreen(),
+                      builder: (context) => const RegisterScreenStep2(),
                     ),
                   );
                 },
@@ -189,14 +197,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   style: TextStyle(fontSize: 16),
                 ),
               ),
+
               /// Footer
               const SizedBox(height: 20),
               const Text(
                 "© 2025 Todos os direitos reservados.",
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey,
-                ),
+                style: TextStyle(fontSize: 12, color: Colors.grey),
                 textAlign: TextAlign.center,
               ),
             ],
