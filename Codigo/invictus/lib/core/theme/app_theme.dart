@@ -35,7 +35,7 @@ class AppTheme {
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.primaryDark,
+        backgroundColor: Color(0xFFCCFF00),
         foregroundColor: Colors.black,
       ),
     ),
@@ -43,6 +43,28 @@ class AppTheme {
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: Color(0xFF057BC1),
     ),
-    textTheme: const TextTheme(bodyLarge: TextStyle(color: AppColors.textDark)),
+    textTheme: const TextTheme(bodyLarge: TextStyle(color: AppColors.textDark),
+      displayLarge: TextStyle(   // Para o header "Entrar"
+        fontSize: 32,
+        fontWeight: FontWeight.bold,
+        color: Colors.black87,
+      ),
+      titleLarge: TextStyle(  // Para "Bem vindo de volta!"
+        fontSize: 18,
+        fontWeight: FontWeight.w600,
+        color: Colors.black87,
+      ),
+      titleSmall: TextStyle(  // Para "Entre na sua conta."
+        fontSize: 13,
+      ),
+      labelLarge: TextStyle(     // Texto dos botões, ex: "Entrar", "Cadastre-se"
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+        color: Colors.white,
+      ),
+      bodySmall: TextStyle(    // Texto menor, ex: footer copyright
+        fontSize: 12,
+      ),),
   );
+  
 }

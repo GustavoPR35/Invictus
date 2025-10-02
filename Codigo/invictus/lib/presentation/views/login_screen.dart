@@ -4,9 +4,15 @@ import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:invictus/presentation/views/register_screen.dart';
 import 'package:provider/provider.dart';
 
-class LoginScreen extends StatelessWidget {
-  @override
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  bool _obscurePassword = true;
+  bool _rememberMe = false;
 
   void _showErrorDialog(BuildContext context) {
     showDialog(
@@ -32,13 +38,38 @@ class LoginScreen extends StatelessWidget {
     final userViewModel = Provider.of<UserViewModel>(context, listen: false);
 
     return Scaffold(
-      body: Center(
+        appBar: AppBar(
+        elevation: 3,
+        centerTitle: true,
+        title: Text(
+          "Entrar",
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 22,
+          ),
+        ),
+      ),
+      body: Align(
+        alignment: Alignment(0, -0.6),
         child: Container(
-          width: 300,
+          width: 500,
           padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const Text(
+                "Bem vindo de volta!",
+                style: TextStyle(fontSize: 40, fontWeight: FontWeight.bold, color: Color(0xFFCCFF00)),
+                textAlign: TextAlign.left, 
+              ),
+              const SizedBox(height: 5),
+              const Text(
+                "Entre na sua conta.",
+                style: TextStyle(fontSize: 14, color: Color(0xFFD4D4D4)),
+                textAlign: TextAlign.left,
+              ),
+              const SizedBox(height: 70),
               TextField(
                 decoration: const InputDecoration(
                   border: OutlineInputBorder(),
@@ -48,14 +79,53 @@ class LoginScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               TextField(
-                decoration: const InputDecoration(
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  border: const OutlineInputBorder(),
                   labelText: "Senha",
+                  suffixIcon: IconButton(
+                    icon: Icon(_obscurePassword
+                        ? Icons.visibility_off
+                        : Icons.visibility),
+                    onPressed: () {
+                      setState(() {
+                        _obscurePassword = !_obscurePassword;
+                      });
+                    },
+                  ),
                 ),
-                obscureText: true,
+                obscureText: _obscurePassword,
                 onChanged: viewModel.setSenha,
               ),
+              /// Lembrar-me e Esqueci a senha
               const SizedBox(height: 30),
+              Row(
+                children: [
+                  Expanded(
+                    child: CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      title: const Text("Lembrar-me", style: TextStyle(fontSize: 14)),
+                      value: _rememberMe,
+                      onChanged: (value) {
+                        setState(() {
+                          _rememberMe = value ?? false;
+                        });
+                      },
+                      controlAffinity: ListTileControlAffinity.leading,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      // coloque ação de esqueceu senha aqui
+                    },
+                    child: const Text(
+                      "Esqueci a senha",
+                      style: TextStyle(fontSize: 14),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 40),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
@@ -78,7 +148,33 @@ class LoginScreen extends StatelessWidget {
                       : const Text("Entrar"),
                 ),
               ),
-              const SizedBox(height: 20),
+              /// Alternativas de login
+              const SizedBox(height: 50),
+              Row(
+                children: [
+                  Expanded(child: Divider(thickness: 1)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                    child: Text(
+                      "ou",
+                      style: TextStyle(color: Colors.grey[600], fontSize: 16),
+                    ),
+                  ),
+                  Expanded(child: Divider(thickness: 1)),
+                ],
+              ),
+              const SizedBox(height: 50),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  icon: Icon(Icons.account_circle, color: Colors.red[600]),
+                  label: const Text("Continuar com Google"),
+                  onPressed: () {
+                    // apenas simulação
+                  },
+                ),
+              ),
+              const SizedBox(height: 8),
               TextButton(
                 onPressed: () {
                   Navigator.push(
@@ -88,7 +184,20 @@ class LoginScreen extends StatelessWidget {
                     ),
                   );
                 },
-                child: const Text("Novo aqui? Criar conta"),
+                child: const Text(
+                  "Não tem uma conta? Cadastre-se.",
+                  style: TextStyle(fontSize: 16),
+                ),
+              ),
+              /// Footer
+              const SizedBox(height: 20),
+              const Text(
+                "© 2025 Todos os direitos reservados.",
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey,
+                ),
+                textAlign: TextAlign.center,
               ),
             ],
           ),
