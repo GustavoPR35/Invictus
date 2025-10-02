@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:invictus/presentation/viewmodels/login_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
-import 'package:invictus/presentation/views/register_screen.dart';
+import 'package:invictus/presentation/views/register_screen_step_2.dart';
 import 'package:provider/provider.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -188,7 +188,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const RegisterScreen(),
+                      builder: (context) => const RegisterScreenStep2(),
                     ),
                   );
                 },

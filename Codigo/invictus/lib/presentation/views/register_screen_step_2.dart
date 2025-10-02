@@ -3,14 +3,14 @@ import 'package:provider/provider.dart';
 import 'package:invictus/presentation/viewmodels/register_viewmodel.dart';
 import 'package:invictus/presentation/widgets/progress/custom_progress_bar.dart';
 
-class RegisterScreen extends StatefulWidget {
-  const RegisterScreen({super.key});
+class RegisterScreenStep2 extends StatefulWidget {
+  const RegisterScreenStep2({super.key});
 
   @override
-  State<RegisterScreen> createState() => _RegisterScreenState();
+  State<RegisterScreenStep2> createState() => _RegisterScreenStep2State();
 }
 
-class _RegisterScreenState extends State<RegisterScreen> {
+class _RegisterScreenStep2State extends State<RegisterScreenStep2> {
   void _showErrorDialog(BuildContext context, String message) {
     showDialog(
       context: context,
