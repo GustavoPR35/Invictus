@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:invictus/presentation/viewmodels/login_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:invictus/presentation/views/register_screen.dart';
+import 'package:invictus/presentation/views/register_screen_step_2.dart';
 import 'package:provider/provider.dart';
 
 // ... imports inalterados
@@ -111,7 +112,10 @@ class _LoginScreenState extends State<LoginScreen> {
                 decoration: const InputDecoration(
                   border: OutlineInputBorder(),
                   labelText: "E-mail",
+                  fillColor: Color(0xFFD4D4D4),
+                  labelStyle: TextStyle(color: Color(0xFFD4D4D4)),
                 ),
+              
                 onChanged: viewModel.setEmail,
               ),
               const SizedBox(height: 20),
@@ -119,6 +123,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 decoration: InputDecoration(
                   border: const OutlineInputBorder(),
                   labelText: "Senha",
+                  fillColor: Color(0xFFD4D4D4),
+                  labelStyle: TextStyle(color: Color(0xFFD4D4D4)),
                   suffixIcon: IconButton(
                     icon: Icon(
                       _obscurePassword
@@ -145,7 +151,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       dense: true,
                       title: const Text(
                         "Lembrar-me",
-                        style: TextStyle(fontSize: 14),
+                        style: TextStyle(fontSize: 14, color: Color(0xFFD4D4D4)),
                       ),
                       value: _rememberMe,
                       onChanged: (value) {
@@ -170,7 +176,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 40),
               SizedBox(
                 width: 300,
-                height: 50,
+                height: 43,
                 child: ElevatedButton(
                   onPressed: viewModel.isLoading
                       ? null
@@ -185,10 +191,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: viewModel.isLoading
                       ? const SizedBox(
                           width: 40,
-                          height: 80,
+                          height: 70,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text("Entrar", style: TextStyle(fontSize: 24)),
+                      : const Text("Entrar", style: TextStyle(fontSize: 22)),
                 ),
               ),
 
@@ -200,7 +206,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 8.0),
                     child: Text(
                       "ou",
-                      style: TextStyle(color: Colors.grey[600], fontSize: 16),
+                      style: TextStyle(color: Color(0xFFD4D4D4), fontSize: 16),
                     ),
                   ),
                   const Expanded(child: Divider(thickness: 1)),
@@ -208,19 +214,24 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 50),
 
-              // Botão Google com bordas levemente arredondadas
               OutlinedButton.icon(
-                icon: const Icon(Icons.account_circle, color: Colors.white),
+                icon: const Icon(Icons.account_circle, color: Color(0xFFD4D4D4)),
                 label: const Text("Continuar com Google"),
-                onPressed: () {},
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const RegisterScreenStep2(),
+                    ),
+                  );},
                 style: OutlinedButton.styleFrom(
-                  fixedSize: const Size(500, 50), // mantém a sua largura/altura
+                  fixedSize: const Size(500, 50), 
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8), // leve arredondamento
+                    borderRadius: BorderRadius.circular(8), 
                   ),
-                  side: const BorderSide(color: Colors.white),
+                  side: const BorderSide(color: Color(0xFFD4D4D4)),
                   alignment: Alignment.center,
-                  backgroundColor: const Color.fromARGB(255, 47, 54, 70),
+                  backgroundColor: const Color.fromARGB(255, 53, 60, 77),
                 ),
               ),
 
@@ -243,7 +254,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       color: Colors.white, // cor padrão herdada do tema/contraste
                     ),
                     children: const [
-                      TextSpan(text: "Não tem uma conta? "),
+                      TextSpan(text: "Não tem uma conta? ", style: TextStyle(color: Color(0xFFD4D4D4))),
                       TextSpan(
                         text: "Cadastre-se.",
                         style: TextStyle(
