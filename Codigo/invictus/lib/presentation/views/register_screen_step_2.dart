@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:invictus/presentation/viewmodels/register_viewmodel.dart';
 import 'package:invictus/presentation/widgets/progress/custom_progress_bar.dart';
+import 'package:invictus/presentation/views/register_screen_step_3.dart';
 
 class RegisterScreenStep2 extends StatefulWidget {
   const RegisterScreenStep2({super.key});
@@ -97,11 +98,10 @@ class _RegisterScreenStep2State extends State<RegisterScreenStep2> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 SizedBox(
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       // Circulo com o coraçãozinho
                       Container(
@@ -134,7 +134,14 @@ class _RegisterScreenStep2State extends State<RegisterScreenStep2> {
                       ),
                       SizedBox(height: 10),
                       ElevatedButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const RegisterScreenStep3(),
+                            ),
+                          );
+                        },
                         style: ButtonStyle(
                           backgroundColor: WidgetStateProperty.all<Color>(
                             const Color(0xFF868A92),
@@ -240,11 +247,18 @@ class _RegisterScreenStep2State extends State<RegisterScreenStep2> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 30),
+                const SizedBox(height: 15),
+                Text('Sexo'),
+                const SizedBox(height: 10),
                 Row(
                   children: [
                     Expanded(
                       child: GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            _genero = 'm';
+                          });
+                        },
                         child: Container(
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
@@ -282,6 +296,11 @@ class _RegisterScreenStep2State extends State<RegisterScreenStep2> {
                     const SizedBox(width: 20),
                     Expanded(
                       child: GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            _genero = 'f';
+                          });
+                        },
                         child: Container(
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
@@ -320,21 +339,19 @@ class _RegisterScreenStep2State extends State<RegisterScreenStep2> {
                 ),
                 const SizedBox(height: 30),
                 SizedBox(
-                  width: 350,
+                  width: double.infinity,
                   height: 50,
                   child: ElevatedButton(
                     onPressed: viewModel.isLoading
                         ? null
-                        : () async {
-                            final success = await viewModel.register();
-                            if (!success) {
-                              _showErrorDialog(
-                                context,
-                                'Preencha todos os campos corretamente.',
-                              );
-                            } else {
-                              Navigator.pop(context);
-                            }
+                        : () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const RegisterScreenStep3(),
+                              ),
+                            );
                           },
                     child: viewModel.isLoading
                         ? const SizedBox(
@@ -352,11 +369,14 @@ class _RegisterScreenStep2State extends State<RegisterScreenStep2> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                const Text(
-                  "© 2025 Todos os direitos reservados.",
-                  style: TextStyle(fontSize: 12, color: Colors.grey),
-                  textAlign: TextAlign.center,
-                ),
+                const SizedBox(
+                  width: double.infinity,
+                  child: Text(
+                    "© 2025 Todos os direitos reservados.",
+                    style: TextStyle(fontSize: 12, color: Colors.grey),
+                    textAlign: TextAlign.center,
+                  ),
+                )
               ],
             ),
           ),
@@ -388,6 +408,11 @@ class _ObjectiveCardStatefulState extends State<_ObjectiveCardStateful> {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      onTap: () {
+        setState(() {
+          _selected = !_selected;
+        });
+      },
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
