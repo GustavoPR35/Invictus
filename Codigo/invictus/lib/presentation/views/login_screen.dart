@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:invictus/presentation/viewmodels/login_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
-import 'package:invictus/presentation/views/register_screen_step_2.dart';
+import 'package:invictus/presentation/views/register_screen.dart';
 import 'package:provider/provider.dart';
+
+// ... imports inalterados
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -41,35 +43,69 @@ class _LoginScreenState extends State<LoginScreen> {
       appBar: AppBar(
         elevation: 3,
         centerTitle: true,
-        title: Text(
+        title: const Text(
           "Entrar",
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 22),
         ),
       ),
+
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: Color.fromARGB(31, 255, 255, 255), 
+              width: 0.5,      
+            ),
+          ),
+        ),
+        child: BottomAppBar(
+          elevation: 0,
+          color: Colors.transparent,
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8.0),
+              child: Text(
+                "© 2025 Todos os direitos reservados.",
+                style: const TextStyle(fontSize: 12, color: Colors.grey),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+        ),
+      ),
+
       body: Align(
-        alignment: Alignment(0, -0.6),
+        alignment: const Alignment(0, -0.6),
         child: Container(
           width: 500,
           padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const Text(
-                "Bem vindo de volta!",
-                style: TextStyle(
-                  fontSize: 40,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFFCCFF00),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: const Text(
+                  "Bem Vindo de volta!",
+                  style: TextStyle(
+                    fontSize: 40,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFFCCFF00),
+                  ),
+                  textAlign: TextAlign.left,
                 ),
-                textAlign: TextAlign.left,
               ),
               const SizedBox(height: 5),
-              const Text(
-                "Entre na sua conta.",
-                style: TextStyle(fontSize: 14, color: Color(0xFFD4D4D4)),
-                textAlign: TextAlign.left,
+              Align(
+                alignment: Alignment.centerLeft,
+                child: const Text(
+                  "Entre na sua conta.",
+                  style: TextStyle(fontSize: 14, color: Color(0xFFD4D4D4)),
+                  textAlign: TextAlign.left,
+                ),
               ),
+
               const SizedBox(height: 70),
               TextField(
                 decoration: const InputDecoration(
@@ -100,7 +136,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 onChanged: viewModel.setSenha,
               ),
 
-              /// Lembrar-me e Esqueci a senha
               const SizedBox(height: 30),
               Row(
                 children: [
@@ -119,12 +154,11 @@ class _LoginScreenState extends State<LoginScreen> {
                         });
                       },
                       controlAffinity: ListTileControlAffinity.leading,
+                      checkColor: const Color(0xFF373F50),
                     ),
                   ),
                   TextButton(
-                    onPressed: () {
-                      // coloque ação de esqueceu senha aqui
-                    },
+                    onPressed: () {},
                     child: const Text(
                       "Esqueci a senha",
                       style: TextStyle(fontSize: 14),
@@ -132,9 +166,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ],
               ),
+
               const SizedBox(height: 40),
               SizedBox(
-                width: double.infinity,
+                width: 300,
+                height: 50,
                 child: ElevatedButton(
                   onPressed: viewModel.isLoading
                       ? null
@@ -148,19 +184,18 @@ class _LoginScreenState extends State<LoginScreen> {
                         },
                   child: viewModel.isLoading
                       ? const SizedBox(
-                          width: 20,
-                          height: 20,
+                          width: 40,
+                          height: 80,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text("Entrar"),
+                      : const Text("Entrar", style: TextStyle(fontSize: 24)),
                 ),
               ),
 
-              /// Alternativas de login
               const SizedBox(height: 50),
               Row(
                 children: [
-                  Expanded(child: Divider(thickness: 1)),
+                  const Expanded(child: Divider(thickness: 1)),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8.0),
                     child: Text(
@@ -168,42 +203,57 @@ class _LoginScreenState extends State<LoginScreen> {
                       style: TextStyle(color: Colors.grey[600], fontSize: 16),
                     ),
                   ),
-                  Expanded(child: Divider(thickness: 1)),
+                  const Expanded(child: Divider(thickness: 1)),
                 ],
               ),
               const SizedBox(height: 50),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  icon: Icon(Icons.account_circle, color: Colors.red[600]),
-                  label: const Text("Continuar com Google"),
-                  onPressed: () {
-                    // apenas simulação
-                  },
+
+              // Botão Google com bordas levemente arredondadas
+              OutlinedButton.icon(
+                icon: const Icon(Icons.account_circle, color: Colors.white),
+                label: const Text("Continuar com Google"),
+                onPressed: () {},
+                style: OutlinedButton.styleFrom(
+                  fixedSize: const Size(500, 50), // mantém a sua largura/altura
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8), // leve arredondamento
+                  ),
+                  side: const BorderSide(color: Colors.white),
+                  alignment: Alignment.center,
+                  backgroundColor: const Color.fromARGB(255, 47, 54, 70),
                 ),
               ),
-              const SizedBox(height: 8),
+
+              const SizedBox(height: 50),
+
+              // "cadastre-se" em verde
               TextButton(
                 onPressed: () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const RegisterScreenStep2(),
+                      builder: (context) => const RegisterScreen(),
                     ),
                   );
                 },
-                child: const Text(
-                  "Não tem uma conta? Cadastre-se.",
-                  style: TextStyle(fontSize: 16),
+                child: RichText(
+                  text: TextSpan(
+                    style: const TextStyle(
+                      fontSize: 16,
+                      color: Colors.white, // cor padrão herdada do tema/contraste
+                    ),
+                    children: const [
+                      TextSpan(text: "Não tem uma conta? "),
+                      TextSpan(
+                        text: "Cadastre-se.",
+                        style: TextStyle(
+                          color: Color(0xFFCCFF00), // apenas esta parte em verde
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-
-              /// Footer
-              const SizedBox(height: 20),
-              const Text(
-                "© 2025 Todos os direitos reservados.",
-                style: TextStyle(fontSize: 12, color: Colors.grey),
-                textAlign: TextAlign.center,
               ),
             ],
           ),
