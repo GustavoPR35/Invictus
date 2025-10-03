@@ -41,6 +41,10 @@ class _RegisterScreenStep2State extends State<RegisterScreenStep2> {
     final String stepText = 'Passo $step de $totalSteps';
     final String percentText = '${(progressValue * 100).round()}%';
     final onboardingViewModel = Provider.of<OnboardingViewModel>(context);
+    final primaryColor = Theme.of(context).primaryColor;
+    final onPrimaryColor = Theme.of(context).colorScheme.onPrimary;
+    final textColor = Theme.of(context).textTheme.bodyLarge!.color;
+    final backgroundColor = Theme.of(context).colorScheme.surface;
     final userViewModel = Provider.of<UserViewModel>(context, listen: false);
     return Scaffold(
       appBar: AppBar(
@@ -114,9 +118,9 @@ class _RegisterScreenStep2State extends State<RegisterScreenStep2> {
                           color: Color(0xFFCCFF00),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.favorite, // coração
-                          color: Color(0xFF373F50),
+                          color: backgroundColor,
                           size: 28,
                         ),
                       ),
@@ -182,23 +186,20 @@ class _RegisterScreenStep2State extends State<RegisterScreenStep2> {
                   decoration: InputDecoration(
                     border: OutlineInputBorder(),
                     labelText: "Peso atual",
-                    labelStyle: TextStyle(color: Color(0xFFA3A3A3)),
+                    labelStyle: TextStyle(color: primaryColor),
                     suffixText: 'kg',
                     suffixStyle: TextStyle(color: Color(0xFFA3A3A3)),
                     filled: true,
-                    fillColor: Color(0xFF303A4F),
+                    fillColor: backgroundColor,
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide(
-                        color: Color(0xFF1F2C4C),
-                        width: 2,
+                        color: primaryColor,
+                        width: 1,
                       ), // change color here
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(
-                        color: Color(0xFFA3A3A3),
-                        width: 2,
-                      ),
+                      borderSide: BorderSide(color: primaryColor, width: 2),
                     ),
                   ),
                 ),
@@ -207,23 +208,20 @@ class _RegisterScreenStep2State extends State<RegisterScreenStep2> {
                   decoration: InputDecoration(
                     border: OutlineInputBorder(),
                     labelText: "Altura",
-                    labelStyle: TextStyle(color: Color(0xFFA3A3A3)),
+                    labelStyle: TextStyle(color: primaryColor),
                     suffixText: 'cm',
                     suffixStyle: TextStyle(color: Color(0xFFA3A3A3)),
                     filled: true,
-                    fillColor: Color(0xFF303A4F),
+                    fillColor: backgroundColor,
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide(
-                        color: Color(0xFF1F2C4C),
-                        width: 2,
+                        color: primaryColor,
+                        width: 1,
                       ), // change color here
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(
-                        color: Color(0xFFA3A3A3),
-                        width: 2,
-                      ),
+                      borderSide: BorderSide(color: primaryColor, width: 2),
                     ),
                   ),
                 ),
@@ -232,21 +230,18 @@ class _RegisterScreenStep2State extends State<RegisterScreenStep2> {
                   decoration: InputDecoration(
                     border: OutlineInputBorder(),
                     labelText: "Idade",
-                    labelStyle: TextStyle(color: Color(0xFFA3A3A3)),
+                    labelStyle: TextStyle(color: primaryColor),
                     filled: true,
-                    fillColor: Color(0xFF303A4F),
+                    fillColor: backgroundColor,
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide(
-                        color: Color(0xFF1F2C4C),
-                        width: 2,
+                        color: primaryColor,
+                        width: 1,
                       ), // change color here
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(
-                        color: Color(0xFFA3A3A3),
-                        width: 2,
-                      ),
+                      borderSide: BorderSide(color: primaryColor, width: 2),
                     ),
                   ),
                 ),
@@ -265,24 +260,19 @@ class _RegisterScreenStep2State extends State<RegisterScreenStep2> {
                         child: Container(
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: Color(0xFF303A4F),
+                            color: backgroundColor,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: Color(0xFF212F4C),
-                              width: 1.6,
-                            ),
+                            border: Border.all(color: primaryColor, width: 1),
                           ),
                           child: Column(
                             children: [
-                              Icon(Icons.male, color: Color(0xFFA3A3A3)),
+                              Icon(Icons.male, color: textColor),
                               Text(
                                 'Masculino',
-                                style: TextStyle(color: Color(0xFFA3A3A3)),
+                                style: TextStyle(color: textColor),
                               ),
                               Radio<String>(
-                                fillColor: WidgetStateProperty.all(
-                                  Color(0xFFA3A3A3),
-                                ),
+                                fillColor: WidgetStateProperty.all(textColor),
                                 value: 'm',
                                 groupValue: _genero,
                                 onChanged: (String? value) {
@@ -307,24 +297,19 @@ class _RegisterScreenStep2State extends State<RegisterScreenStep2> {
                         child: Container(
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: Color(0xFF303A4F),
+                            color: backgroundColor,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: Color(0xFF212F4C),
-                              width: 1.6,
-                            ),
+                            border: Border.all(color: primaryColor, width: 1),
                           ),
                           child: Column(
                             children: [
-                              Icon(Icons.female, color: Color(0xFFA3A3A3)),
+                              Icon(Icons.female, color: textColor),
                               Text(
                                 'Feminino',
-                                style: TextStyle(color: Color(0xFFA3A3A3)),
+                                style: TextStyle(color: textColor),
                               ),
                               Radio<String>(
-                                fillColor: WidgetStateProperty.all(
-                                  Color(0xFFA3A3A3),
-                                ),
+                                fillColor: WidgetStateProperty.all(textColor),
                                 value: 'f',
                                 groupValue: _genero,
                                 onChanged: (String? value) {
@@ -410,6 +395,11 @@ class _ObjectiveCardStatefulState extends State<_ObjectiveCardStateful> {
 
   @override
   Widget build(BuildContext context) {
+    final primaryColor = Theme.of(context).primaryColor;
+    final surfaceColor = Theme.of(context).colorScheme.surface;
+    final textColor = Theme.of(context).textTheme.bodyLarge!.color;
+    final unselectedWidget = Theme.of(context).unselectedWidgetColor;
+    final backgroundColor = Theme.of(context).colorScheme.surface;
     return GestureDetector(
       onTap: () {
         setState(() {
@@ -419,9 +409,9 @@ class _ObjectiveCardStatefulState extends State<_ObjectiveCardStateful> {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Color(0xFF303A4F),
+          color: backgroundColor,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Color(0xFF212F4C), width: 1.6),
+          border: Border.all(color: primaryColor, width: 1),
         ),
         child: Row(
           children: [
@@ -429,10 +419,10 @@ class _ObjectiveCardStatefulState extends State<_ObjectiveCardStateful> {
               width: 45,
               height: 45,
               decoration: BoxDecoration(
-                color: Color(0xFFA3A3A3),
+                color: unselectedWidget,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(widget.icon, color: Color(0xFF303A4F)),
+              child: Icon(widget.icon, color: backgroundColor),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -441,19 +431,19 @@ class _ObjectiveCardStatefulState extends State<_ObjectiveCardStateful> {
                 children: [
                   Text(
                     widget.title,
-                    style: TextStyle(fontSize: 16, color: Color(0xFFD3D3D3)),
+                    style: TextStyle(fontSize: 16, color: textColor),
                   ),
                   Text(
                     widget.subtitle,
-                    style: TextStyle(fontSize: 13, color: Color(0xFFA3A3A3)),
+                    style: TextStyle(fontSize: 13, color: primaryColor),
                   ),
                 ],
               ),
             ),
             Checkbox(
               value: _selected,
-              checkColor: Colors.black,
-              activeColor: Color(0xFFCCFF00),
+              checkColor: surfaceColor,
+              activeColor: primaryColor,
               shape: RoundedRectangleBorder(
                 // Pra ficar um círculo
                 borderRadius: BorderRadius.circular(10),
