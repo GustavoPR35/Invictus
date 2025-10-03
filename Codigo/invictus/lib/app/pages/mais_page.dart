@@ -139,6 +139,24 @@ class _MaisPageState extends State<MaisPage> {
             onTap: () {},
           ),
 
+          // Grupo: Social
+          _SectionHeader(title: 'Social'),
+          _NavTile(
+            iconBg: Colors.grey.shade800,
+            icon: Icons.people,
+            title: 'Amigos',
+            subtitle: 'Lista de amigos',
+            onTap: () {},
+          ),
+          _DividerLine(color: dividerColor),
+          _NavTile(
+            iconBg: Colors.grey.shade800,
+            icon: Icons.leaderboard,
+            title: 'Leaderboard',
+            subtitle: 'Tabela de streaks',
+            onTap: () {},
+          ),
+
           // Grupo: Preferências
           _SectionHeader(title: 'Preferências'),
           Consumer<ThemeManager>(
