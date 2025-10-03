@@ -25,6 +25,8 @@ class LoginViewModel extends ChangeNotifier {
     _isLoading = false;
     final success = verificarCredenciais();
     if (success) {
+      setEmail("");
+      setSenha("");
       isAuthenticated.value = true;
     }
     notifyListeners();
