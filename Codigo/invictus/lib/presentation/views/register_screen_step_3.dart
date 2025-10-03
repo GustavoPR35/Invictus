@@ -148,7 +148,7 @@ class _RegisterScreenStep3State extends State<RegisterScreenStep3> {
                 ),
                 const SizedBox(height: 30),
                 Text('Quantas vezes você irá praticar a atividade?'),
-                const SizedBox(height: 20),
+                const SizedBox(height: 10),
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
@@ -157,20 +157,41 @@ class _RegisterScreenStep3State extends State<RegisterScreenStep3> {
                     border: Border.all(color: Color(0xFF212F4C), width: 1.6),
                   ),
                   child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      Expanded(
-                        child: Container(
-                          padding: const EdgeInsets.all(20),
-                          decoration: BoxDecoration(
-                            color: Color(0xFF194D65),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text('D', textAlign: TextAlign.center,),
-                        ),
-                      ),
+                      _DaySelectorItemStateful(day: 'D'),
+                      _DaySelectorItemStateful(day: 'S'),
+                      _DaySelectorItemStateful(day: 'T'),
+                      _DaySelectorItemStateful(day: 'Q'),
+                      _DaySelectorItemStateful(day: 'Q'),
+                      _DaySelectorItemStateful(day: 'S'),
+                      _DaySelectorItemStateful(day: 'S'),
                     ],
                   ),
                 ),
+                const SizedBox(height: 30),
+                Text('Atividade preferida'),
+                TextField(
+                  decoration: InputDecoration(
+                    border: OutlineInputBorder(),
+                    filled: true,
+                    fillColor: Color(0xFF303A4F),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(
+                        color: Color(0xFF1F2C4C),
+                        width: 2,
+                      ), // change color here
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderSide: BorderSide(
+                        color: Color(0xFFA3A3A3),
+                        width: 2,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 30),
                 SizedBox(
                   width: double.infinity,
                   height: 50,
@@ -214,6 +235,53 @@ class _RegisterScreenStep3State extends State<RegisterScreenStep3> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _DaySelectorItemStateful extends StatefulWidget {
+  final String day;
+
+  const _DaySelectorItemStateful({
+    required this.day
+  });
+
+  @override
+  _DaySelectorItemStatefulState createState() => _DaySelectorItemStatefulState();
+}
+
+class _DaySelectorItemStatefulState extends State<_DaySelectorItemStateful> {
+  bool _selected = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _selected = !_selected;
+        });
+      },
+      child: Container(
+        width: 50,
+        height: 50,
+        margin: const EdgeInsets.symmetric(horizontal: 4),
+        decoration: BoxDecoration(
+          color: _selected ? Color(0xFF1781A6) : Color(0xFF194D65),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              widget.day,
+              style: TextStyle(
+                color: _selected ? Colors.white : Colors.grey.shade400,
+                fontWeight: _selected ? FontWeight.bold : FontWeight.normal,
+              ),
+            )
+          ],
+        ),
+      )
     );
   }
 }
