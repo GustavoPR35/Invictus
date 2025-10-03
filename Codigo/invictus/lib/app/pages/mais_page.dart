@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:invictus/presentation/managers/theme_manager.dart';
+import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:provider/provider.dart';
+import 'package:invictus/presentation/views/login_screen.dart';
 
 class MaisPage extends StatefulWidget {
   const MaisPage({super.key});
@@ -18,6 +20,7 @@ class _MaisPageState extends State<MaisPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final dividerColor = theme.dividerColor.withValues(alpha: 0.3);
+    UserViewModel userViewModel = Provider.of<UserViewModel>(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -224,7 +227,10 @@ class _MaisPageState extends State<MaisPage> {
             icon: Icons.logout,
             title: 'Sair da conta',
             titleColor: Colors.red,
-            onTap: () {},
+            onTap: () {
+              userViewModel.setLoggedIn(false);
+              Navigator.pop(context);
+            },
           ),
           const SizedBox(height: 8),
         ],
