@@ -9,7 +9,7 @@ class AppTheme {
       primary: AppColors.primaryLight,
       secondary: Color(0xFFB9F562),
       surface: AppColors.backgroundLight,
-      onPrimary: AppColors.textLight,
+      onPrimary: AppColors.onPrimaryLight,
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
@@ -33,7 +33,7 @@ class AppTheme {
       primary: AppColors.primaryDark,
       surface: AppColors.backgroundDark,
       secondary: Color(0xFFCCFF00),
-      onPrimary: Color(0xFFCCFF00),
+      onPrimary: AppColors.onPrimaryDark,
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
@@ -45,34 +45,6 @@ class AppTheme {
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: Color(0xFF1F2738),
     ),
-    textTheme: const TextTheme(
-      bodyLarge: TextStyle(color: AppColors.textDark),
-      displayLarge: TextStyle(
-        // Para o header "Entrar"
-        fontSize: 32,
-        fontWeight: FontWeight.bold,
-        color: Colors.black87,
-      ),
-      titleLarge: TextStyle(
-        // Para "Bem vindo de volta!"
-        fontSize: 18,
-        fontWeight: FontWeight.w600,
-        color: Colors.black87,
-      ),
-      titleSmall: TextStyle(
-        // Para "Entre na sua conta."
-        fontSize: 13,
-      ),
-      labelLarge: TextStyle(
-        // Texto dos botões, ex: "Entrar", "Cadastre-se"
-        fontSize: 16,
-        fontWeight: FontWeight.w600,
-        color: Colors.white,
-      ),
-      bodySmall: TextStyle(
-        // Texto menor, ex: footer copyright
-        fontSize: 12,
-      ),
-    ),
+    textTheme: const TextTheme(bodyLarge: TextStyle(color: AppColors.textDark)),
   );
 }

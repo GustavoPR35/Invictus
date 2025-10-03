@@ -40,7 +40,8 @@ class _LoginScreenState extends State<LoginScreen> {
     final viewModel = Provider.of<LoginViewModel>(context, listen: true);
     final userViewModel = Provider.of<UserViewModel>(context, listen: false);
     final primaryColor = Theme.of(context).primaryColor;
-    final textColor = Theme.of(context).colorScheme.onPrimary;
+    final onPrimaryColor = Theme.of(context).colorScheme.onPrimary;
+    final textColor = Theme.of(context).textTheme.bodyLarge!.color;
     final backgroundColor = Theme.of(context).colorScheme.surface;
 
     return Scaffold(
@@ -96,7 +97,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: TextStyle(
                       fontSize: 40,
                       fontWeight: FontWeight.bold,
-                      color: textColor,
+                      color: onPrimaryColor,
                     ),
                     textAlign: TextAlign.left,
                   ),
@@ -106,7 +107,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     "Entre na sua conta.",
-                    style: TextStyle(fontSize: 14, color: primaryColor),
+                    style: TextStyle(fontSize: 14, color: textColor),
                     textAlign: TextAlign.left,
                   ),
                 ),
@@ -116,8 +117,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   decoration: InputDecoration(
                     border: OutlineInputBorder(),
                     labelText: "E-mail",
-                    fillColor: primaryColor,
-                    labelStyle: TextStyle(color: primaryColor),
+                    fillColor: textColor,
+                    labelStyle: TextStyle(color: textColor),
                   ),
 
                   onChanged: viewModel.setEmail,
@@ -127,8 +128,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   decoration: InputDecoration(
                     border: const OutlineInputBorder(),
                     labelText: "Senha",
-                    fillColor: primaryColor,
-                    labelStyle: TextStyle(color: primaryColor),
+                    fillColor: textColor,
+                    labelStyle: TextStyle(color: textColor),
                     suffixIcon: IconButton(
                       icon: Icon(
                         _obscurePassword
@@ -155,7 +156,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         dense: true,
                         title: Text(
                           "Lembrar-me",
-                          style: TextStyle(fontSize: 14, color: primaryColor),
+                          style: TextStyle(fontSize: 14, color: textColor),
                         ),
                         value: _rememberMe,
                         onChanged: (value) {
@@ -164,7 +165,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           });
                         },
                         controlAffinity: ListTileControlAffinity.leading,
-                        checkColor: const Color(0xFF373F50),
+                        checkColor: backgroundColor,
                       ),
                     ),
                     TextButton(
@@ -245,9 +246,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   onPressed: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) => const RegisterScreen(),
-                      ),
+                      MaterialPageRoute(builder: (context) => RegisterScreen()),
                     );
                   },
                   child: RichText(
@@ -265,7 +264,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         TextSpan(
                           text: "Cadastre-se.",
                           style: TextStyle(
-                            color: primaryColor, // apenas esta parte em verde
+                            color: onPrimaryColor, // apenas esta parte em verde
                             fontWeight: FontWeight.w600,
                           ),
                         ),
