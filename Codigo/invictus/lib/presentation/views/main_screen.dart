@@ -23,14 +23,14 @@ class _MainScreenState extends State<MainScreen> {
 
   static const List<IconData> _icons = <IconData>[
     Icons.home,
-    Icons.assignment,
+    Icons.fitness_center,
     Icons.restaurant,
     Icons.more_horiz,
   ];
 
   static const List<String> _tooltips = <String>[
     "Home",
-    "Fichas",
+    "Treinos",
     "Dietas",
     "Mais opções",
   ];
