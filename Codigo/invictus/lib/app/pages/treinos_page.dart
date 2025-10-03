@@ -3,15 +3,62 @@ import 'package:invictus/core/theme/app_colors.dart';
 import 'package:invictus/presentation/viewmodels/onboarding_viewmodel.dart';
 import 'package:invictus/presentation/widgets/week_calendar.dart';
 import 'package:invictus/presentation/widgets/progress/custom_progress_bar.dart';
+import 'package:invictus/presentation/widgets/exercise_list.dart';
+import 'package:invictus/core/models/exercise.dart';
 import 'package:provider/provider.dart';
 
-class TreinosPage extends StatelessWidget {
+class TreinosPage extends StatefulWidget {
   @override
   const TreinosPage({super.key});
 
   @override
+  State<TreinosPage> createState() => _TreinosPageState();
+}
+
+class _TreinosPageState extends State<TreinosPage> {
+  late List<Exercise> exercises;
+
+  @override
+  void initState() {
+    super.initState();
+    exercises = [
+      Exercise(
+        name: 'Aquecimento',
+        details: '5 min • Esteira',
+        status: ExerciseStatus.completed,
+      ),
+      Exercise(
+        name: 'Supino Reto',
+        details: '3 x 12 • 60kg',
+        status: ExerciseStatus.completed,
+      ),
+      Exercise(
+        name: 'Supino Inclinado',
+        details: '3 x 10 • 50kg',
+        status: ExerciseStatus.completed,
+      ),
+      Exercise(
+        name: 'Flexão de Braço',
+        details: '3 x 15 • Peso corporal',
+        status: ExerciseStatus.inProgress,
+      ),
+      Exercise(
+        name: 'Tríceps Pulley',
+        details: '3 x 12 • 30kg',
+        status: ExerciseStatus.pending,
+      ),
+    ];
+  }
+
+  void _handleExerciseStatusChanged(int index, ExerciseStatus newStatus) {
+    setState(() {
+      exercises[index].status = newStatus;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    const treino = (
+    final treino = (
       title: 'Treino de Força',
       focus: 'Membros Superiores',
       duration: 45, // in minutes
@@ -221,7 +268,16 @@ class TreinosPage extends StatelessWidget {
                 ),
               ),
             ),
-            // Food List
+
+            // Exercise List
+            ExerciseList(
+              title: 'Lista de Exercícios',
+              exercises: exercises,
+              onExerciseTap: (exercise) {
+                // Handle exercise tap
+              },
+              onStatusChanged: _handleExerciseStatusChanged,
+            ),
           ],
         ),
       ),
