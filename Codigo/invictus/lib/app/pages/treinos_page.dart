@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:invictus/core/theme/app_colors.dart';
+import 'package:invictus/presentation/viewmodels/onboarding_viewmodel.dart';
+import 'package:invictus/presentation/widgets/week_calendar.dart';
+import 'package:invictus/presentation/widgets/progress/custom_progress_bar.dart';
+import 'package:provider/provider.dart';
 
 class TreinosPage extends StatelessWidget {
   @override
@@ -6,11 +11,218 @@ class TreinosPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const treino = (
+      title: 'Treino de Força',
+      focus: 'Membros Superiores',
+      duration: 45, // in minutes
+      calories: 320, // estimated calories burned
+      streak: 2,
+    );
+
+    final int step = 3;
+    final int totalSteps = 5;
+    final double progressValue = step / totalSteps;
+    final int duration = treino.duration;
+
+    final String stepText = '$step/$totalSteps exercícios';
+    final String percentText = '${(progressValue * 100).round()}% completo';
+    final onboardingViewModel = Provider.of<OnboardingViewModel>(context);
+
     return Scaffold(
-      body: Center(
+      appBar: AppBar(centerTitle: true, title: const Text("Dietas")),
+      body: SingleChildScrollView(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [const Text("Treinos")],
+          children: [
+            // Existing content
+            Container(
+              padding: const EdgeInsets.all(16.0),
+              margin: const EdgeInsets.all(16.0),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color.fromRGBO(16, 96, 124, 1),
+                    Color.fromRGBO(181, 241, 98, 1),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(8.0),
+              ),
+              child: Column(
+                children: [
+                  // Total Calories
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Plano Atual',
+                            style: TextStyle(
+                              color: AppColors.textLight,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 20,
+                            ),
+                          ),
+                          Text(
+                            '${treino.title}',
+                            style: TextStyle(
+                              color: AppColors.textLight,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 16,
+                            ),
+                          ),
+                          Text(
+                            '${treino.focus}',
+                            style: TextStyle(
+                              color: AppColors.textLight,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(width: 8),
+
+                      // Streak
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Theme.of(
+                            context,
+                          ).disabledColor.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          "Semana ${treino.streak}/12",
+                          style: TextStyle(
+                            color: AppColors.textLight,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 16),
+                  // Macronutrient breakdown
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.timer,
+                            color: AppColors.textLight,
+                            size: 16,
+                          ),
+                          Text(
+                            '${treino.duration} min',
+                            style: const TextStyle(
+                              color: AppColors.textLight,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w300,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.local_fire_department,
+                            color: AppColors.textLight,
+                            size: 16,
+                          ),
+                          Text(
+                            '${treino.calories} kcal',
+                            style: const TextStyle(
+                              color: AppColors.textLight,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w300,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+
+            PreferredSize(
+              preferredSize: const Size.fromHeight(56.0),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16.0,
+                  vertical: 8.0,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Progresso de hoje',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          stepText,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    // barra de progresso customizada:
+                    CustomProgressBar(
+                      value: progressValue,
+                      height: 6,
+                      backgroundColor: Colors.grey.shade700,
+                      fillColor: const Color(0xFFCCFF00),
+                      borderRadius: 6,
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '$duration min restantes',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          percentText,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            // Food List
+          ],
         ),
       ),
     );
