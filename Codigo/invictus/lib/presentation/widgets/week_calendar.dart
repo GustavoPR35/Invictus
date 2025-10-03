@@ -131,19 +131,19 @@ class _WeekCalendarState extends State<WeekCalendar> {
                                         ?.resolve({}) ??
                                     Theme.of(context).primaryColor
                               : Colors.transparent,
-                          border: isToday && !isSelected
+                          border: isToday
                               ? Border.all(
                                   color: Theme.of(context).primaryColor,
-                                  width: 2,
+                                  width: 1,
                                 )
                               : null,
                         ),
                         child: Center(
                           child: Text(
-                            '${day.day}',
+                            '${day.day < 10 ? '0${day.day}' : day.day}',
                             style: TextStyle(
                               fontSize: 16,
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.w300,
                               color: isSelected
                                   ? Theme.of(context)
                                             .elevatedButtonTheme
