@@ -1,0 +1,109 @@
+import 'package:flutter/material.dart';
+import 'package:invictus/app/pages/dietas_page.dart';
+import 'package:invictus/app/pages/treinos_page.dart';
+import 'package:invictus/app/pages/home_page.dart';
+import 'package:invictus/app/pages/mais_page.dart';
+import 'package:invictus/presentation/widgets/navigation/custom_bottom_app_bar.dart';
+
+class MainScreen extends StatefulWidget {
+  const MainScreen({super.key});
+
+  @override
+  State<MainScreen> createState() => _MainScreenState();
+}
+
+class _MainScreenState extends State<MainScreen> {
+  int _selectedIndex = 0;
+  static List<Widget> _widgetOptions = <Widget>[
+    HomePage(),
+    TreinosPage(),
+    DietasPage(),
+    MaisPage(),
+  ];
+
+  static const List<IconData> _icons = <IconData>[
+    Icons.home,
+    Icons.fitness_center,
+    Icons.restaurant,
+    Icons.more_horiz,
+  ];
+
+  static const List<String> _tooltips = <String>[
+    "Home",
+    "Treinos",
+    "Dietas",
+    "Mais opções",
+  ];
+
+  void _onItemTapped(int index) {
+    if(index == 3){
+      Navigator.push(context, MaterialPageRoute(builder: (context) => MaisPage()));
+    } else {
+      setState(() {
+      _selectedIndex = index;
+      });
+    }
+  }
+
+  Widget _navItem(int index, IconData icon, Color color, Color notSelected) {
+    final isSelected = _selectedIndex == index;
+    return IconButton(
+      iconSize: 24,
+      padding: EdgeInsets.zero,
+      tooltip: _tooltips[index],
+      icon: Icon(icon),
+      color: (isSelected && index < 3) ? color : notSelected,
+      onPressed: () => _onItemTapped(index),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final primaryColor = Theme.of(context).colorScheme.primary;
+    final secondaryColor = Theme.of(context).colorScheme.secondary;
+    final navBarColor = Theme.of(context).navigationBarTheme.backgroundColor;
+    final textColor = Theme.of(context).colorScheme.surface;
+    final notSelected = Theme.of(context).unselectedWidgetColor;
+    return Scaffold(
+      body: Center(child: _widgetOptions.elementAt(_selectedIndex)),
+      extendBody: true,
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: FloatingActionButton(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadiusGeometry.circular(90),
+        ),
+        backgroundColor: secondaryColor,
+        child: Icon(Icons.add, color: textColor),
+        onPressed: () {},
+      ),
+      bottomNavigationBar: Container(
+        height: 48,
+        margin: EdgeInsets.only(left: 15, right: 15, bottom: 15),
+        child: ClipRRect(
+          borderRadius: BorderRadiusGeometry.circular(20),
+          child: CustomBottomAppBar(
+            height: 48,
+            positionInHorizontal: (0.0 - 15),
+            padding: EdgeInsets.zero,
+            color: navBarColor,
+            shape: const CircularNotchedRectangle(),
+            notchMargin: 10.0,
+            clipBehavior: Clip.antiAlias,
+            surfaceTintColor: Colors.transparent,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _navItem(0, _icons[0], primaryColor, notSelected),
+                _navItem(1, _icons[1], primaryColor, notSelected),
+                const SizedBox(width: 48),
+                _navItem(2, _icons[2], primaryColor, notSelected),
+                _navItem(3, _icons[3], primaryColor, notSelected),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

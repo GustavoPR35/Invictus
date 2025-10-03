@@ -1,9 +1,8 @@
 # Invictus
 
-[Escreva um ou dois  parágrafo resumindo o objetivo do seu projeto.]
+O _**Invictus**_ propõe ser uma solução _"tudo em um"_ focada em promover um estilo de vida mais saudável de forma simplificada: com o propósito de auxiliar na organização de treinos e dietas, o _**Invictus**_ ajuda o usuário a continuar engajado em uma jornada linear de saúde.
 
 ## Alunos integrantes da equipe
-
 * Enzo Castro Figueredo
 * Gustavo Pereira Rodrigues
 * Rian Eduardo Dias Lopes
@@ -11,7 +10,6 @@
 * Sirius Victor Zevallos
 
 ## Professores responsáveis
-
 * Cristiane Neri Nobre
 * Cristiano Neves Rodrigues
 * Ilo Amy Saldanha Rivero
