@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:invictus/core/theme/app_colors.dart';
 import 'package:invictus/presentation/widgets/week_calendar.dart';
 import 'package:invictus/presentation/widgets/food_list.dart';
 import 'package:invictus/core/models/food_item.dart';
@@ -15,7 +14,13 @@ class DietasPage extends StatelessWidget {
     const carbs = 156;
     const protein = 87;
     const fats = 45;
-
+    final primary = Theme.of(context).colorScheme.primary;
+    final secondary = Theme.of(context).colorScheme.secondary;
+    final surfaceContainerColor = Theme.of(
+      context,
+    ).colorScheme.surfaceContainer;
+    final surfaceColor = Theme.of(context).colorScheme.surface;
+    final textColor = Theme.of(context).textTheme.bodyLarge!.color;
     // Sample food data
     final List<FoodItem> breakfastFoods = [
       const FoodItem(
@@ -81,7 +86,7 @@ class DietasPage extends StatelessWidget {
                           Text(
                             'Calorias Consumidas',
                             style: TextStyle(
-                              color: AppColors.textLight,
+                              color: textColor,
                               fontWeight: FontWeight.w600,
                               fontSize: 20,
                             ),
@@ -92,7 +97,7 @@ class DietasPage extends StatelessWidget {
                               Text(
                                 '$consumedCals',
                                 style: TextStyle(
-                                  color: AppColors.textLight,
+                                  color: textColor,
                                   fontWeight: FontWeight.w600,
                                   fontSize: 38,
                                 ),
@@ -100,7 +105,7 @@ class DietasPage extends StatelessWidget {
                               Text(
                                 '/',
                                 style: TextStyle(
-                                  color: AppColors.textLight,
+                                  color: textColor,
                                   fontSize: 20,
                                 ),
                               ),
@@ -108,7 +113,7 @@ class DietasPage extends StatelessWidget {
                               Text(
                                 '$totalCals kcal',
                                 style: TextStyle(
-                                  color: AppColors.textLight,
+                                  color: textColor,
                                   fontSize: 16,
                                 ),
                               ),
@@ -119,19 +124,16 @@ class DietasPage extends StatelessWidget {
                       const SizedBox(width: 8),
 
                       Container(
-                        padding: const EdgeInsets.all(30),
+                        padding: EdgeInsets.all(30),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          border: Border.all(
-                            color: AppColors.textLight,
-                            width: 2,
-                          ),
+                          border: Border.all(color: textColor!, width: 2),
                         ),
                         child: Center(
                           child: Text(
                             '${(consumedCals / totalCals * 100).round()}%',
                             style: TextStyle(
-                              color: AppColors.textLight,
+                              color: textColor,
                               fontSize: 24,
                               fontWeight: FontWeight.w500,
                             ),
@@ -150,16 +152,16 @@ class DietasPage extends StatelessWidget {
                         children: [
                           Text(
                             '${carbs}g',
-                            style: const TextStyle(
-                              color: AppColors.textLight,
+                            style: TextStyle(
+                              color: textColor,
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
                           Text(
                             'Carboidratos',
-                            style: const TextStyle(
-                              color: AppColors.textLight,
+                            style: TextStyle(
+                              color: textColor,
                               fontSize: 12,
                               fontWeight: FontWeight.w300,
                             ),
@@ -170,16 +172,16 @@ class DietasPage extends StatelessWidget {
                         children: [
                           Text(
                             '${protein}g',
-                            style: const TextStyle(
-                              color: AppColors.textLight,
+                            style: TextStyle(
+                              color: textColor,
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
                           Text(
                             'Proteínas',
-                            style: const TextStyle(
-                              color: AppColors.textLight,
+                            style: TextStyle(
+                              color: textColor,
                               fontSize: 12,
                               fontWeight: FontWeight.w300,
                             ),
@@ -190,16 +192,16 @@ class DietasPage extends StatelessWidget {
                         children: [
                           Text(
                             '${fats}g',
-                            style: const TextStyle(
-                              color: AppColors.textLight,
+                            style: TextStyle(
+                              color: textColor,
                               fontSize: 14,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
                           Text(
                             'Gorduras',
-                            style: const TextStyle(
-                              color: AppColors.textLight,
+                            style: TextStyle(
+                              color: textColor,
                               fontSize: 12,
                               fontWeight: FontWeight.w300,
                             ),

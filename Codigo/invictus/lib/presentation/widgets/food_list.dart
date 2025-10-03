@@ -9,10 +9,14 @@ class FoodList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final primaryColor = Theme.of(context).primaryColor;
+    final onPrimaryColor = Theme.of(context).colorScheme.onPrimary;
+    final textColor = Theme.of(context).textTheme.bodyLarge!.color;
+    final backgroundColor = Theme.of(context).colorScheme.surface;
     return Container(
       margin: const EdgeInsets.only(left: 16.0, right: 16.0),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
+        color: backgroundColor,
         borderRadius: BorderRadius.circular(12.0),
         boxShadow: [
           BoxShadow(
