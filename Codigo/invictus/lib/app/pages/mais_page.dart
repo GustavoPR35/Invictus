@@ -1,18 +1,373 @@
 import 'package:flutter/material.dart';
+import 'package:invictus/presentation/managers/theme_manager.dart';
+import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
+import 'package:provider/provider.dart';
 
-class MaisPage extends StatelessWidget {
-  @override
+class MaisPage extends StatefulWidget {
   const MaisPage({super.key});
+  @override
+  State<MaisPage> createState() => _MaisPageState();
+}
 
+class _MaisPageState extends State<MaisPage> {
+  bool notifPush = false;
+  bool altoContraste = false;
+  bool talkBack = false;
+  bool gestosSimplificados = false;
+  
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final dividerColor = theme.dividerColor.withValues(alpha: 0.3);
+    UserViewModel userViewModel = Provider.of<UserViewModel>(context);
+
     return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [const Text("Mais opções")],
+      appBar: AppBar(
+        title: const Text('Configurações'),
+        centerTitle: true,
+      ),
+
+      // Rodapé com linha acima
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: dividerColor, width: 0.5)),
+        ),
+        child: const BottomAppBar(
+          elevation: 0,
+          color: Colors.transparent,
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: 8.0),
+              child: Text(
+                '© 2025 Todos os direitos reservados',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12, color: Colors.grey),
+              ),
+            ),
+          ),
+        ),
+      ),
+
+      body: ListView(
+        children: [
+          // Header perfil
+          Container(
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: dividerColor)),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              children: [
+                const CircleAvatar(
+                  radius: 20,
+                  backgroundImage: NetworkImage('https://picsum.photos/seed/pic/200'),
+                ),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Administrador',
+                          style: TextStyle(fontWeight: FontWeight.w600)),
+                      SizedBox(height: 2),
+                      Text('admin@admin.com',
+                          style: TextStyle(color: Colors.grey)),
+                      SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Icon(Icons.verified, size: 16, color: Colors.blue),
+                          SizedBox(width: 4),
+                          Text('Conta verificada',
+                              style: TextStyle(color: Colors.blue)),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                TextButton(
+                  onPressed: () {},
+                  child: const Text('Editar perfil'),
+                ),
+              ],
+            ),
+          ),
+
+          // Grupo: Perfil
+          _SectionHeader(title: 'Perfil'),
+          _NavTile(
+            iconBg: Colors.grey.shade800,
+            icon: Icons.badge_outlined,
+            title: 'Nome exibido',
+            subtitle: 'Administrador',
+            onTap: () {},
+          ),
+          _DividerLine(color: dividerColor),
+          _NavTile(
+            iconBg: Colors.grey.shade800,
+            icon: Icons.email_outlined,
+            title: 'Email',
+            subtitle: 'admin@admin.com',
+            onTap: () {},
+          ),
+          _DividerLine(color: dividerColor),
+          _NavTile(
+            iconBg: Colors.grey.shade800,
+            icon: Icons.wc_outlined,
+            title: 'Gênero',
+            subtitle: 'Masculino',
+            onTap: () {},
+          ),
+          _DividerLine(color: dividerColor),
+          _NavTile(
+            iconBg: Colors.grey.shade800,
+            icon: Icons.record_voice_over_outlined,
+            title: 'Pronomes',
+            subtitle: 'Ele/dele',
+            onTap: () {},
+          ),
+
+          // Grupo: Preferências
+          _SectionHeader(title: 'Preferências'),
+          Consumer<ThemeManager>(
+            builder: (context, manager, _) {
+              final temaAtual = manager.themeSelected();
+              return ListTile(
+                leading: _IconBadge(icon: Icons.color_lens_outlined, bg: Colors.indigo.shade800),
+                title: const Text('Tema', style: TextStyle(fontWeight: FontWeight.w500)),
+                subtitle: Text(temaAtual, style: const TextStyle(color: Colors.grey)),
+                onTap: () {
+                  manager.toggleTheme(); // alterna o tema ao tocar
+                },
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              );
+            },
+          ),
+          _DividerLine(color: dividerColor),
+          _NavTile(
+            iconBg: Colors.orange.shade800,
+            icon: Icons.language_outlined,
+            title: 'Idioma',
+            subtitle: 'Português (BR)',
+            onTap: () {},
+          ),
+          _DividerLine(color: dividerColor),
+          _NavTile(
+            iconBg: Colors.teal.shade800,
+            icon: Icons.access_time_outlined,
+            title: 'Fuso horário',
+            subtitle: '(GMT -3:00) Brasília',
+            onTap: () {},
+          ),
+
+          // Grupo: Notificações
+          _SectionHeader(title: 'Notificações'),
+          _SwitchTile(
+            iconBg: Colors.amber.shade800,
+            icon: Icons.notifications_active_outlined,
+            title: 'Notificações por push',
+            value: notifPush,
+            onChanged: (v) => setState(() => notifPush = v),
+          ),
+
+          // Grupo: Acessibilidade
+          _SectionHeader(title: 'Acessibilidade'),
+          _SwitchTile(
+            iconBg: Colors.blueGrey.shade800,
+            icon: Icons.contrast_outlined,
+            title: 'Alto contraste',
+            value: altoContraste,
+            onChanged: (v) => setState(() => altoContraste = v),
+          ),
+          _DividerLine(color: dividerColor),
+          _SwitchTile(
+            iconBg: Colors.blueGrey.shade800,
+            icon: Icons.hearing_outlined,
+            title: 'TalkBack',
+            value: talkBack,
+            onChanged: (v) => setState(() => talkBack = v),
+          ),
+          _DividerLine(color: dividerColor),
+          _NavTile(
+            iconBg: Colors.blueGrey.shade800,
+            icon: Icons.format_size_outlined,
+            title: 'Tamanho da fonte',
+            subtitle: 'Médio',
+            onTap: () {},
+          ),
+          _DividerLine(color: dividerColor),
+          _SwitchTile(
+            iconBg: Colors.blueGrey.shade800,
+            icon: Icons.gesture_outlined,
+            title: 'Gestos simplificados',
+            value: gestosSimplificados,
+            onChanged: (v) => setState(() => gestosSimplificados = v),
+          ),
+
+          // Grupo: Conta
+          _SectionHeader(title: 'Conta'),
+          _NavTile(
+            iconBg: Colors.grey.shade800,
+            icon: Icons.privacy_tip_outlined,
+            title: 'Privacidade',
+            onTap: () {},
+          ),
+          _DividerLine(color: dividerColor),
+          _NavTile(
+            iconBg: Colors.grey.shade800,
+            icon: Icons.help_outline,
+            title: 'Ajuda e suporte',
+            onTap: () {},
+          ),
+          _DividerLine(color: dividerColor),
+          _NavTile(
+            iconBg: Colors.transparent,
+            iconColor: Colors.red,
+            icon: Icons.logout,
+            title: 'Sair da conta',
+            titleColor: Colors.red,
+            onTap: () {
+              userViewModel.setLoggedIn(false);
+              Navigator.pop(context);
+            },
+          ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  final String title;
+  const _SectionHeader({required this.title});
+  @override
+  Widget build(BuildContext context) {
+    final textColor = Theme.of(context).colorScheme.primary;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      child: Text(
+        title,
+        style: TextStyle(
+          fontWeight: FontWeight.w600,
+          color: textColor,
         ),
       ),
     );
   }
 }
+
+class _DividerLine extends StatelessWidget {
+  final Color color;
+  const _DividerLine({required this.color});
+  @override
+  Widget build(BuildContext context) {
+    return Divider(height: 1, thickness: 0.6, color: color);
+  }
+}
+
+class _IconBadge extends StatelessWidget {
+  final IconData icon;
+  final Color bg;
+  final Color color;
+  const _IconBadge({
+    required this.icon,
+    required this.bg,
+    this.color = Colors.white,
+  });
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Icon(icon, size: 20, color: color),
+    );
+  }
+}
+
+class _NavTile extends StatelessWidget {
+  final IconData icon;
+  final Color iconBg;
+  final Color? iconColor;
+  final String title;
+  final String? subtitle;
+  final Color? titleColor;
+  final VoidCallback? onTap;
+
+  const _NavTile({
+    required this.icon,
+    required this.iconBg,
+    this.iconColor,
+    required this.title,
+    this.subtitle,
+    this.titleColor,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: _IconBadge(icon: icon, bg: iconBg, color: iconColor ?? Colors.white),
+      title: Text(
+        title,
+        style: TextStyle(fontWeight: FontWeight.w500, color: titleColor),
+      ),
+      subtitle: subtitle != null
+          ? Text(subtitle!, style: const TextStyle(color: Colors.grey))
+          : null,
+      trailing: const Icon(Icons.chevron_right),
+      onTap: onTap,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+    );
+  }
+}
+
+class _SwitchTile extends StatelessWidget {
+  final IconData icon;
+  final Color iconBg;
+  final String title;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  const _SwitchTile({
+    required this.icon,
+    required this.iconBg,
+    required this.title,
+    required this.value,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: _IconBadge(icon: icon, bg: iconBg),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
+      trailing: Switch.adaptive(
+        value: value,
+        onChanged: onChanged,
+        thumbColor: WidgetStateProperty.resolveWith<Color?>(
+          (states) {
+            if (states.contains(WidgetState.selected)) {
+              return const Color(0xFF1F2937);
+            }
+            return null;
+          },
+        ),
+        trackColor: WidgetStateProperty.resolveWith<Color?>(
+          (states) {
+            if (states.contains(WidgetState.selected)) {
+              return const Color(0xFF9CA3AF);
+            }
+            return null;
+          },
+        ),
+      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+    );
+  }
+}
+

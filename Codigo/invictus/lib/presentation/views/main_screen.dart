@@ -36,9 +36,13 @@ class _MainScreenState extends State<MainScreen> {
   ];
 
   void _onItemTapped(int index) {
-    setState(() {
+    if(index == 3){
+      Navigator.push(context, MaterialPageRoute(builder: (context) => MaisPage()));
+    } else {
+      setState(() {
       _selectedIndex = index;
-    });
+      });
+    }
   }
 
   Widget _navItem(int index, IconData icon, Color color, Color notSelected) {
