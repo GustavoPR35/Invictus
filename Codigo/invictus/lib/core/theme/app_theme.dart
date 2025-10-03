@@ -31,6 +31,7 @@ class AppTheme {
     colorScheme: const ColorScheme.dark(
       primary: AppColors.primaryDark,
       surface: AppColors.backgroundDark,
+      secondary: Color(0xFFCCFF00),
       onPrimary: AppColors.textDark,
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
@@ -41,7 +42,7 @@ class AppTheme {
     ),
     unselectedWidgetColor: Color(0xAAe8e8e8),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: Color(0xFF057BC1),
+      backgroundColor: Color(0xFF1F2738),
     ),
     textTheme: const TextTheme(bodyLarge: TextStyle(color: AppColors.textDark),
       displayLarge: TextStyle(   // Para o header "Entrar"
