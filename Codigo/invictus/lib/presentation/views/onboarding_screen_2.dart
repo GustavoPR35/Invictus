@@ -44,7 +44,7 @@ class _RegisterScreenStep3State extends State<RegisterScreenStep3> {
         elevation: 3,
         centerTitle: true,
         title: Text(
-          'Cadastro',
+          'Onboarding',
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 22),
         ),
         bottom: PreferredSize(
@@ -159,17 +159,20 @@ class _RegisterScreenStep3State extends State<RegisterScreenStep3> {
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: Color(0xFF212F4C), width: 1.6),
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      _DaySelectorItemStateful(day: 'D'),
-                      _DaySelectorItemStateful(day: 'S'),
-                      _DaySelectorItemStateful(day: 'T'),
-                      _DaySelectorItemStateful(day: 'Q'),
-                      _DaySelectorItemStateful(day: 'Q'),
-                      _DaySelectorItemStateful(day: 'S'),
-                      _DaySelectorItemStateful(day: 'S'),
-                    ],
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        _DaySelectorItemStateful(day: 'D'),
+                        _DaySelectorItemStateful(day: 'S'),
+                        _DaySelectorItemStateful(day: 'T'),
+                        _DaySelectorItemStateful(day: 'Q'),
+                        _DaySelectorItemStateful(day: 'Q'),
+                        _DaySelectorItemStateful(day: 'S'),
+                        _DaySelectorItemStateful(day: 'S'),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 30),

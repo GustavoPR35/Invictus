@@ -47,7 +47,7 @@ class _RegisterScreenStep2State extends State<RegisterScreenStep2> {
         elevation: 3,
         centerTitle: true,
         title: Text(
-          'Cadastro',
+          'Onboarding',
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 22),
         ),
         bottom: PreferredSize(
