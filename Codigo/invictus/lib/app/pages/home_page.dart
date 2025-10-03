@@ -12,7 +12,9 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
     final secondary = Theme.of(context).colorScheme.secondary;
-    final surfaceContainerColor = Theme.of(context).colorScheme.surfaceContainer;
+    final surfaceContainerColor = Theme.of(
+      context,
+    ).colorScheme.surfaceContainer;
     final surfaceColor = Theme.of(context).colorScheme.surface;
     final scrim = Theme.of(context).colorScheme.scrim;
     final media = MediaQuery.of(context);
@@ -35,15 +37,19 @@ class HomePage extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Olá, Administrador',
-                              style: TextStyle(
-                                  color: primary,
-                                  fontSize: 26,
-                                  fontWeight: FontWeight.bold)),
+                          Text(
+                            'Olá, Administrador',
+                            style: TextStyle(
+                              color: primary,
+                              fontSize: 26,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                           SizedBox(height: 6),
-                          Text('Vamos ver a sua saúde hoje!',
-                              style:
-                                  TextStyle(color: primary, fontSize: 14)),
+                          Text(
+                            'Vamos ver a sua saúde hoje!',
+                            style: TextStyle(color: primary, fontSize: 14),
+                          ),
                         ],
                       ),
                     ),
@@ -53,7 +59,8 @@ class HomePage extends StatelessWidget {
                         CircleAvatar(
                           radius: 26,
                           backgroundImage: NetworkImage(
-                              'https://picsum.photos/seed/pic/200'), // placeholder
+                            'https://picsum.photos/seed/pic/200',
+                          ), // placeholder
                         ),
                         Positioned(
                           right: 0,
@@ -66,9 +73,9 @@ class HomePage extends StatelessWidget {
                               shape: BoxShape.circle,
                             ),
                           ),
-                        )
+                        ),
                       ],
-                    )
+                    ),
                   ],
                 ),
               ),
@@ -85,9 +92,13 @@ class HomePage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Continue sua streak!',
-                        style: TextStyle(
-                            color: scrim, fontWeight: FontWeight.bold)),
+                    Text(
+                      'Continue sua streak!',
+                      style: TextStyle(
+                        color: scrim,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     SizedBox(height: 12),
                     // Streak row (dias com círculos)
                     SingleChildScrollView(
@@ -114,8 +125,10 @@ class HomePage extends StatelessWidget {
                     Center(
                       child: Column(
                         children: [
-                          Text('Calorias Ingeridas:',
-                              style: TextStyle(color: scrim)),
+                          Text(
+                            'Calorias Ingeridas:',
+                            style: TextStyle(color: scrim),
+                          ),
                           SizedBox(height: 12),
                           SizedBox(
                             width: w * 0.35,
@@ -127,25 +140,29 @@ class HomePage extends StatelessWidget {
                               ringColor: secondary,
                               insideText: '740\nkcal',
                               insideTextStyle: TextStyle(
-                                  color: scrim,
-                                  fontSize: 26,
-                                  fontWeight: FontWeight.bold),
+                                color: scrim,
+                                fontSize: 26,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
-                          )
+                          ),
                         ],
                       ),
-                    )
+                    ),
                   ],
                 ),
               ),
               SizedBox(height: 22),
 
               // Acesso Rápido (título)
-              Text('Acesso Rápido',
-                  style: TextStyle(
-                      color: primary,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold)),
+              Text(
+                'Acesso Rápido',
+                style: TextStyle(
+                  color: primary,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               SizedBox(height: 12),
 
               // Grid de cards 2x2
@@ -157,10 +174,20 @@ class HomePage extends StatelessWidget {
                 physics: NeverScrollableScrollPhysics(),
                 childAspectRatio: 1.6,
                 children: [
-                  QuickCard(title: 'Meus Treinos', subtitle: '5 rotinas salvas', icon: Icons.fitness_center, color: secondary),
-                  QuickCard(title: 'Minhas Dietas', subtitle: '5 refeições salvas', icon: Icons.restaurant_menu, color: secondary),
+                  QuickCard(
+                    title: 'Meus Treinos',
+                    subtitle: '5 rotinas salvas',
+                    icon: Icons.fitness_center,
+                    color: secondary,
+                  ),
+                  QuickCard(
+                    title: 'Minhas Dietas',
+                    subtitle: '5 refeições salvas',
+                    icon: Icons.restaurant_menu,
+                    color: secondary,
+                  ),
                 ],
-              )
+              ),
             ],
           ),
         ),
@@ -211,13 +238,15 @@ class QuickCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(title,
-                    style: TextStyle(color: primary, fontWeight: FontWeight.bold)),
+                Text(
+                  title,
+                  style: TextStyle(color: primary, fontWeight: FontWeight.bold),
+                ),
                 SizedBox(height: 6),
                 Text(subtitle, style: TextStyle(color: primary, fontSize: 12)),
               ],
             ),
-          )
+          ),
         ],
       ),
     );
@@ -258,10 +287,10 @@ class StreakCircle extends StatelessWidget {
             border: Border.all(color: borderColor, width: highlighted ? 3 : 2),
           ),
           child: Center(
-            child: Text(dayNumber,
-                style: TextStyle(
-                    color: Colors.grey,
-                    fontWeight: FontWeight.bold)),
+            child: Text(
+              dayNumber,
+              style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold),
+            ),
           ),
         ),
       ],
@@ -289,11 +318,12 @@ class ProgressRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final surfaceColor = Theme.of(context).cardColor;
     return CustomPaint(
       painter: _RingPainter(
         progress: percentage,
         stroke: strokeWidth,
-        bgColor: ringBackground,
+        bgColor: surfaceColor,
         fgColor: ringColor,
       ),
       child: Center(
@@ -333,8 +363,8 @@ class _RingPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width/2, size.height/2);
-    final radius = (min(size.width, size.height) / 2) - stroke/2;
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = (min(size.width, size.height) / 2) - stroke / 2;
 
     final bgPaint = Paint()
       ..color = bgColor
@@ -344,8 +374,8 @@ class _RingPainter extends CustomPainter {
 
     final fgPaint = Paint()
       ..shader = SweepGradient(
-        startAngle: -pi/2,
-        endAngle: -pi/2 + 2*pi*progress,
+        startAngle: -pi / 2,
+        endAngle: -pi / 2 + 2 * pi * progress,
         tileMode: TileMode.clamp,
         colors: [fgColor, fgColor.withOpacity(0.95)],
       ).createShader(Rect.fromCircle(center: center, radius: radius))
@@ -357,9 +387,15 @@ class _RingPainter extends CustomPainter {
     canvas.drawCircle(center, radius, bgPaint);
 
     // foreground arc
-    final start = -pi/2;
-    final sweep = 2*pi*progress;
-    canvas.drawArc(Rect.fromCircle(center: center, radius: radius), start, sweep, false, fgPaint);
+    final start = -pi / 2;
+    final sweep = 2 * pi * progress;
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      start,
+      sweep,
+      false,
+      fgPaint,
+    );
   }
 
   @override
