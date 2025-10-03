@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'dart:math';
-import 'package:invictus/core/theme/app_colors.dart';
 
 class HomePage extends StatelessWidget {
   final Color card = Color(0xFF2F3640);
@@ -15,8 +14,8 @@ class HomePage extends StatelessWidget {
     final surfaceContainerColor = Theme.of(
       context,
     ).colorScheme.surfaceContainer;
-    final surfaceColor = Theme.of(context).colorScheme.surface;
     final scrim = Theme.of(context).colorScheme.scrim;
+    final ringFontColor = Theme.of(context).colorScheme.tertiaryFixed;
     final media = MediaQuery.of(context);
     final w = media.size.width;
 
@@ -140,7 +139,7 @@ class HomePage extends StatelessWidget {
                               ringColor: secondary,
                               insideText: '740\nkcal',
                               insideTextStyle: TextStyle(
-                                color: scrim,
+                                color: ringFontColor,
                                 fontSize: 26,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -215,7 +214,6 @@ class QuickCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
     final bg = Theme.of(context).cardColor;
-    final surfaceColor = Theme.of(context).colorScheme.surface;
     return Container(
       decoration: BoxDecoration(
         color: bg,
@@ -318,13 +316,14 @@ class ProgressRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final surfaceColor = Theme.of(context).cardColor;
+    final surfaceColor = Theme.of(context).colorScheme.onInverseSurface;
     return CustomPaint(
       painter: _RingPainter(
         progress: percentage,
         stroke: strokeWidth,
         bgColor: surfaceColor,
         fgColor: ringColor,
+        fillColor: Theme.of(context).colorScheme.inversePrimary
       ),
       child: Center(
         child: Container(
@@ -354,17 +353,25 @@ class _RingPainter extends CustomPainter {
   final double stroke;
   final Color bgColor;
   final Color fgColor;
+  final Color fillColor;
   _RingPainter({
     required this.progress,
     required this.stroke,
     required this.bgColor,
     required this.fgColor,
+    required this.fillColor,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = (min(size.width, size.height) / 2) - stroke / 2;
+
+    // círculo de fundo preenchido
+    final fillPaint = Paint()
+      ..color = fillColor// cor de fundo interno
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(center, radius, fillPaint);
 
     final bgPaint = Paint()
       ..color = bgColor

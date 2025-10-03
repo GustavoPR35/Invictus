@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:invictus/presentation/viewmodels/login_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:invictus/presentation/views/register_screen.dart';
-import 'package:invictus/presentation/views/onboarding_screen_1.dart';
 import 'package:provider/provider.dart';
 
 // ... imports inalterados

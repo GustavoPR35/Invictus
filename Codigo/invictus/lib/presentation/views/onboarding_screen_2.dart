@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:invictus/presentation/viewmodels/onboarding_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:provider/provider.dart';
-import 'package:invictus/presentation/viewmodels/register_viewmodel.dart';
 import 'package:invictus/presentation/widgets/progress/custom_progress_bar.dart';
 
 class RegisterScreenStep3 extends StatefulWidget {
@@ -38,8 +37,6 @@ class _RegisterScreenStep3State extends State<RegisterScreenStep3> {
     final String stepText = 'Passo $step de $totalSteps';
     final String percentText = '${(progressValue * 100).round()}%';
     final primaryColor = Theme.of(context).primaryColor;
-    final onPrimaryColor = Theme.of(context).colorScheme.onPrimary;
-    final textColor = Theme.of(context).textTheme.bodyLarge!.color;
     final backgroundColor = Theme.of(context).colorScheme.surface;
     final onboardingViewModel = Provider.of<OnboardingViewModel>(context);
     final userViewModel = Provider.of<UserViewModel>(context, listen: false);

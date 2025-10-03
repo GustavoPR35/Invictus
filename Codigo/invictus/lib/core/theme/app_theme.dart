@@ -13,6 +13,9 @@ class AppTheme {
       surfaceContainer: Color(0xFF0B9FCB),
       tertiary: AppColors.primaryLight,
       scrim: AppColors.backgroundLight, // Fontes no card principal do dashboard
+      inversePrimary: AppColors.backgroundLight, // Fundo do anel de progresso
+      onInverseSurface: Color.fromARGB(255, 83, 101, 136), // progresso restante do anel
+      tertiaryFixed: AppColors.primaryLight // Fonte dentro do anel de progresso
     ),
     cardColor: Color.fromARGB(255, 176, 216, 209),
     elevatedButtonTheme: ElevatedButtonThemeData(
@@ -41,6 +44,9 @@ class AppTheme {
       surfaceContainer: Color(0xFF293347),
       tertiary: AppColors.backgroundLight,
       scrim: Color(0xFFB9F562), // Fontes no card principal do dashboard
+      inversePrimary: Color.fromARGB(255, 56, 56, 56), // Fundo do anel de progresso
+      onInverseSurface: Color(0xFF717171), // progresso restante no anel
+      tertiaryFixed: AppColors.primaryLight // Fonte dentro do anel de progresso
     ),
     cardColor: Color.fromARGB(255, 83, 101, 136),
     elevatedButtonTheme: ElevatedButtonThemeData(
