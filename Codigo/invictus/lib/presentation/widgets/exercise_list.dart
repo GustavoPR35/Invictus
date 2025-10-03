@@ -29,10 +29,14 @@ class _ExerciseListState extends State<ExerciseList> {
 
   @override
   Widget build(BuildContext context) {
+    final primaryColor = Theme.of(context).primaryColor;
+    final onPrimaryColor = Theme.of(context).colorScheme.onPrimary;
+    final textColor = Theme.of(context).textTheme.bodyLarge!.color;
+    final backgroundColor = Theme.of(context).colorScheme.surface;
     return Container(
       margin: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
-        color: const Color(0xFF4A5568), // Dark background like in the image
+        color: backgroundColor, // Dark background like in the image
         borderRadius: BorderRadius.circular(12.0),
       ),
       child: Column(
@@ -43,8 +47,8 @@ class _ExerciseListState extends State<ExerciseList> {
             padding: const EdgeInsets.all(16.0),
             child: Text(
               widget.title,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: textColor,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
@@ -92,22 +96,25 @@ class _ExerciseListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isSelected = exercise.status == ExerciseStatus.inProgress;
-
+    final primaryColor = Theme.of(context).primaryColor;
+    final onPrimaryColor = Theme.of(context).colorScheme.onPrimary;
+    final textColor = Theme.of(context).textTheme.bodyLarge!.color;
+    final unselectedWidgetColor = Theme.of(context).unselectedWidgetColor;
+    final backgroundColor = Theme.of(context).colorScheme.surface;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: isSelected
-              ? const Color(0xFF2B6CB0)
-              : Colors.transparent, // Blue background for selected
           border: isSelected
-              ? Border.all(color: const Color(0xFF3182CE), width: 2)
-              : null,
-          borderRadius: isSelected ? BorderRadius.circular(8) : null,
+              ? Border.all(color: unselectedWidgetColor, width: 1)
+              : Border.all(color: primaryColor, width: 1),
+          borderRadius: isSelected
+              ? BorderRadius.circular(8)
+              : BorderRadius.circular(8),
         ),
         margin: isSelected
             ? const EdgeInsets.symmetric(horizontal: 8, vertical: 4)
-            : null,
+            : const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
           child: Row(
@@ -152,9 +159,7 @@ class _ExerciseListItem extends StatelessWidget {
                     Text(
                       exercise.name,
                       style: TextStyle(
-                        color: exercise.status == ExerciseStatus.pending
-                            ? Colors.grey[500]
-                            : Colors.white,
+                        color: textColor,
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
@@ -162,12 +167,7 @@ class _ExerciseListItem extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       exercise.details,
-                      style: TextStyle(
-                        color: exercise.status == ExerciseStatus.pending
-                            ? Colors.grey[600]
-                            : Colors.grey[300],
-                        fontSize: 14,
-                      ),
+                      style: TextStyle(color: primaryColor, fontSize: 14),
                     ),
                   ],
                 ),

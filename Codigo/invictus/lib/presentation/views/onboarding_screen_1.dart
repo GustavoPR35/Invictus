@@ -229,7 +229,7 @@ class _RegisterScreenStep2State extends State<RegisterScreenStep2> {
                 TextField(
                   decoration: InputDecoration(
                     border: OutlineInputBorder(),
-                    labelText: "Idade",
+                    labelText: "Pronome",
                     labelStyle: TextStyle(color: primaryColor),
                     filled: true,
                     fillColor: backgroundColor,
