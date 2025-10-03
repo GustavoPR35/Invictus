@@ -7,18 +7,19 @@ class AppTheme {
     primaryColor: AppColors.primaryLight,
     colorScheme: const ColorScheme.light(
       primary: AppColors.primaryLight,
+      secondary: Color(0xFFB9F562),
       surface: AppColors.backgroundLight,
       onPrimary: AppColors.textLight,
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.primaryLight,
-        foregroundColor: Colors.white,
+        backgroundColor: Color(0xFFB9F562),
+        foregroundColor: Colors.black,
       ),
     ),
-    unselectedWidgetColor: Color(0xAA303030),
+    unselectedWidgetColor: Color(0xAA095A7D),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: Color(0xFFF4EDE4),
+      backgroundColor: Color(0xFFE2E2E2),
     ),
     textTheme: const TextTheme(
       bodyLarge: TextStyle(color: AppColors.textLight),
@@ -32,7 +33,7 @@ class AppTheme {
       primary: AppColors.primaryDark,
       surface: AppColors.backgroundDark,
       secondary: Color(0xFFCCFF00),
-      onPrimary: AppColors.textDark,
+      onPrimary: Color(0xFFCCFF00),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
@@ -44,28 +45,34 @@ class AppTheme {
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: Color(0xFF1F2738),
     ),
-    textTheme: const TextTheme(bodyLarge: TextStyle(color: AppColors.textDark),
-      displayLarge: TextStyle(   // Para o header "Entrar"
+    textTheme: const TextTheme(
+      bodyLarge: TextStyle(color: AppColors.textDark),
+      displayLarge: TextStyle(
+        // Para o header "Entrar"
         fontSize: 32,
         fontWeight: FontWeight.bold,
         color: Colors.black87,
       ),
-      titleLarge: TextStyle(  // Para "Bem vindo de volta!"
+      titleLarge: TextStyle(
+        // Para "Bem vindo de volta!"
         fontSize: 18,
         fontWeight: FontWeight.w600,
         color: Colors.black87,
       ),
-      titleSmall: TextStyle(  // Para "Entre na sua conta."
+      titleSmall: TextStyle(
+        // Para "Entre na sua conta."
         fontSize: 13,
       ),
-      labelLarge: TextStyle(     // Texto dos botões, ex: "Entrar", "Cadastre-se"
+      labelLarge: TextStyle(
+        // Texto dos botões, ex: "Entrar", "Cadastre-se"
         fontSize: 16,
         fontWeight: FontWeight.w600,
         color: Colors.white,
       ),
-      bodySmall: TextStyle(    // Texto menor, ex: footer copyright
+      bodySmall: TextStyle(
+        // Texto menor, ex: footer copyright
         fontSize: 12,
-      ),),
+      ),
+    ),
   );
-  
 }

@@ -39,6 +39,9 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final viewModel = Provider.of<LoginViewModel>(context, listen: true);
     final userViewModel = Provider.of<UserViewModel>(context, listen: false);
+    final primaryColor = Theme.of(context).primaryColor;
+    final textColor = Theme.of(context).colorScheme.onPrimary;
+    final backgroundColor = Theme.of(context).colorScheme.surface;
 
     return Scaffold(
       appBar: AppBar(
@@ -88,12 +91,12 @@ class _LoginScreenState extends State<LoginScreen> {
               children: [
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: const Text(
+                  child: Text(
                     "Bem-vindo de volta!",
                     style: TextStyle(
                       fontSize: 40,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFFCCFF00),
+                      color: textColor,
                     ),
                     textAlign: TextAlign.left,
                   ),
@@ -101,20 +104,20 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 5),
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: const Text(
+                  child: Text(
                     "Entre na sua conta.",
-                    style: TextStyle(fontSize: 14, color: Color(0xFFD4D4D4)),
+                    style: TextStyle(fontSize: 14, color: primaryColor),
                     textAlign: TextAlign.left,
                   ),
                 ),
 
                 const SizedBox(height: 70),
                 TextField(
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     border: OutlineInputBorder(),
                     labelText: "E-mail",
-                    fillColor: Color(0xFFD4D4D4),
-                    labelStyle: TextStyle(color: Color(0xFFD4D4D4)),
+                    fillColor: primaryColor,
+                    labelStyle: TextStyle(color: primaryColor),
                   ),
 
                   onChanged: viewModel.setEmail,
@@ -124,8 +127,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   decoration: InputDecoration(
                     border: const OutlineInputBorder(),
                     labelText: "Senha",
-                    fillColor: Color(0xFFD4D4D4),
-                    labelStyle: TextStyle(color: Color(0xFFD4D4D4)),
+                    fillColor: primaryColor,
+                    labelStyle: TextStyle(color: primaryColor),
                     suffixIcon: IconButton(
                       icon: Icon(
                         _obscurePassword
@@ -150,12 +153,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: CheckboxListTile(
                         contentPadding: EdgeInsets.zero,
                         dense: true,
-                        title: const Text(
+                        title: Text(
                           "Lembrar-me",
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Color(0xFFD4D4D4),
-                          ),
+                          style: TextStyle(fontSize: 14, color: primaryColor),
                         ),
                         value: _rememberMe,
                         onChanged: (value) {
@@ -210,10 +210,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 8.0),
                       child: Text(
                         "ou",
-                        style: TextStyle(
-                          color: Color(0xFFD4D4D4),
-                          fontSize: 16,
-                        ),
+                        style: TextStyle(color: textColor, fontSize: 16),
                       ),
                     ),
                     const Expanded(child: Divider(thickness: 1)),
@@ -222,19 +219,15 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 50),
 
                 OutlinedButton.icon(
-                  icon: const Icon(
-                    Icons.account_circle,
-                    color: Color(0xFFD4D4D4),
+                  icon: Icon(Icons.account_circle, color: primaryColor),
+                  label: Text(
+                    "Continuar com Google",
+                    style: TextStyle(
+                      color: primaryColor,
+                      fontWeight: FontWeight.normal,
+                    ),
                   ),
-                  label: const Text("Continuar com Google"),
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const RegisterScreenStep2(),
-                      ),
-                    );
-                  },
+                  onPressed: () {},
                   style: OutlinedButton.styleFrom(
                     fixedSize: const Size(500, 50),
                     shape: RoundedRectangleBorder(
@@ -242,13 +235,12 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     side: const BorderSide(color: Color(0xFFD4D4D4)),
                     alignment: Alignment.center,
-                    backgroundColor: const Color.fromARGB(255, 53, 60, 77),
+                    backgroundColor: backgroundColor,
                   ),
                 ),
 
                 const SizedBox(height: 50),
 
-                // "cadastre-se" em verde
                 TextButton(
                   onPressed: () {
                     Navigator.push(
@@ -265,17 +257,15 @@ class _LoginScreenState extends State<LoginScreen> {
                         color: Colors
                             .white, // cor padrão herdada do tema/contraste
                       ),
-                      children: const [
+                      children: [
                         TextSpan(
                           text: "Não tem uma conta? ",
-                          style: TextStyle(color: Color(0xFFD4D4D4)),
+                          style: TextStyle(color: textColor),
                         ),
                         TextSpan(
                           text: "Cadastre-se.",
                           style: TextStyle(
-                            color: Color(
-                              0xFFCCFF00,
-                            ), // apenas esta parte em verde
+                            color: primaryColor, // apenas esta parte em verde
                             fontWeight: FontWeight.w600,
                           ),
                         ),

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-class FichasPage extends StatelessWidget {
+class TreinosPage extends StatelessWidget {
   @override
-  const FichasPage({super.key});
+  const TreinosPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -10,7 +10,7 @@ class FichasPage extends StatelessWidget {
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: [const Text("Fichas")],
+          children: [const Text("Treinos")],
         ),
       ),
     );

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:invictus/app/pages/dietas_page.dart';
-import 'package:invictus/app/pages/fichas_page.dart';
+import 'package:invictus/app/pages/treinos_page.dart';
 import 'package:invictus/app/pages/home_page.dart';
 import 'package:invictus/app/pages/mais_page.dart';
 import 'package:invictus/presentation/widgets/navigation/custom_bottom_app_bar.dart';
@@ -16,7 +16,7 @@ class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
   static const List<Widget> _widgetOptions = <Widget>[
     HomePage(),
-    FichasPage(),
+    TreinosPage(),
     DietasPage(),
     MaisPage(),
   ];
@@ -30,7 +30,7 @@ class _MainScreenState extends State<MainScreen> {
 
   static const List<String> _tooltips = <String>[
     "Home",
-    "Fichas",
+    "Treinos",
     "Dietas",
     "Mais opções",
   ];
@@ -74,7 +74,7 @@ class _MainScreenState extends State<MainScreen> {
       ),
       bottomNavigationBar: Container(
         height: 48,
-        margin: EdgeInsets.only(left: 15, right: 15, bottom: 30),
+        margin: EdgeInsets.only(left: 15, right: 15, bottom: 15),
         child: ClipRRect(
           borderRadius: BorderRadiusGeometry.circular(20),
           child: CustomBottomAppBar(
