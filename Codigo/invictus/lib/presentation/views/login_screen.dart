@@ -195,8 +195,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           },
                     child: viewModel.isLoading
                         ? const SizedBox(
-                            width: 40,
-                            height: 70,
+                            width: 15,
+                            height: 15,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
                         : const Text("Entrar", style: TextStyle(fontSize: 22)),

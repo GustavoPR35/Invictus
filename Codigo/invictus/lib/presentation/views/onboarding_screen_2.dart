@@ -117,7 +117,7 @@ class _RegisterScreenStep3State extends State<RegisterScreenStep3> {
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
-                          Icons.favorite, // coração
+                          Icons.fitness_center, // coração
                           color: backgroundColor,
                           size: 28,
                         ),
