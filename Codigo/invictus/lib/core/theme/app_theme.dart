@@ -10,7 +10,11 @@ class AppTheme {
       secondary: Color(0xFFB9F562),
       surface: AppColors.backgroundLight,
       onPrimary: AppColors.onPrimaryLight,
+      surfaceContainer: Color(0xFF0B9FCB),
+      tertiary: AppColors.primaryLight,
+      scrim: AppColors.backgroundLight // Fontes no card principal do dashboard
     ),
+    cardColor: Color(0xFF94B0AB),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         backgroundColor: Color(0xFFB9F562),
@@ -34,7 +38,11 @@ class AppTheme {
       surface: AppColors.backgroundDark,
       secondary: Color(0xFFCCFF00),
       onPrimary: AppColors.onPrimaryDark,
+      surfaceContainer: Color(0xFF293347),
+      tertiary: AppColors.backgroundLight,
+      scrim: Color(0xFFB9F562) // Fontes no card principal do dashboard
     ),
+    cardColor: Color(0xFF293347),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         backgroundColor: Color(0xFFCCFF00),
