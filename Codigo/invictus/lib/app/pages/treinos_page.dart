@@ -76,7 +76,7 @@ class _TreinosPageState extends State<TreinosPage> {
     final onboardingViewModel = Provider.of<OnboardingViewModel>(context);
 
     return Scaffold(
-      appBar: AppBar(centerTitle: true, title: const Text("Dietas")),
+      appBar: AppBar(centerTitle: true, title: const Text("Treinos")),
       body: SingleChildScrollView(
         child: Column(
           children: [
