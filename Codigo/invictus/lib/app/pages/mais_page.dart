@@ -10,11 +10,10 @@ class MaisPage extends StatefulWidget {
 }
 
 class _MaisPageState extends State<MaisPage> {
-  bool notifPush = false;
   bool altoContraste = false;
   bool talkBack = false;
   bool gestosSimplificados = false;
-  
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -22,10 +21,7 @@ class _MaisPageState extends State<MaisPage> {
     UserViewModel userViewModel = Provider.of<UserViewModel>(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Configurações'),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text('Mais opções'), centerTitle: true),
 
       // Rodapé com linha acima
       bottomNavigationBar: Container(
@@ -61,25 +57,33 @@ class _MaisPageState extends State<MaisPage> {
               children: [
                 const CircleAvatar(
                   radius: 20,
-                  backgroundImage: NetworkImage('https://picsum.photos/seed/pic/200'),
+                  backgroundImage: NetworkImage(
+                    'https://picsum.photos/seed/pic/200',
+                  ),
                 ),
                 const SizedBox(width: 12),
                 const Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Administrador',
-                          style: TextStyle(fontWeight: FontWeight.w600)),
+                      Text(
+                        'Administrador',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
                       SizedBox(height: 2),
-                      Text('admin@admin.com',
-                          style: TextStyle(color: Colors.grey)),
+                      Text(
+                        'admin@admin.com',
+                        style: TextStyle(color: Colors.grey),
+                      ),
                       SizedBox(height: 4),
                       Row(
                         children: [
                           Icon(Icons.verified, size: 16, color: Colors.blue),
                           SizedBox(width: 4),
-                          Text('Conta verificada',
-                              style: TextStyle(color: Colors.blue)),
+                          Text(
+                            'Conta verificada',
+                            style: TextStyle(color: Colors.blue),
+                          ),
                         ],
                       ),
                     ],
@@ -126,6 +130,14 @@ class _MaisPageState extends State<MaisPage> {
             subtitle: 'Ele/dele',
             onTap: () {},
           ),
+          _DividerLine(color: dividerColor),
+          _NavTile(
+            iconBg: Colors.grey.shade800,
+            icon: Icons.work,
+            title: 'Seja um profissional',
+            subtitle: 'Desbloqueie funções para profissionais',
+            onTap: () {},
+          ),
 
           // Grupo: Preferências
           _SectionHeader(title: 'Preferências'),
@@ -133,13 +145,25 @@ class _MaisPageState extends State<MaisPage> {
             builder: (context, manager, _) {
               final temaAtual = manager.themeSelected();
               return ListTile(
-                leading: _IconBadge(icon: Icons.color_lens_outlined, bg: Colors.indigo.shade800),
-                title: const Text('Tema', style: TextStyle(fontWeight: FontWeight.w500)),
-                subtitle: Text(temaAtual, style: const TextStyle(color: Colors.grey)),
+                leading: _IconBadge(
+                  icon: Icons.color_lens_outlined,
+                  bg: Colors.indigo.shade800,
+                ),
+                title: const Text(
+                  'Tema',
+                  style: TextStyle(fontWeight: FontWeight.w500),
+                ),
+                subtitle: Text(
+                  temaAtual,
+                  style: const TextStyle(color: Colors.grey),
+                ),
                 onTap: () {
                   manager.toggleTheme(); // alterna o tema ao tocar
                 },
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 4,
+                ),
               );
             },
           ),
@@ -160,16 +184,6 @@ class _MaisPageState extends State<MaisPage> {
             onTap: () {},
           ),
 
-          // Grupo: Notificações
-          _SectionHeader(title: 'Notificações'),
-          _SwitchTile(
-            iconBg: Colors.amber.shade800,
-            icon: Icons.notifications_active_outlined,
-            title: 'Notificações por push',
-            value: notifPush,
-            onChanged: (v) => setState(() => notifPush = v),
-          ),
-
           // Grupo: Acessibilidade
           _SectionHeader(title: 'Acessibilidade'),
           _SwitchTile(
@@ -180,13 +194,6 @@ class _MaisPageState extends State<MaisPage> {
             onChanged: (v) => setState(() => altoContraste = v),
           ),
           _DividerLine(color: dividerColor),
-          _SwitchTile(
-            iconBg: Colors.blueGrey.shade800,
-            icon: Icons.hearing_outlined,
-            title: 'TalkBack',
-            value: talkBack,
-            onChanged: (v) => setState(() => talkBack = v),
-          ),
           _DividerLine(color: dividerColor),
           _NavTile(
             iconBg: Colors.blueGrey.shade800,
@@ -196,13 +203,6 @@ class _MaisPageState extends State<MaisPage> {
             onTap: () {},
           ),
           _DividerLine(color: dividerColor),
-          _SwitchTile(
-            iconBg: Colors.blueGrey.shade800,
-            icon: Icons.gesture_outlined,
-            title: 'Gestos simplificados',
-            value: gestosSimplificados,
-            onChanged: (v) => setState(() => gestosSimplificados = v),
-          ),
 
           // Grupo: Conta
           _SectionHeader(title: 'Conta'),
@@ -248,10 +248,7 @@ class _SectionHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
       child: Text(
         title,
-        style: TextStyle(
-          fontWeight: FontWeight.w600,
-          color: textColor,
-        ),
+        style: TextStyle(fontWeight: FontWeight.w600, color: textColor),
       ),
     );
   }
@@ -311,7 +308,11 @@ class _NavTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: _IconBadge(icon: icon, bg: iconBg, color: iconColor ?? Colors.white),
+      leading: _IconBadge(
+        icon: icon,
+        bg: iconBg,
+        color: iconColor ?? Colors.white,
+      ),
       title: Text(
         title,
         style: TextStyle(fontWeight: FontWeight.w500, color: titleColor),
@@ -349,25 +350,20 @@ class _SwitchTile extends StatelessWidget {
       trailing: Switch.adaptive(
         value: value,
         onChanged: onChanged,
-        thumbColor: WidgetStateProperty.resolveWith<Color?>(
-          (states) {
-            if (states.contains(WidgetState.selected)) {
-              return const Color(0xFF1F2937);
-            }
-            return null;
-          },
-        ),
-        trackColor: WidgetStateProperty.resolveWith<Color?>(
-          (states) {
-            if (states.contains(WidgetState.selected)) {
-              return const Color(0xFF9CA3AF);
-            }
-            return null;
-          },
-        ),
+        thumbColor: WidgetStateProperty.resolveWith<Color?>((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const Color(0xFF1F2937);
+          }
+          return null;
+        }),
+        trackColor: WidgetStateProperty.resolveWith<Color?>((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const Color(0xFF9CA3AF);
+          }
+          return null;
+        }),
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
     );
   }
 }
-
