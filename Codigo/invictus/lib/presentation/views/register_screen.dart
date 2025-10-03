@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:invictus/presentation/viewmodels/register_viewmodel.dart';
 import 'package:invictus/presentation/widgets/progress/custom_progress_bar.dart';
-import 'register_screen_step_2.dart';
 
 class RegisterScreen extends StatelessWidget {
   const RegisterScreen({super.key});
-  
+
   void _showErrorDialog(BuildContext context, String message) {
     showDialog(
       context: context,
@@ -26,15 +25,15 @@ class RegisterScreen extends StatelessWidget {
   final int step = 1;
   final int totalSteps = 3;
   final double progressValue = 0.33;
-  
+
   @override
   Widget build(BuildContext context) {
     final String stepText = 'Passo $step de $totalSteps';
     final String percentText = '${(progressValue * 100).round()}%';
     final viewModel = Provider.of<RegisterViewModel>(context);
-    
+
     return Scaffold(
-    appBar: AppBar(
+      appBar: AppBar(
         elevation: 3,
         centerTitle: true,
         title: Text(
@@ -125,7 +124,7 @@ class RegisterScreen extends StatelessWidget {
                   fillColor: Color(0xFFD4D4D4),
                   labelStyle: TextStyle(color: Color(0xFFD4D4D4)),
                 ),
-              
+
                 onChanged: viewModel.setEmail,
               ),
               const SizedBox(height: 20),
@@ -136,11 +135,8 @@ class RegisterScreen extends StatelessWidget {
                   fillColor: Color(0xFFD4D4D4),
                   labelStyle: TextStyle(color: Color(0xFFD4D4D4)),
                   suffixIcon: IconButton(
-                    icon: Icon(
-                          Icons.visibility_off,
-                    ),
-                    onPressed: () {
-                    },
+                    icon: Icon(Icons.visibility_off),
+                    onPressed: () {},
                   ),
                 ),
                 onChanged: viewModel.setSenha,
@@ -163,19 +159,16 @@ class RegisterScreen extends StatelessWidget {
               const SizedBox(height: 50),
 
               OutlinedButton.icon(
-                icon: const Icon(Icons.account_circle, color: Color(0xFFD4D4D4)),
+                icon: const Icon(
+                  Icons.account_circle,
+                  color: Color(0xFFD4D4D4),
+                ),
                 label: const Text("Continuar com Google"),
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const RegisterScreenStep2(),
-                    ),
-                  );},
+                onPressed: () {},
                 style: OutlinedButton.styleFrom(
-                  fixedSize: const Size(500, 50), 
+                  fixedSize: const Size(500, 50),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8), 
+                    borderRadius: BorderRadius.circular(8),
                   ),
                   side: const BorderSide(color: Color(0xFFD4D4D4)),
                   alignment: Alignment.center,
@@ -199,14 +192,20 @@ class RegisterScreen extends StatelessWidget {
                   text: TextSpan(
                     style: const TextStyle(
                       fontSize: 16,
-                      color: Colors.white, // cor padrão herdada do tema/contraste
+                      color:
+                          Colors.white, // cor padrão herdada do tema/contraste
                     ),
                     children: const [
-                      TextSpan(text: "Não tem uma conta? ", style: TextStyle(color: Color(0xFFD4D4D4))),
+                      TextSpan(
+                        text: "Não tem uma conta? ",
+                        style: TextStyle(color: Color(0xFFD4D4D4)),
+                      ),
                       TextSpan(
                         text: "Cadastre-se.",
                         style: TextStyle(
-                          color: Color(0xFFCCFF00), // apenas esta parte em verde
+                          color: Color(
+                            0xFFCCFF00,
+                          ), // apenas esta parte em verde
                           fontWeight: FontWeight.w600,
                         ),
                       ),
