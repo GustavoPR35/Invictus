@@ -37,6 +37,10 @@ class _RegisterScreenStep3State extends State<RegisterScreenStep3> {
   Widget build(BuildContext context) {
     final String stepText = 'Passo $step de $totalSteps';
     final String percentText = '${(progressValue * 100).round()}%';
+    final primaryColor = Theme.of(context).primaryColor;
+    final onPrimaryColor = Theme.of(context).colorScheme.onPrimary;
+    final textColor = Theme.of(context).textTheme.bodyLarge!.color;
+    final backgroundColor = Theme.of(context).colorScheme.surface;
     final onboardingViewModel = Provider.of<OnboardingViewModel>(context);
     final userViewModel = Provider.of<UserViewModel>(context, listen: false);
     return Scaffold(
@@ -112,9 +116,9 @@ class _RegisterScreenStep3State extends State<RegisterScreenStep3> {
                           color: Color(0xFFCCFF00),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.favorite, // coração
-                          color: Color(0xFF373F50),
+                          color: backgroundColor,
                           size: 28,
                         ),
                       ),
@@ -155,9 +159,9 @@ class _RegisterScreenStep3State extends State<RegisterScreenStep3> {
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: Color(0xFF303A4F),
+                    color: backgroundColor,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Color(0xFF212F4C), width: 1.6),
+                    border: Border.all(color: primaryColor, width: 1),
                   ),
                   child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
@@ -181,19 +185,16 @@ class _RegisterScreenStep3State extends State<RegisterScreenStep3> {
                   decoration: InputDecoration(
                     border: OutlineInputBorder(),
                     filled: true,
-                    fillColor: Color(0xFF303A4F),
+                    fillColor: backgroundColor,
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide(
-                        color: Color(0xFF1F2C4C),
-                        width: 2,
+                        color: primaryColor,
+                        width: 1,
                       ), // change color here
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(
-                        color: Color(0xFFA3A3A3),
-                        width: 2,
-                      ),
+                      borderSide: BorderSide(color: primaryColor, width: 1),
                     ),
                   ),
                 ),
@@ -233,10 +234,12 @@ class _RegisterScreenStep3State extends State<RegisterScreenStep3> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                const Text(
-                  "© 2025 Todos os direitos reservados.",
-                  style: TextStyle(fontSize: 12, color: Colors.grey),
-                  textAlign: TextAlign.center,
+                Center(
+                  child: const Text(
+                    "© 2025 Todos os direitos reservados.",
+                    style: TextStyle(fontSize: 12, color: Colors.grey),
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ],
             ),
@@ -262,6 +265,9 @@ class _DaySelectorItemStatefulState extends State<_DaySelectorItemStateful> {
 
   @override
   Widget build(BuildContext context) {
+    final primaryColor = Theme.of(context).primaryColor;
+    final unselectedWidget = Theme.of(context).unselectedWidgetColor;
+    final textColor = Theme.of(context).navigationBarTheme.backgroundColor;
     return GestureDetector(
       onTap: () {
         setState(() {
@@ -273,7 +279,7 @@ class _DaySelectorItemStatefulState extends State<_DaySelectorItemStateful> {
         height: 50,
         margin: const EdgeInsets.symmetric(horizontal: 4),
         decoration: BoxDecoration(
-          color: _selected ? Color(0xFF1781A6) : Color(0xFF194D65),
+          color: _selected ? unselectedWidget : primaryColor,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
@@ -282,7 +288,7 @@ class _DaySelectorItemStatefulState extends State<_DaySelectorItemStateful> {
             Text(
               widget.day,
               style: TextStyle(
-                color: _selected ? Colors.white : Colors.grey.shade400,
+                color: textColor,
                 fontWeight: _selected ? FontWeight.bold : FontWeight.normal,
               ),
             ),
