@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:invictus/presentation/managers/theme_manager.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:provider/provider.dart';
-import 'package:invictus/presentation/views/login_screen.dart';
 
 class MaisPage extends StatefulWidget {
   const MaisPage({super.key});
