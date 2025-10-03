@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:invictus/presentation/viewmodels/onboarding_viewmodel.dart';
+import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:provider/provider.dart';
 import 'package:invictus/presentation/viewmodels/register_viewmodel.dart';
 import 'package:invictus/presentation/widgets/progress/custom_progress_bar.dart';
@@ -27,15 +29,16 @@ class _RegisterScreenStep3State extends State<RegisterScreenStep3> {
     );
   }
 
-  final int step = 3;
-  final int totalSteps = 3;
+  final int step = 2;
+  final int totalSteps = 2;
   final double progressValue = 0.99; // 66%
 
   @override
   Widget build(BuildContext context) {
     final String stepText = 'Passo $step de $totalSteps';
     final String percentText = '${(progressValue * 100).round()}%';
-    final viewModel = Provider.of<RegisterViewModel>(context);
+    final onboardingViewModel = Provider.of<OnboardingViewModel>(context);
+    final userViewModel = Provider.of<UserViewModel>(context, listen: false);
     return Scaffold(
       appBar: AppBar(
         elevation: 3,
@@ -196,20 +199,22 @@ class _RegisterScreenStep3State extends State<RegisterScreenStep3> {
                   width: double.infinity,
                   height: 50,
                   child: ElevatedButton(
-                    onPressed: viewModel.isLoading
+                    onPressed: onboardingViewModel.isLoading
                         ? null
                         : () async {
-                            final success = await viewModel.register();
+                            final success = await onboardingViewModel
+                                .saveOnboardingData();
                             if (!success) {
                               _showErrorDialog(
                                 context,
                                 'Preencha todos os campos corretamente.',
                               );
                             } else {
+                              userViewModel.completeOnboarding();
                               Navigator.pop(context);
                             }
                           },
-                    child: viewModel.isLoading
+                    child: onboardingViewModel.isLoading
                         ? const SizedBox(
                             width: 20,
                             height: 20,
@@ -242,12 +247,11 @@ class _RegisterScreenStep3State extends State<RegisterScreenStep3> {
 class _DaySelectorItemStateful extends StatefulWidget {
   final String day;
 
-  const _DaySelectorItemStateful({
-    required this.day
-  });
+  const _DaySelectorItemStateful({required this.day});
 
   @override
-  _DaySelectorItemStatefulState createState() => _DaySelectorItemStatefulState();
+  _DaySelectorItemStatefulState createState() =>
+      _DaySelectorItemStatefulState();
 }
 
 class _DaySelectorItemStatefulState extends State<_DaySelectorItemStateful> {
@@ -278,10 +282,10 @@ class _DaySelectorItemStatefulState extends State<_DaySelectorItemStateful> {
                 color: _selected ? Colors.white : Colors.grey.shade400,
                 fontWeight: _selected ? FontWeight.bold : FontWeight.normal,
               ),
-            )
+            ),
           ],
         ),
-      )
+      ),
     );
   }
 }

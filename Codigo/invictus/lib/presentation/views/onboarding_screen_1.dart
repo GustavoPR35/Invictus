@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:invictus/presentation/viewmodels/onboarding_viewmodel.dart';
+import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:provider/provider.dart';
 import 'package:invictus/presentation/viewmodels/register_viewmodel.dart';
 import 'package:invictus/presentation/widgets/progress/custom_progress_bar.dart';
-import 'package:invictus/presentation/views/register_screen_step_3.dart';
+import 'package:invictus/presentation/views/onboarding_screen_2.dart';
 
 class RegisterScreenStep2 extends StatefulWidget {
   const RegisterScreenStep2({super.key});
@@ -28,9 +30,9 @@ class _RegisterScreenStep2State extends State<RegisterScreenStep2> {
     );
   }
 
-  final int step = 2;
-  final int totalSteps = 3;
-  final double progressValue = 0.66; // 66%
+  final int step = 1;
+  final int totalSteps = 2;
+  final double progressValue = 0.50; // 50%
 
   String? _genero;
 
@@ -38,7 +40,8 @@ class _RegisterScreenStep2State extends State<RegisterScreenStep2> {
   Widget build(BuildContext context) {
     final String stepText = 'Passo $step de $totalSteps';
     final String percentText = '${(progressValue * 100).round()}%';
-    final viewModel = Provider.of<RegisterViewModel>(context);
+    final onboardingViewModel = Provider.of<OnboardingViewModel>(context);
+    final userViewModel = Provider.of<UserViewModel>(context, listen: false);
     return Scaffold(
       appBar: AppBar(
         elevation: 3,
@@ -342,7 +345,7 @@ class _RegisterScreenStep2State extends State<RegisterScreenStep2> {
                   width: double.infinity,
                   height: 50,
                   child: ElevatedButton(
-                    onPressed: viewModel.isLoading
+                    onPressed: onboardingViewModel.isLoading
                         ? null
                         : () {
                             Navigator.push(
@@ -353,7 +356,7 @@ class _RegisterScreenStep2State extends State<RegisterScreenStep2> {
                               ),
                             );
                           },
-                    child: viewModel.isLoading
+                    child: onboardingViewModel.isLoading
                         ? const SizedBox(
                             width: 20,
                             height: 20,
@@ -376,7 +379,7 @@ class _RegisterScreenStep2State extends State<RegisterScreenStep2> {
                     style: TextStyle(fontSize: 12, color: Colors.grey),
                     textAlign: TextAlign.center,
                   ),
-                )
+                ),
               ],
             ),
           ),
