@@ -12,6 +12,9 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
     final secondary = Theme.of(context).colorScheme.secondary;
+    final surfaceContainerColor = Theme.of(context).colorScheme.surfaceContainer;
+    final surfaceColor = Theme.of(context).colorScheme.surface;
+    final scrim = Theme.of(context).colorScheme.scrim;
     final media = MediaQuery.of(context);
     final w = media.size.width;
 
@@ -34,7 +37,7 @@ class HomePage extends StatelessWidget {
                         children: [
                           Text('Olá, Administrador',
                               style: TextStyle(
-                                  color: secondary,
+                                  color: primary,
                                   fontSize: 26,
                                   fontWeight: FontWeight.bold)),
                           SizedBox(height: 6),
@@ -75,7 +78,7 @@ class HomePage extends StatelessWidget {
               Container(
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: Color(0xFF293347),
+                  color: surfaceContainerColor,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 padding: EdgeInsets.all(18),
@@ -84,7 +87,7 @@ class HomePage extends StatelessWidget {
                   children: [
                     Text('Continue sua streak!',
                         style: TextStyle(
-                            color: primary, fontWeight: FontWeight.bold)),
+                            color: scrim, fontWeight: FontWeight.bold)),
                     SizedBox(height: 12),
                     // Streak row (dias com círculos)
                     SingleChildScrollView(
@@ -112,7 +115,7 @@ class HomePage extends StatelessWidget {
                       child: Column(
                         children: [
                           Text('Calorias Ingeridas:',
-                              style: TextStyle(color: primary)),
+                              style: TextStyle(color: scrim)),
                           SizedBox(height: 12),
                           SizedBox(
                             width: w * 0.35,
@@ -124,7 +127,7 @@ class HomePage extends StatelessWidget {
                               ringColor: secondary,
                               insideText: '740\nkcal',
                               insideTextStyle: TextStyle(
-                                  color: Colors.white,
+                                  color: scrim,
                                   fontSize: 26,
                                   fontWeight: FontWeight.bold),
                             ),
@@ -140,7 +143,7 @@ class HomePage extends StatelessWidget {
               // Acesso Rápido (título)
               Text('Acesso Rápido',
                   style: TextStyle(
-                      color: Colors.white,
+                      color: primary,
                       fontSize: 20,
                       fontWeight: FontWeight.bold)),
               SizedBox(height: 12),
@@ -184,7 +187,8 @@ class QuickCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
-    final bg = Color(0xFF293347);
+    final bg = Theme.of(context).cardColor;
+    final surfaceColor = Theme.of(context).colorScheme.surface;
     return Container(
       decoration: BoxDecoration(
         color: bg,
@@ -238,7 +242,7 @@ class StreakCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = Color(0xFF2A323A);
+    final bg = Theme.of(context).colorScheme.surface;
     final borderColor = highlighted ? primaryColor : Colors.white24;
     return Column(
       children: [
@@ -249,14 +253,14 @@ class StreakCircle extends StatelessWidget {
           width: 56,
           height: 56,
           decoration: BoxDecoration(
-            color: active ? Colors.transparent : bg,
+            color: bg,
             shape: BoxShape.circle,
             border: Border.all(color: borderColor, width: highlighted ? 3 : 2),
           ),
           child: Center(
             child: Text(dayNumber,
                 style: TextStyle(
-                    color: active ? primaryColor : Colors.white,
+                    color: Colors.grey,
                     fontWeight: FontWeight.bold)),
           ),
         ),
