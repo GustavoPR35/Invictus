@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:invictus/core/theme/app_colors.dart';
 import 'package:invictus/presentation/widgets/week_calendar.dart';
+import 'package:invictus/presentation/widgets/food_list.dart';
+import 'package:invictus/core/models/food_item.dart';
 
 class DietasPage extends StatelessWidget {
   @override
@@ -13,6 +15,34 @@ class DietasPage extends StatelessWidget {
     const carbs = 156;
     const protein = 87;
     const fats = 45;
+
+    // Sample food data
+    final List<FoodItem> breakfastFoods = [
+      const FoodItem(
+        name: 'Café da Manhã',
+        quantity: 1,
+        quantityType: 'xícara',
+        kcalPerUnit: 5,
+      ),
+      const FoodItem(
+        name: 'Pão Integral',
+        quantity: 2,
+        quantityType: 'fatias',
+        kcalPerUnit: 69,
+      ),
+      const FoodItem(
+        name: 'Leite Desnatado',
+        quantity: 200,
+        quantityType: 'ml',
+        kcalPerUnit: 0.35,
+      ),
+      const FoodItem(
+        name: 'Banana',
+        quantity: 1,
+        quantityType: 'unidade',
+        kcalPerUnit: 105,
+      ),
+    ];
 
     return Scaffold(
       appBar: AppBar(centerTitle: true, title: const Text("Dietas")),
@@ -181,10 +211,9 @@ class DietasPage extends StatelessWidget {
                 ],
               ),
             ),
+            // Food List
+            FoodList(title: 'Café da Manhã', foods: breakfastFoods),
           ],
-
-          
-        
         ),
       ),
     );
