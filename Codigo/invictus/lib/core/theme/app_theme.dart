@@ -46,7 +46,7 @@ class AppTheme {
       scrim: Color(0xFFB9F562), // Fontes no card principal do dashboard
       inversePrimary: Color.fromARGB(255, 56, 56, 56), // Fundo do anel de progresso
       onInverseSurface: Color(0xFF717171), // progresso restante no anel
-      tertiaryFixed: AppColors.primaryLight // Fonte dentro do anel de progresso
+      tertiaryFixed: AppColors.onPrimaryDark // Fonte dentro do anel de progresso
     ),
     cardColor: Color.fromARGB(255, 83, 101, 136),
     elevatedButtonTheme: ElevatedButtonThemeData(
