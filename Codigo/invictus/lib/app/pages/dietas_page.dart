@@ -20,7 +20,7 @@ class DietasPage extends StatelessWidget {
       context,
     ).colorScheme.surfaceContainer;
     final surfaceColor = Theme.of(context).colorScheme.surface;
-    final textColor = Theme.of(context).textTheme.bodyLarge!.color;
+    final textColor = Theme.of(context).colorScheme.surface;
     // Sample food data
     final List<FoodItem> breakfastFoods = [
       const FoodItem(
