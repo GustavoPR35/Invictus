@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:invictus/auth_wrapper.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class LoginViewModel extends ChangeNotifier {
   String _emailDigitado = "";
@@ -14,16 +15,16 @@ class LoginViewModel extends ChangeNotifier {
     _senhaDigitada = senha;
   }
 
-  bool verificarCredenciais() {
-    return _emailDigitado == "admin@admin.com" && _senhaDigitada == "12345";
-  }
-
   Future<bool> login() async {
     _isLoading = true;
     notifyListeners();
-    await Future.delayed(const Duration(milliseconds: 800));
+    var userCredential = await FirebaseAuth.instance.signInWithEmailAndPassword(
+      email: _emailDigitado,
+      password: _senhaDigitada,
+    );
+    print(userCredential);
     _isLoading = false;
-    final success = verificarCredenciais();
+    final success = userCredential.user != null;
     if (success) {
       setEmail("");
       setSenha("");

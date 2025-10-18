@@ -142,7 +142,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     border: OutlineInputBorder(),
                     labelText: "Data de Nascimento",
                   ),
-                  onChanged: viewModel.setEmail,
+                  onChanged: viewModel.setData,
                 ),
                 const SizedBox(height: 30),
                 SizedBox(
