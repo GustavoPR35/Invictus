@@ -153,10 +153,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         : () async {
                             final success = await viewModel.register();
                             if (!success) {
-                              _showErrorDialog(
-                                context,
-                                'Preencha todos os campos corretamente.',
-                              );
+                              _showErrorDialog(context, viewModel.errorMessage);
                             } else {
                               Navigator.pop(context);
                             }

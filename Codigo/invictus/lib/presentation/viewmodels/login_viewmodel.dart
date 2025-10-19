@@ -18,19 +18,27 @@ class LoginViewModel extends ChangeNotifier {
   Future<bool> login() async {
     _isLoading = true;
     notifyListeners();
-    var userCredential = await FirebaseAuth.instance.signInWithEmailAndPassword(
-      email: _emailDigitado,
-      password: _senhaDigitada,
-    );
-    print(userCredential);
-    _isLoading = false;
-    final success = userCredential.user != null;
-    if (success) {
-      setEmail("");
-      setSenha("");
-      isAuthenticated.value = true;
+    try {
+      var userCredential = await FirebaseAuth.instance
+          .signInWithEmailAndPassword(
+            email: _emailDigitado,
+            password: _senhaDigitada,
+          );
+      print(userCredential);
+      _isLoading = false;
+      final success = userCredential.user != null;
+      if (success) {
+        setEmail("");
+        setSenha("");
+        isAuthenticated.value = true;
+      }
+      notifyListeners();
+      return success;
+    } on FirebaseAuthException catch (e) {
+      _isLoading = false;
+      print("Erro no auth: ${e}");
+      notifyListeners();
+      return false;
     }
-    notifyListeners();
-    return success;
   }
 }
