@@ -191,7 +191,7 @@ class _OnboardingScreen2State extends State<OnboardingScreen2> {
                             final dayLabel = day['label']!;
                             final dayValue = day['value']!;
                             final isSelected = _selectedDays.contains(dayValue);
-                  
+
                             return DaySelectorItem(
                               day: dayLabel,
                               isSelected: isSelected,
@@ -275,7 +275,6 @@ class _OnboardingScreen2State extends State<OnboardingScreen2> {
                               );
                               final success = await onboardingViewModel
                                   .saveOnboardingData();
-                              userViewModel.completeOnboarding();
                               Navigator.pop(context);
                             } else {
                               if (!isDaysValid) {

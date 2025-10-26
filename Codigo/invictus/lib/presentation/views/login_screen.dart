@@ -160,7 +160,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         value: _rememberMe,
                         onChanged: (value) {
                           setState(() {
-                            _rememberMe = value ?? false;
+                            _rememberMe = value!;
                           });
                         },
                         controlAffinity: ListTileControlAffinity.leading,
@@ -185,15 +185,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: viewModel.isLoading
                         ? null
                         : () async {
-                            final success = await viewModel.login();
+                            final success = await viewModel.login(_rememberMe);
                             if (success == LoginResult.failed) {
                               _showErrorDialog(context);
-                            } else if (success == LoginResult.needsOnboarding) {
-                              userViewModel.setOnbardingCompleted(false);
-                              userViewModel.setLoggedIn(true);
-                            } else {
-                              userViewModel.setOnbardingCompleted(true);
-                              userViewModel.setLoggedIn(true);
                             }
                           },
                     child: viewModel.isLoading

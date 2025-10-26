@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:invictus/auth_wrapper.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 enum LoginResult { success, needsOnboarding, failed }
 
@@ -18,7 +19,7 @@ class LoginViewModel extends ChangeNotifier {
     _senhaDigitada = senha;
   }
 
-  Future<LoginResult> login() async {
+  Future<LoginResult> login(bool rememberMe) async {
     _isLoading = true;
     notifyListeners();
     try {
@@ -27,6 +28,8 @@ class LoginViewModel extends ChangeNotifier {
             email: _emailDigitado,
             password: _senhaDigitada,
           );
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('rememberMe', rememberMe);
       final user = userCredential.user;
       _isLoading = false;
       bool onboardingCompleto = false;
@@ -43,7 +46,6 @@ class LoginViewModel extends ChangeNotifier {
         }
         setEmail("");
         setSenha("");
-        isAuthenticated.value = true;
       }
       notifyListeners();
       return onboardingCompleto
