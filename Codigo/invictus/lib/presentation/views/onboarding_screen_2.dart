@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:invictus/presentation/viewmodels/onboarding_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
+import 'package:invictus/presentation/widgets/day_selector.dart';
+import 'package:invictus/presentation/widgets/radiocard_selector.dart';
 import 'package:provider/provider.dart';
 import 'package:invictus/presentation/widgets/progress/custom_progress_bar.dart';
 
-class RegisterScreenStep3 extends StatefulWidget {
-  const RegisterScreenStep3({super.key});
+class OnboardingScreen2 extends StatefulWidget {
+  const OnboardingScreen2({super.key});
 
   @override
-  State<RegisterScreenStep3> createState() => _RegisterScreenStep3State();
+  State<OnboardingScreen2> createState() => _OnboardingScreen2State();
 }
 
-class _RegisterScreenStep3State extends State<RegisterScreenStep3> {
+class _OnboardingScreen2State extends State<OnboardingScreen2> {
   void _showErrorDialog(BuildContext context, String message) {
     showDialog(
       context: context,
@@ -28,9 +30,33 @@ class _RegisterScreenStep3State extends State<RegisterScreenStep3> {
     );
   }
 
+  void _handleDaySelected(String dayValue) {
+    setState(() {
+      if (_selectedDays.contains(dayValue)) {
+        _selectedDays.remove(dayValue);
+      } else {
+        _selectedDays.add(dayValue);
+      }
+    });
+  }
+
+  final List<Map<String, String>> daysOfWeek = [
+    {'label': 'D', 'value': 'DOM'},
+    {'label': 'S', 'value': 'SEG'},
+    {'label': 'T', 'value': 'TER'},
+    {'label': 'Q', 'value': 'QUA'},
+    {'label': 'Q', 'value': 'QUI'},
+    {'label': 'S', 'value': 'SEX'},
+    {'label': 'S', 'value': 'SAB'},
+  ];
+
+  Set<String> _selectedDays = {};
+
+  String? _atividadeFavorita;
+
   final int step = 2;
   final int totalSteps = 2;
-  final double progressValue = 0.99; // 66%
+  final double progressValue = 0.99; // 99%
 
   @override
   Widget build(BuildContext context) {
@@ -105,7 +131,6 @@ class _RegisterScreenStep3State extends State<RegisterScreenStep3> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      // Circulo com o coraçãozinho
                       Container(
                         width: 64,
                         height: 64,
@@ -114,7 +139,7 @@ class _RegisterScreenStep3State extends State<RegisterScreenStep3> {
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
-                          Icons.fitness_center, // coração
+                          Icons.sports_gymnastics,
                           color: backgroundColor,
                           size: 28,
                         ),
@@ -134,24 +159,11 @@ class _RegisterScreenStep3State extends State<RegisterScreenStep3> {
                         style: TextStyle(fontSize: 18),
                         textAlign: TextAlign.center,
                       ),
-                      SizedBox(height: 10),
-                      ElevatedButton(
-                        onPressed: () {},
-                        style: ButtonStyle(
-                          backgroundColor: WidgetStateProperty.all<Color>(
-                            const Color(0xFF868A92),
-                          ),
-                        ),
-                        child: Text(
-                          "Pular",
-                          style: TextStyle(fontSize: 15, color: Colors.white),
-                        ),
-                      ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 30),
-                Text('Quantas vezes você irá praticar a atividade?'),
+                Text('Quais dias você irá praticar atividades físicas?'),
                 const SizedBox(height: 10),
                 Container(
                   padding: const EdgeInsets.all(20),
@@ -165,35 +177,69 @@ class _RegisterScreenStep3State extends State<RegisterScreenStep3> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        _DaySelectorItemStateful(day: 'D'),
-                        _DaySelectorItemStateful(day: 'S'),
-                        _DaySelectorItemStateful(day: 'T'),
-                        _DaySelectorItemStateful(day: 'Q'),
-                        _DaySelectorItemStateful(day: 'Q'),
-                        _DaySelectorItemStateful(day: 'S'),
-                        _DaySelectorItemStateful(day: 'S'),
+                        ...daysOfWeek.map((day) {
+                          final dayLabel = day['label']!;
+                          final dayValue = day['value']!;
+                          final isSelected = _selectedDays.contains(dayValue);
+
+                          return DaySelectorItem(
+                            day: dayLabel,
+                            isSelected: isSelected,
+                            selectedColor: Color(0xFFCCFF00),
+                            onTap: () => _handleDaySelected(dayValue),
+                          );
+                        }),
                       ],
                     ),
                   ),
                 ),
                 const SizedBox(height: 30),
                 Text('Atividade preferida'),
-                TextField(
-                  decoration: InputDecoration(
-                    border: OutlineInputBorder(),
-                    filled: true,
-                    fillColor: backgroundColor,
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(
-                        color: primaryColor,
-                        width: 1,
-                      ), // change color here
+                const SizedBox(height: 10),
+                Column(
+                  children: [
+                    RadioCardSelector<String>(
+                      groupValue: _atividadeFavorita,
+                      itemsPerRow: 2,
+                      onChanged: (String? newValue) {
+                        setState(() {
+                          _atividadeFavorita = newValue;
+                        });
+                      },
+                      options: const [
+                        RadioCardOption(
+                          value: 'gym',
+                          label: 'Musculação',
+                          icon: Icons.fitness_center,
+                        ),
+                        RadioCardOption(
+                          value: 'run',
+                          label: 'Corrida',
+                          icon: Icons.directions_run,
+                        ),
+                        RadioCardOption(
+                          value: 'bike',
+                          label: 'Ciclismo',
+                          icon: Icons.pedal_bike,
+                        ),
+                        RadioCardOption(
+                          value: 'swim',
+                          label: 'Natação',
+                          icon: Icons.pool,
+                        ),
+                        RadioCardOption(
+                          value: 'martial_arts',
+                          label: 'Artes marciais',
+                          icon: Icons.sports_martial_arts,
+                        ),
+                        RadioCardOption(
+                          value: 'hike',
+                          label: 'Trilhas',
+                          icon: Icons.hiking,
+                        ),
+                      ],
                     ),
-                    focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: primaryColor, width: 1),
-                    ),
-                  ),
+                  ],
                 ),
                 const SizedBox(height: 30),
                 SizedBox(
@@ -241,55 +287,6 @@ class _RegisterScreenStep3State extends State<RegisterScreenStep3> {
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DaySelectorItemStateful extends StatefulWidget {
-  final String day;
-
-  const _DaySelectorItemStateful({required this.day});
-
-  @override
-  _DaySelectorItemStatefulState createState() =>
-      _DaySelectorItemStatefulState();
-}
-
-class _DaySelectorItemStatefulState extends State<_DaySelectorItemStateful> {
-  bool _selected = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final primaryColor = Theme.of(context).primaryColor;
-    final unselectedWidget = Theme.of(context).unselectedWidgetColor;
-    final textColor = Theme.of(context).navigationBarTheme.backgroundColor;
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _selected = !_selected;
-        });
-      },
-      child: Container(
-        width: 50,
-        height: 50,
-        margin: const EdgeInsets.symmetric(horizontal: 4),
-        decoration: BoxDecoration(
-          color: _selected ? unselectedWidget : primaryColor,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              widget.day,
-              style: TextStyle(
-                color: textColor,
-                fontWeight: _selected ? FontWeight.bold : FontWeight.normal,
-              ),
-            ),
-          ],
         ),
       ),
     );

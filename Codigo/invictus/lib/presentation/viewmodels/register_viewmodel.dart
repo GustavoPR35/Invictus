@@ -1,5 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:invictus/auth_wrapper.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 class Email {
@@ -29,7 +29,7 @@ class RegisterViewModel extends ChangeNotifier {
   String _nome = '';
   String _email = '';
   String _senha = '';
-  String _data = '';
+  DateTime? _data;
   String _errorMessage = '';
   bool _isLoading = false;
   bool get isLoading => _isLoading;
@@ -37,7 +37,7 @@ class RegisterViewModel extends ChangeNotifier {
   void setNome(String nome) => _nome = nome;
   void setEmail(String email) => _email = email;
   void setSenha(String senha) => _senha = senha;
-  void setData(String data) => _data = data;
+  void setData(DateTime data) => _data = data;
 
   Future<bool> register() async {
     _isLoading = true;
@@ -52,11 +52,30 @@ class RegisterViewModel extends ChangeNotifier {
       if (!email.validDomain()) {
         throw FirebaseAuthException(code: 'invalid-email');
       }
-      await FirebaseAuth.instance.createUserWithEmailAndPassword(
-        email: email.toString(),
-        password: _senha,
-      );
+      UserCredential userCredential = await FirebaseAuth.instance
+          .createUserWithEmailAndPassword(
+            email: email.toString(),
+            password: _senha,
+          );
       const bool registrationSuccessful = true;
+      User? user = userCredential.user;
+      if (user != null) {
+        await FirebaseFirestore.instance
+            .collection('usuarios')
+            .doc(user.uid)
+            .set({
+              'uid': user.uid,
+              'email': email.toString(),
+              'nome': _nome,
+              'peso': null,
+              'altura': null,
+              'sexo': null,
+              'pronome': null,
+              'onboardingComplete': false,
+              'dataNasc': _data,
+              'dataCriacao': FieldValue.serverTimestamp(),
+            });
+      }
       notifyListeners();
       return registrationSuccessful;
     } on FirebaseAuthException catch (e) {

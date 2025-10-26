@@ -11,11 +11,11 @@ class UserViewModel extends ChangeNotifier {
 
   void setLoggedIn(bool loggedIn) {
     _isLoggedIn = loggedIn;
+    notifyListeners();
+  }
 
-    if (loggedIn) {
-      _isOnboardingCompleted = false;
-    }
-
+  void setOnbardingCompleted(bool onboardingCompleted) {
+    _isOnboardingCompleted = onboardingCompleted;
     notifyListeners();
   }
 

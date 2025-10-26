@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:invictus/auth_wrapper.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+enum LoginResult { success, needsOnboarding, failed }
 
 class LoginViewModel extends ChangeNotifier {
   String _emailDigitado = "";
@@ -15,7 +18,7 @@ class LoginViewModel extends ChangeNotifier {
     _senhaDigitada = senha;
   }
 
-  Future<bool> login() async {
+  Future<LoginResult> login() async {
     _isLoading = true;
     notifyListeners();
     try {
@@ -24,21 +27,33 @@ class LoginViewModel extends ChangeNotifier {
             email: _emailDigitado,
             password: _senhaDigitada,
           );
-      print(userCredential);
+      final user = userCredential.user;
       _isLoading = false;
-      final success = userCredential.user != null;
-      if (success) {
+      bool onboardingCompleto = false;
+      if (user != null) {
+        final docRef = FirebaseFirestore.instance
+            .collection('usuarios')
+            .doc(user.uid);
+        final docSnap = await docRef.get();
+        if (docSnap.exists) {
+          final data = docSnap.data();
+          if (data != null) {
+            onboardingCompleto = data['onboardingComplete'];
+          }
+        }
         setEmail("");
         setSenha("");
         isAuthenticated.value = true;
       }
       notifyListeners();
-      return success;
+      return onboardingCompleto
+          ? LoginResult.success
+          : LoginResult.needsOnboarding;
     } on FirebaseAuthException catch (e) {
       _isLoading = false;
       print("Erro no auth: ${e}");
       notifyListeners();
-      return false;
+      return LoginResult.failed;
     }
   }
 }

@@ -1,22 +1,47 @@
 import 'package:flutter/material.dart';
 
 class OnboardingViewModel extends ChangeNotifier {
-  String _nomeCompleto = '';
-  int _idade = 0;
   String _objetivoFitness = '';
+  double _peso = 0.0;
+  int _altura = 0;
+  String _pronome = '';
+  String _sexo = '';
   bool _isLoading = false;
+  String get objetivoFitness => _objetivoFitness;
+  double get peso => _peso;
+  int get altura => _altura;
+  String get pronome => _pronome;
+  String get sexo => _sexo;
   bool get isLoading => _isLoading;
-  String get nomeCompleto => _nomeCompleto;
-  void setNomeCompleto(String nome) {
-    _nomeCompleto = nome;
+
+  void setObjetivo(String? objetivo) {
+    if (objetivo != null) {
+      _objetivoFitness = objetivo;
+    }
   }
 
-  void setIdade(String idade) {
-    _idade = int.tryParse(idade) ?? 0;
+  void setPeso(double? peso) {
+    if (peso != null) {
+      _peso = peso;
+    }
   }
 
-  void setObjetivo(String objetivo) {
-    _objetivoFitness = objetivo;
+  void setAltura(int? altura) {
+    if (altura != null) {
+      _altura = altura;
+    }
+  }
+
+  void setPronome(String? pronome) {
+    if (pronome != null) {
+      _pronome = pronome;
+    }
+  }
+
+  void setSexo(String? sexo) {
+    if (sexo != null) {
+      _sexo = sexo;
+    }
   }
 
   Future<bool> saveOnboardingData() async {

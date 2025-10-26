@@ -186,9 +186,13 @@ class _LoginScreenState extends State<LoginScreen> {
                         ? null
                         : () async {
                             final success = await viewModel.login();
-                            if (!success) {
+                            if (success == LoginResult.failed) {
                               _showErrorDialog(context);
+                            } else if (success == LoginResult.needsOnboarding) {
+                              userViewModel.setOnbardingCompleted(false);
+                              userViewModel.setLoggedIn(true);
                             } else {
+                              userViewModel.setOnbardingCompleted(true);
                               userViewModel.setLoggedIn(true);
                             }
                           },

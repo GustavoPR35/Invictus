@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:invictus/presentation/viewmodels/register_viewmodel.dart';
-import 'package:invictus/presentation/widgets/progress/custom_progress_bar.dart';
 
 class RegisterScreen extends StatefulWidget {
   @override
@@ -10,6 +9,21 @@ class RegisterScreen extends StatefulWidget {
 
 class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
+  TextEditingController _dataController = TextEditingController();
+
+  Future<void> _selectData(RegisterViewModel viewModel) async {
+    DateTime? data = await showDatePicker(
+      context: context,
+      firstDate: DateTime(1900),
+      lastDate: DateTime.now(),
+    );
+    if (data != null) {
+      setState(() {
+        viewModel.setData(data);
+        _dataController.text = data.toString().split(" ")[0];
+      });
+    }
+  }
 
   void _showErrorDialog(BuildContext context, String message) {
     showDialog(
@@ -167,6 +181,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                   const SizedBox(height: 20),
                   TextFormField(
+                    readOnly: true,
                     decoration: InputDecoration(
                       border: OutlineInputBorder(),
                       labelText: "Data de Nascimento",
@@ -187,7 +202,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         }),
                       ),
                     ),
-                    onChanged: viewModel.setData,
+                    onTap: () {
+                      _selectData(viewModel);
+                    },
+                    controller: _dataController,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return 'A data de nascimento é obrigatória';

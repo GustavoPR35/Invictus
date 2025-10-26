@@ -20,7 +20,7 @@ class AuthWrapper extends StatelessWidget {
 
     if (!userViewModel.isOnboardingCompleted) {
       // 2. LOGADO, MAS PRECISA DE ONBOARDING (Regra temporária)
-      return const RegisterScreenStep2();
+      return const OnboardingStep1();
     }
 
     // 3. LOGADO E COM ONBOARDING COMPLETO (Após clicar em Finalizar)
