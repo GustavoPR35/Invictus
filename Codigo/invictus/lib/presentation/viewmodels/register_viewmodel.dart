@@ -61,14 +61,15 @@ class RegisterViewModel extends ChangeNotifier {
       return registrationSuccessful;
     } on FirebaseAuthException catch (e) {
       _isLoading = false;
-      if (e.code == 'weak-password') {
-        _errorMessage = "A senha é muito fraca. Tente uma mais forte.";
-      } else if (e.code == 'email-already-in-use') {
-        _errorMessage = "Este email já foi cadastrado.";
-      } else if (e.code == 'invalid-email') {
-        _errorMessage = "O email fornecido não é válido.";
-      } else {
-        _errorMessage = "Ocorreu um erro. Tente novamente.";
+      switch (e.code) {
+        case 'weak-password':
+          _errorMessage = "A senha é muito fraca. Tente uma mais forte.";
+        case 'email-already-in-use':
+          _errorMessage = "Este email já foi cadastrado.";
+        case 'invalid-email':
+          _errorMessage = "O email fornecido não é válido.";
+        default:
+          _errorMessage = "Ocorreu um erro. Tente novamente.";
       }
       notifyListeners();
       return false;
