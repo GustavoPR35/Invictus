@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class OnboardingViewModel extends ChangeNotifier {
   String _objetivoFitness = '';
@@ -6,12 +8,16 @@ class OnboardingViewModel extends ChangeNotifier {
   int _altura = 0;
   String _pronome = '';
   String _sexo = '';
+  Set<String> _diasAtividade = {};
+  String _atividadeFavorita = '';
   bool _isLoading = false;
   String get objetivoFitness => _objetivoFitness;
   double get peso => _peso;
   int get altura => _altura;
   String get pronome => _pronome;
   String get sexo => _sexo;
+  Set<String> get diasAtividade => _diasAtividade;
+  String get atividadeFavorita => _atividadeFavorita;
   bool get isLoading => _isLoading;
 
   void setObjetivo(String? objetivo) {
@@ -44,14 +50,51 @@ class OnboardingViewModel extends ChangeNotifier {
     }
   }
 
+  void setDiasAtividade(Set<String>? diasAtividade) {
+    if (diasAtividade != null && diasAtividade.isNotEmpty) {
+      _diasAtividade = diasAtividade;
+    }
+  }
+
+  void setAtividadeFavorita(String? atividadeFavorita) {
+    if (atividadeFavorita != null && atividadeFavorita.isNotEmpty) {
+      _atividadeFavorita = atividadeFavorita;
+    }
+  }
+
   Future<bool> saveOnboardingData() async {
     _isLoading = true;
     notifyListeners();
-    await Future.delayed(
-      const Duration(seconds: 1),
-    ); // simulando tempo de resposta api
-    _isLoading = false;
-    notifyListeners();
-    return true;
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        print("Erro: nao era pra acontecer");
+        _isLoading = false;
+        notifyListeners();
+        return false;
+      }
+      final userDocRef = FirebaseFirestore.instance
+          .collection('usuarios')
+          .doc(user.uid);
+      final dataToSave = {
+        'objetivo': objetivoFitness,
+        'peso': peso,
+        'altura': altura,
+        'pronome': pronome,
+        'sexo': sexo,
+        'diasAtividade': diasAtividade.toList(),
+        'atividadeFavorita': atividadeFavorita,
+        'onboardingComplete': true,
+      };
+      await userDocRef.update(dataToSave);
+      _isLoading = false;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      print("Erro ao salvar dados do onboarding: $e");
+      _isLoading = false;
+      notifyListeners();
+      return false;
+    }
   }
 }

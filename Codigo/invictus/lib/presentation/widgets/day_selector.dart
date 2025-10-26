@@ -5,6 +5,7 @@ class DaySelectorItem extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
   final Color? selectedColor;
+  final bool hasError;
 
   const DaySelectorItem({
     Key? key,
@@ -12,6 +13,7 @@ class DaySelectorItem extends StatelessWidget {
     required this.isSelected,
     required this.onTap,
     this.selectedColor,
+    this.hasError = false,
   }) : super(key: key);
 
   @override
@@ -19,7 +21,7 @@ class DaySelectorItem extends StatelessWidget {
     final theme = Theme.of(context);
     final primaryColor = theme.primaryColor;
     final unselectedWidget = theme.unselectedWidgetColor;
-    final textColor = theme.navigationBarTheme.backgroundColor;
+    final textColor = Colors.black;
     final bgColor;
     if (isSelected) {
       bgColor = selectedColor ?? primaryColor;
@@ -30,7 +32,8 @@ class DaySelectorItem extends StatelessWidget {
 
     return GestureDetector(
       onTap: onTap,
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
         width: 50,
         height: 50,
         margin: const EdgeInsets.symmetric(horizontal: 4),

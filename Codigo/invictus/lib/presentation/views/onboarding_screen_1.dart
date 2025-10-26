@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:invictus/presentation/viewmodels/onboarding_viewmodel.dart';
-import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:invictus/presentation/widgets/radiocard_selector.dart';
 import 'package:provider/provider.dart';
-import 'package:invictus/presentation/viewmodels/register_viewmodel.dart';
 import 'package:invictus/presentation/widgets/progress/custom_progress_bar.dart';
 import 'package:invictus/presentation/views/onboarding_screen_2.dart';
 
@@ -54,7 +52,6 @@ class _OnboardingStep1State extends State<OnboardingStep1> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // linha com "Passo X de Y" e "%":
                 Row(
                   children: [
                     Expanded(
@@ -76,7 +73,6 @@ class _OnboardingStep1State extends State<OnboardingStep1> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                // barra de progresso customizada:
                 CustomProgressBar(
                   value: progressValue,
                   height: 6,

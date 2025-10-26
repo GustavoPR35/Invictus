@@ -37,6 +37,7 @@ class _OnboardingScreen2State extends State<OnboardingScreen2> {
       } else {
         _selectedDays.add(dayValue);
       }
+      _selectedDaysHasError = false;
     });
   }
 
@@ -51,12 +52,14 @@ class _OnboardingScreen2State extends State<OnboardingScreen2> {
   ];
 
   Set<String> _selectedDays = {};
-
   String? _atividadeFavorita;
 
   final int step = 2;
   final int totalSteps = 2;
   final double progressValue = 0.99; // 99%
+
+  bool _selectedDaysHasError = false;
+  bool _atividadeFavoritaHasError = false;
 
   @override
   Widget build(BuildContext context) {
@@ -165,12 +168,18 @@ class _OnboardingScreen2State extends State<OnboardingScreen2> {
                 const SizedBox(height: 30),
                 Text('Quais dias você irá praticar atividades físicas?'),
                 const SizedBox(height: 10),
-                Container(
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     color: backgroundColor,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: primaryColor, width: 1),
+                    border: Border.all(
+                      color: _selectedDaysHasError
+                          ? Colors.red.shade700
+                          : primaryColor,
+                      width: 1,
+                    ),
                   ),
                   child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
@@ -185,6 +194,7 @@ class _OnboardingScreen2State extends State<OnboardingScreen2> {
                           return DaySelectorItem(
                             day: dayLabel,
                             isSelected: isSelected,
+                            hasError: _selectedDaysHasError,
                             selectedColor: Color(0xFFCCFF00),
                             onTap: () => _handleDaySelected(dayValue),
                           );
@@ -200,10 +210,15 @@ class _OnboardingScreen2State extends State<OnboardingScreen2> {
                   children: [
                     RadioCardSelector<String>(
                       groupValue: _atividadeFavorita,
+                      hasError: _atividadeFavoritaHasError,
                       itemsPerRow: 2,
                       onChanged: (String? newValue) {
                         setState(() {
                           _atividadeFavorita = newValue;
+                          onboardingViewModel.setAtividadeFavorita(
+                            _atividadeFavorita,
+                          );
+                          _atividadeFavoritaHasError = false;
                         });
                       },
                       options: const [
@@ -249,16 +264,26 @@ class _OnboardingScreen2State extends State<OnboardingScreen2> {
                     onPressed: onboardingViewModel.isLoading
                         ? null
                         : () async {
-                            final success = await onboardingViewModel
-                                .saveOnboardingData();
-                            if (!success) {
-                              _showErrorDialog(
-                                context,
-                                'Preencha todos os campos corretamente.',
+                            final bool isDaysValid = _selectedDays.isNotEmpty;
+                            final bool isAtividadeValid =
+                                _atividadeFavorita != null;
+                            if (isDaysValid && isAtividadeValid) {
+                              onboardingViewModel.setDiasAtividade(
+                                _selectedDays,
                               );
-                            } else {
+                              final success = await onboardingViewModel
+                                  .saveOnboardingData();
                               userViewModel.completeOnboarding();
                               Navigator.pop(context);
+                            } else {
+                              if (!isDaysValid) {
+                                setState(() => _selectedDaysHasError = true);
+                              }
+                              if (!isAtividadeValid) {
+                                setState(
+                                  () => _atividadeFavoritaHasError = true,
+                                );
+                              }
                             }
                           },
                     child: onboardingViewModel.isLoading
