@@ -30,7 +30,6 @@ class ThemeManager extends ChangeNotifier {
         return "Claro";
       case ThemeMode.dark:
         return "Escuro";
-      case ThemeMode.system:
       default:
         return "Sistema";
     }
@@ -44,7 +43,8 @@ class ThemeManager extends ChangeNotifier {
 
   Future<void> _loadThemeFromPrefs() async {
     final prefs = await SharedPreferences.getInstance();
-    final themeString = prefs.getString('themeMode') ?? ThemeMode.system.toString();
+    final themeString =
+        prefs.getString('themeMode') ?? ThemeMode.system.toString();
 
     switch (themeString) {
       case 'ThemeMode.light':

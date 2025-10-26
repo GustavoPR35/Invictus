@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:invictus/presentation/viewmodels/login_viewmodel.dart';
-import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:invictus/presentation/views/register_screen.dart';
 import 'package:provider/provider.dart';
 
@@ -37,7 +36,6 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final viewModel = Provider.of<LoginViewModel>(context, listen: true);
-    final userViewModel = Provider.of<UserViewModel>(context, listen: false);
     final primaryColor = Theme.of(context).primaryColor;
     final onPrimaryColor = Theme.of(context).colorScheme.onPrimary;
     final textColor = Theme.of(context).textTheme.bodyLarge!.color;

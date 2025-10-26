@@ -1,8 +1,6 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:invictus/presentation/managers/theme_manager.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
-import 'package:invictus/presentation/views/loading_screen.dart';
 import 'package:provider/provider.dart';
 
 class MaisPage extends StatefulWidget {

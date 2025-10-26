@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:invictus/presentation/viewmodels/onboarding_viewmodel.dart';
-import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:invictus/presentation/widgets/day_selector.dart';
 import 'package:invictus/presentation/widgets/radiocard_selector.dart';
 import 'package:provider/provider.dart';
@@ -14,22 +13,6 @@ class OnboardingScreen2 extends StatefulWidget {
 }
 
 class _OnboardingScreen2State extends State<OnboardingScreen2> {
-  void _showErrorDialog(BuildContext context, String message) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text("Erro no Cadastro"),
-        content: Text(message),
-        actions: <Widget>[
-          ElevatedButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text("Fechar"),
-          ),
-        ],
-      ),
-    );
-  }
-
   void _handleDaySelected(String dayValue) {
     setState(() {
       if (_selectedDays.contains(dayValue)) {
@@ -68,7 +51,6 @@ class _OnboardingScreen2State extends State<OnboardingScreen2> {
     final primaryColor = Theme.of(context).primaryColor;
     final backgroundColor = Theme.of(context).colorScheme.surface;
     final onboardingViewModel = Provider.of<OnboardingViewModel>(context);
-    final userViewModel = Provider.of<UserViewModel>(context, listen: false);
     return Scaffold(
       appBar: AppBar(
         elevation: 3,
@@ -273,8 +255,7 @@ class _OnboardingScreen2State extends State<OnboardingScreen2> {
                               onboardingViewModel.setDiasAtividade(
                                 _selectedDays,
                               );
-                              final success = await onboardingViewModel
-                                  .saveOnboardingData();
+                              await onboardingViewModel.saveOnboardingData();
                               Navigator.pop(context);
                             } else {
                               if (!isDaysValid) {

@@ -14,12 +14,6 @@ class DietasPage extends StatelessWidget {
     const carbs = 156;
     const protein = 87;
     const fats = 45;
-    final primary = Theme.of(context).colorScheme.primary;
-    final secondary = Theme.of(context).colorScheme.secondary;
-    final surfaceContainerColor = Theme.of(
-      context,
-    ).colorScheme.surfaceContainer;
-    final surfaceColor = Theme.of(context).colorScheme.surface;
     final textColor = Theme.of(context).colorScheme.surface;
     // Sample food data
     final List<FoodItem> breakfastFoods = [
@@ -127,7 +121,7 @@ class DietasPage extends StatelessWidget {
                         padding: EdgeInsets.all(30),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          border: Border.all(color: textColor!, width: 2),
+                          border: Border.all(color: textColor, width: 2),
                         ),
                         child: Center(
                           child: Text(

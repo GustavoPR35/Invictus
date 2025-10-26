@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:invictus/core/theme/app_colors.dart';
-import 'package:invictus/presentation/viewmodels/onboarding_viewmodel.dart';
-import 'package:invictus/presentation/widgets/week_calendar.dart';
 import 'package:invictus/presentation/widgets/progress/custom_progress_bar.dart';
 import 'package:invictus/presentation/widgets/exercise_list.dart';
 import 'package:invictus/core/models/exercise.dart';
-import 'package:provider/provider.dart';
 
 class TreinosPage extends StatefulWidget {
   @override
@@ -73,7 +70,6 @@ class _TreinosPageState extends State<TreinosPage> {
 
     final String stepText = '$step/$totalSteps exercícios';
     final String percentText = '${(progressValue * 100).round()}% completo';
-    final onboardingViewModel = Provider.of<OnboardingViewModel>(context);
 
     return Scaffold(
       appBar: AppBar(centerTitle: true, title: const Text("Treinos")),

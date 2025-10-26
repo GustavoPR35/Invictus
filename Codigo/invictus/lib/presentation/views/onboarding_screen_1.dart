@@ -32,7 +32,6 @@ class _OnboardingStep1State extends State<OnboardingStep1> {
     final String percentText = '${(progressValue * 100).round()}%';
     final onboardingViewModel = Provider.of<OnboardingViewModel>(context);
     final primaryColor = Theme.of(context).primaryColor;
-    final textColor = Theme.of(context).textTheme.bodyLarge!.color;
     final backgroundColor = Theme.of(context).colorScheme.surface;
     return Scaffold(
       appBar: AppBar(

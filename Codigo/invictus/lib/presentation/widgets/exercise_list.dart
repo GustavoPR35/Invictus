@@ -29,8 +29,6 @@ class _ExerciseListState extends State<ExerciseList> {
 
   @override
   Widget build(BuildContext context) {
-    final primaryColor = Theme.of(context).primaryColor;
-    final onPrimaryColor = Theme.of(context).colorScheme.onPrimary;
     final textColor = Theme.of(context).textTheme.bodyLarge!.color;
     final backgroundColor = Theme.of(context).colorScheme.surface;
     return Container(
@@ -97,10 +95,8 @@ class _ExerciseListItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final isSelected = exercise.status == ExerciseStatus.inProgress;
     final primaryColor = Theme.of(context).primaryColor;
-    final onPrimaryColor = Theme.of(context).colorScheme.onPrimary;
     final textColor = Theme.of(context).textTheme.bodyLarge!.color;
     final unselectedWidgetColor = Theme.of(context).unselectedWidgetColor;
-    final backgroundColor = Theme.of(context).colorScheme.surface;
     return GestureDetector(
       onTap: onTap,
       child: Container(
