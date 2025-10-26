@@ -39,7 +39,8 @@ class AuthWrapper extends StatelessWidget {
 
               if (userDocSnapshot.hasError || !userDocSnapshot.data!.exists) {
                 // logado mas sem dado nenhum
-                return const AppLifecycleManager(child: OnboardingStep1());
+                FirebaseAuth.instance.signOut();
+                return const LoginScreen();
               }
 
               // se tiver os dados do usuário

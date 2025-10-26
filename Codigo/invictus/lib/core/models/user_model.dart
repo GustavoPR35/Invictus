@@ -14,6 +14,7 @@ class UserModel {
   final bool onboardingComplete;
   final DateTime? dataNasc;
   final DateTime? dataCriacao;
+  final String? profilePicUrl;
 
   UserModel({
     required this.uid,
@@ -29,6 +30,7 @@ class UserModel {
     this.atividadeFavorita,
     this.dataNasc,
     this.dataCriacao,
+    this.profilePicUrl,
   });
 
   Map<String, dynamic> toMap() {
@@ -46,6 +48,7 @@ class UserModel {
       'onboardingComplete': onboardingComplete,
       'dataNasc': dataNasc,
       'dataCriacao': dataCriacao,
+      'profilePicUrl': profilePicUrl,
     };
   }
 
@@ -76,6 +79,7 @@ class UserModel {
       onboardingComplete: map['onboardingComplete'] as bool? ?? false,
       dataNasc: dataNasc,
       dataCriacao: dataCriacao,
+      profilePicUrl: map['profilePicUrl'] as String?,
     );
   }
 
@@ -93,6 +97,7 @@ class UserModel {
     bool? onboardingComplete,
     DateTime? dataNasc,
     DateTime? dataCriacao,
+    String? profilePicUrl,
   }) {
     return UserModel(
       uid: uid ?? this.uid,
@@ -108,6 +113,7 @@ class UserModel {
       onboardingComplete: onboardingComplete ?? this.onboardingComplete,
       dataNasc: dataNasc ?? this.dataNasc,
       dataCriacao: dataCriacao ?? this.dataCriacao,
+      profilePicUrl: profilePicUrl ?? this.profilePicUrl,
     );
   }
 
@@ -126,7 +132,8 @@ class UserModel {
       atividadeFavorita: $atividadeFavorita,
       onboardingComplete: $onboardingComplete,
       dataNasc: $dataNasc,
-      dataCriacao: $dataCriacao
+      dataCriacao: $dataCriacao,
+      profilePicUrl: $profilePicUrl
     )''';
   }
 }

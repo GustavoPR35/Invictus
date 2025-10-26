@@ -37,7 +37,7 @@ class _HomePageState extends State<HomePage> {
                         CircleAvatar(
                           radius: 20,
                           backgroundImage: NetworkImage(
-                            'https://picsum.photos/seed/pic/200',
+                            userViewModel.user!.profilePicUrl!,
                           ),
                         ),
                       ],

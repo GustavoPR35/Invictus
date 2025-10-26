@@ -55,24 +55,24 @@ class _MaisPageState extends State<MaisPage> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               children: [
-                const CircleAvatar(
+                CircleAvatar(
                   radius: 20,
                   backgroundImage: NetworkImage(
-                    'https://picsum.photos/seed/pic/200',
+                    userViewModel.user!.profilePicUrl!,
                   ),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Administrador',
+                        userViewModel.user!.nome,
                         style: TextStyle(fontWeight: FontWeight.w600),
                       ),
                       SizedBox(height: 2),
                       Text(
-                        'admin@admin.com',
+                        userViewModel.user!.email,
                         style: TextStyle(color: Colors.grey),
                       ),
                       SizedBox(height: 4),

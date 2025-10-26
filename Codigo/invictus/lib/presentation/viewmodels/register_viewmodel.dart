@@ -2,6 +2,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+const String DEFAULT_PROFILE_URL =
+    "https://firebasestorage.googleapis.com/v0/b/invictus-app-ti4.firebasestorage.app/o/placeholders%2Fdefault_avatar.png?alt=media&token=9374ee50-b366-4e91-a38f-cb443e08bc57";
+
 class Email {
   String username;
   String domain;
@@ -77,6 +80,7 @@ class RegisterViewModel extends ChangeNotifier {
               'onboardingComplete': false,
               'dataNasc': _data,
               'dataCriacao': FieldValue.serverTimestamp(),
+              'profilePicUrl': DEFAULT_PROFILE_URL,
             });
       }
       notifyListeners();
