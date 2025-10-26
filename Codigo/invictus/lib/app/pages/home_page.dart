@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
+import 'package:provider/provider.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -11,6 +13,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
+    final userViewModel = Provider.of<UserViewModel>(context, listen: true);
     return Scaffold(
       body: SingleChildScrollView(
         child: SafeArea(
@@ -28,7 +31,7 @@ class _HomePageState extends State<HomePage> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          "Olá, Administrador.",
+                          "Olá, ${userViewModel.user!.nome}.",
                           style: TextStyle(fontSize: 20.0),
                         ),
                         CircleAvatar(
