@@ -72,26 +72,31 @@ class RadioCardSelector<T> extends StatelessWidget {
     } else {
       borderColor = primaryColor;
     }
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: borderColor, width: hasError ? 2 : 1),
-      ),
-      child: RadioGroup(
-        groupValue: groupValue,
-        onChanged: onChanged,
-        child: Column(
-          children: [
-            Icon(option.icon, color: textColor),
-            Text(option.label, style: TextStyle(color: textColor)),
-            Radio<T>(
-              fillColor: WidgetStateProperty.all(textColor),
-              value: option.value,
-            ),
-          ],
+    return GestureDetector(
+      onTap: () {
+        onChanged(option.value);
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: backgroundColor,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: borderColor, width: hasError ? 2 : 1),
+        ),
+        child: RadioGroup(
+          groupValue: groupValue,
+          onChanged: onChanged,
+          child: Column(
+            children: [
+              Icon(option.icon, color: textColor),
+              Text(option.label, style: TextStyle(color: textColor)),
+              Radio<T>(
+                fillColor: WidgetStateProperty.all(textColor),
+                value: option.value,
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -37,9 +37,9 @@ class App extends StatelessWidget {
       builder: (context, themeManager, child) {
         return MaterialApp(
           title: "Invictus",
+          themeMode: themeManager.themeMode,
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
-          themeMode: themeManager.themeMode,
           home: const AuthWrapper(),
         );
       },

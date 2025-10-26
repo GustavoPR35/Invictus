@@ -37,7 +37,7 @@ class HomePage extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Olá, Administrador',
+                            'Olá, Administrodor',
                             style: TextStyle(
                               color: primary,
                               fontSize: 26,

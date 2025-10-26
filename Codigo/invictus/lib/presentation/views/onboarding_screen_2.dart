@@ -168,38 +168,40 @@ class _OnboardingScreen2State extends State<OnboardingScreen2> {
                 const SizedBox(height: 30),
                 Text('Quais dias você irá praticar atividades físicas?'),
                 const SizedBox(height: 10),
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: backgroundColor,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: _selectedDaysHasError
-                          ? Colors.red.shade700
-                          : primaryColor,
-                      width: 1,
+                FittedBox(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: backgroundColor,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: _selectedDaysHasError
+                            ? Colors.red.shade700
+                            : primaryColor,
+                        width: 1,
+                      ),
                     ),
-                  ),
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        ...daysOfWeek.map((day) {
-                          final dayLabel = day['label']!;
-                          final dayValue = day['value']!;
-                          final isSelected = _selectedDays.contains(dayValue);
-
-                          return DaySelectorItem(
-                            day: dayLabel,
-                            isSelected: isSelected,
-                            hasError: _selectedDaysHasError,
-                            selectedColor: Color(0xFFCCFF00),
-                            onTap: () => _handleDaySelected(dayValue),
-                          );
-                        }),
-                      ],
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          ...daysOfWeek.map((day) {
+                            final dayLabel = day['label']!;
+                            final dayValue = day['value']!;
+                            final isSelected = _selectedDays.contains(dayValue);
+                  
+                            return DaySelectorItem(
+                              day: dayLabel,
+                              isSelected: isSelected,
+                              hasError: _selectedDaysHasError,
+                              selectedColor: Color(0xFFCCFF00),
+                              onTap: () => _handleDaySelected(dayValue),
+                            );
+                          }),
+                        ],
+                      ),
                     ),
                   ),
                 ),

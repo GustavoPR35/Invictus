@@ -210,7 +210,7 @@ class _OnboardingStep1State extends State<OnboardingStep1> {
                       if (peso == null) {
                         return 'Por favor, preencha o peso';
                       }
-                      if (peso <= 0.0) {
+                      if (peso <= 2.1) {
                         return 'Por favor, digite um peso válido';
                       }
                       return null;
