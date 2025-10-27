@@ -13,6 +13,11 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
+    final streakCardFontColor = Theme.of(context).colorScheme.onTertiaryFixedVariant;
+    final gradientTop = Theme.of(context).colorScheme.surfaceBright;
+    final gradientBottom = Theme.of(context).colorScheme.surfaceDim;
+    final greetingsFontColor = Theme.of(context).colorScheme.surfaceContainerHigh;
+
     final userViewModel = Provider.of<UserViewModel>(context, listen: true);
     return Scaffold(
       body: SingleChildScrollView(
@@ -25,14 +30,13 @@ class _HomePageState extends State<HomePage> {
                   borderRadius: BorderRadius.circular(20.0),
                   child: Container(
                     padding: EdgeInsets.all(8.0),
-                    color: Colors.red,
                     width: double.infinity,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
                           "Olá, ${userViewModel.user!.nome}.",
-                          style: TextStyle(fontSize: 20.0),
+                          style: TextStyle(fontSize: 20.0, color: greetingsFontColor, letterSpacing: 2.0, fontWeight: FontWeight.bold,),
                         ),
                         CircleAvatar(
                           radius: 20,
@@ -49,7 +53,16 @@ class _HomePageState extends State<HomePage> {
                   borderRadius: BorderRadius.circular(20.0),
                   child: Container(
                     padding: EdgeInsets.all(16.0),
-                    color: Colors.green,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          gradientTop,
+                          gradientBottom,
+                        ],
+                      ),
+                    ),
                     width: double.infinity,
                     child: Column(
                       children: [
@@ -57,7 +70,7 @@ class _HomePageState extends State<HomePage> {
                           width: double.infinity,
                           child: Text(
                             "Continue sua streak!",
-                            style: TextStyle(fontSize: 20.0),
+                            style: TextStyle(fontSize: 20.0, color: Colors.white),
                           ),
                         ),
                         SizedBox(height: 10.0),
@@ -65,7 +78,7 @@ class _HomePageState extends State<HomePage> {
                         SizedBox(height: 20.0),
                         Text(
                           "Calorias ingeridas:",
-                          style: TextStyle(fontSize: 16.0),
+                          style: TextStyle(fontSize: 16.0, color: streakCardFontColor, fontWeight: FontWeight.bold),
                         ),
                         SizedBox(height: 10.0),
                         CalorieProgressCircle(
@@ -110,11 +123,19 @@ class CalorieProgressCircle extends StatefulWidget {
 class _CalorieProgressCircleState extends State<CalorieProgressCircle> {
   @override
   Widget build(BuildContext context) {
+    final ringFontColor = Theme.of(context).colorScheme.tertiaryFixed;
+    final ringLeftProgressColor = Theme.of(
+      context,
+    ).colorScheme.onInverseSurface;
+    final ringBackgroundColor = Theme.of(context).colorScheme.inversePrimary;
     return Container(
       width: 150.0,
       height: 150.0,
       padding: EdgeInsets.all(8.0),
-      decoration: BoxDecoration(color: Colors.teal, shape: BoxShape.circle),
+      decoration: BoxDecoration(
+        color: ringBackgroundColor,
+        shape: BoxShape.circle,
+      ),
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -122,14 +143,14 @@ class _CalorieProgressCircleState extends State<CalorieProgressCircle> {
             child: CircularProgressIndicator(
               value: 1,
               strokeWidth: 8.0,
-              valueColor: AlwaysStoppedAnimation<Color>(Colors.teal.shade800),
+              valueColor: AlwaysStoppedAnimation<Color>(ringLeftProgressColor),
             ),
           ),
           Positioned.fill(
             child: CircularProgressIndicator(
               value: widget.progress / widget.objective,
               strokeWidth: 8.0,
-              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+              valueColor: AlwaysStoppedAnimation<Color>(ringFontColor),
             ),
           ),
           Column(
@@ -139,7 +160,7 @@ class _CalorieProgressCircleState extends State<CalorieProgressCircle> {
                 "${widget.progress.toInt()}",
                 style: TextStyle(
                   fontSize: 30.0,
-                  color: Colors.white,
+                  color: ringFontColor,
                   fontWeight: FontWeight.w600,
                 ),
               ), // Ajuste o valor conforme necessário
@@ -148,7 +169,7 @@ class _CalorieProgressCircleState extends State<CalorieProgressCircle> {
                 style: TextStyle(
                   fontSize: 18.0,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
+                  color: ringFontColor,
                 ),
               ),
             ],
@@ -257,8 +278,9 @@ class _DayItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const dayLetterStyle = TextStyle(
-      color: Color(0xFFB5CC18),
+    final fontColor = Theme.of(context).colorScheme.surfaceTint;
+    final dayLetterStyle = TextStyle(
+      color: fontColor,
       fontWeight: FontWeight.bold,
       fontSize: 16,
     );
