@@ -16,32 +16,6 @@ class DietasPage extends StatelessWidget {
     const protein = 87;
     const fats = 45;
     // Sample food data
-    final List<FoodItem> breakfastFoods = [
-      const FoodItem(
-        name: 'Café da Manhã',
-        quantity: 1,
-        quantityType: 'xícara',
-        kcalPerUnit: 5,
-      ),
-      const FoodItem(
-        name: 'Pão Integral',
-        quantity: 2,
-        quantityType: 'fatias',
-        kcalPerUnit: 69,
-      ),
-      const FoodItem(
-        name: 'Leite Desnatado',
-        quantity: 200,
-        quantityType: 'ml',
-        kcalPerUnit: 0.35,
-      ),
-      const FoodItem(
-        name: 'Banana',
-        quantity: 1,
-        quantityType: 'unidade',
-        kcalPerUnit: 105,
-      ),
-    ];
 
     return Scaffold(
       appBar: AppBar(centerTitle: true, title: const Text("Dietas")),
@@ -78,6 +52,12 @@ class DietasPage extends StatelessWidget {
             SizedBox(height: 16.0),
             // Food List
             FoodList(title: 'Café da Manhã', foods: breakfastFoods),
+            SizedBox(height: 16.0),
+            FoodList(title: 'Almoço', foods: lunchFoods),
+            SizedBox(height: 16.0),
+            FoodList(title: 'Lanche', foods: snackFoods),
+            SizedBox(height: 16.0),
+            FoodList(title: 'Jantar', foods: dinnerFoods),
           ],
         ),
       ),
@@ -258,3 +238,117 @@ class _CalorieTrackerState extends State<CalorieTracker> {
     );
   }
 }
+
+final List<FoodItem> breakfastFoods = [
+      const FoodItem(
+        name: 'Café da Manhã',
+        quantity: 1,
+        quantityType: 'xícara',
+        kcalPerUnit: 5,
+      ),
+      const FoodItem(
+        name: 'Pão Integral',
+        quantity: 2,
+        quantityType: 'fatias',
+        kcalPerUnit: 69,
+      ),
+      const FoodItem(
+        name: 'Leite Desnatado',
+        quantity: 200,
+        quantityType: 'ml',
+        kcalPerUnit: 0.35,
+      ),
+      const FoodItem(
+        name: 'Banana',
+        quantity: 1,
+        quantityType: 'unidade',
+        kcalPerUnit: 105,
+      ),
+    ];
+
+final List<FoodItem> lunchFoods = [
+  const FoodItem(
+    name: 'Arroz Integral',
+    quantity: 1,
+    quantityType: 'porção',
+    kcalPerUnit: 130,
+  ),
+  const FoodItem(
+    name: 'Feijão Preto',
+    quantity: 1,
+    quantityType: 'concha',
+    kcalPerUnit: 90,
+  ),
+  const FoodItem(
+    name: 'Frango Grelhado',
+    quantity: 150,
+    quantityType: 'gramas',
+    kcalPerUnit: 165,
+  ),
+  const FoodItem(
+    name: 'Salada de Alface',
+    quantity: 1,
+    quantityType: 'porção',
+    kcalPerUnit: 10,
+  ),
+  const FoodItem(
+    name: 'Tomate',
+    quantity: 1,
+    quantityType: 'unidade',
+    kcalPerUnit: 22,
+  ),
+];
+
+final List<FoodItem> snackFoods = [
+  // const FoodItem(
+  //   name: 'Iogurte Natural',
+  //   quantity: 1,
+  //   quantityType: 'potinho',
+  //   kcalPerUnit: 50,
+  // ),
+  // const FoodItem(
+  //   name: 'Granola',
+  //   quantity: 30,
+  //   quantityType: 'gramas',
+  //   kcalPerUnit: 120,
+  // ),
+  // const FoodItem(
+  //   name: 'Maçã',
+  //   quantity: 1,
+  //   quantityType: 'unidade',
+  //   kcalPerUnit: 52,
+  // ),
+  // const FoodItem(
+  //   name: 'Castanha de Caju',
+  //   quantity: 20,
+  //   quantityType: 'gramas',
+  //   kcalPerUnit: 110,
+  // ),
+];
+
+final List<FoodItem> dinnerFoods = [
+  const FoodItem(
+    name: 'Sopa de Legumes',
+    quantity: 1,
+    quantityType: 'tigela',
+    kcalPerUnit: 80,
+  ),
+  const FoodItem(
+    name: 'Peixe Assado',
+    quantity: 150,
+    quantityType: 'gramas',
+    kcalPerUnit: 120,
+  ),
+  const FoodItem(
+    name: 'Purê de Batata Doce',
+    quantity: 100,
+    quantityType: 'gramas',
+    kcalPerUnit: 90,
+  ),
+  const FoodItem(
+    name: 'Espinafre Refogado',
+    quantity: 1,
+    quantityType: 'porção',
+    kcalPerUnit: 25,
+  ),
+];

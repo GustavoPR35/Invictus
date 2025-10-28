@@ -21,6 +21,8 @@ class AppTheme {
       surfaceDim: Color(0xFF9BBBC8), // Base do gradiente card principal da home page
       surfaceTint: Colors.white, // Cor das iniciais dos dias da semana na home page
       surfaceContainerHigh: Colors.black, // Cor da fonte de saudação do usuário na home page
+      surfaceContainerHighest: Colors.white, // Caixa com lista de alimentos na dietas page
+      surfaceContainerLowest: Color(0xFFF3F4F6), // Borda da caixa com lista de alimentos na dietas page
 
     ),
     cardColor: Color.fromARGB(255, 176, 216, 209),
@@ -58,6 +60,8 @@ class AppTheme {
       surfaceDim: Color.fromRGBO(181, 241, 98, 1), // Base do gradiente card principal da home page
       surfaceTint: Color(0xFFB5CC18), // Cor das iniciais dos dias da semana na home page
       surfaceContainerHigh: AppColors.onPrimaryDark, // Cor da fonte de saudação do usuário na home page
+      surfaceContainerHighest: Color(0xFF293347), // Caixa com lista de alimentos na dietas page
+      surfaceContainerLowest: Color(0xFF192746), // Borda da caixa com lista de alimentos na dietas page
 
     ),
     cardColor: Color.fromARGB(255, 83, 101, 136),
