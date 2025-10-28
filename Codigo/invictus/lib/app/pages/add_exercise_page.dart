@@ -40,7 +40,7 @@ class AddExercisePage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text("Nome: ${exercise['nome']}"),
+                    Text("Nome: ${exercise['name']}"),
                     Text("BodyParts: ", style: TextStyle(fontWeight: FontWeight.bold),),
                     ...bodyParts.map((item) => Text(item?.toString() ?? "null")),
                     Text("SecondaryMuscles: ", style: TextStyle(fontWeight: FontWeight.bold),),
@@ -61,7 +61,7 @@ class AddExercisePage extends StatelessWidget {
 class FirestoreService {
 
   Future<List<Map<String, dynamic>>> getProdutos() async {
-    QuerySnapshot snapshot = await FirebaseFirestore.instance.collection('exercises_pt').limit(5).get();
+    QuerySnapshot snapshot = await FirebaseFirestore.instance.collection('exercises_en').limit(5).get();
     return snapshot.docs.map((doc) => doc.data() as Map<String, dynamic>).toList();
   }
 }
