@@ -9,15 +9,23 @@ class FoodList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final backgroundColor = Theme.of(context).colorScheme.surface;
+    final backgroundColor = Theme.of(context).colorScheme.surfaceContainerHighest;
+    final addButtonColor = Theme.of(context).colorScheme.onPrimary;
+    final borderColor = Theme.of(context).colorScheme.surfaceContainerLowest;
+
     return Container(
       margin: const EdgeInsets.only(left: 16.0, right: 16.0),
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(12.0),
+        border: BoxBorder.all(
+          color: borderColor,
+          style: BorderStyle.solid,
+          width: 2.0
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha: 0.1),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -30,7 +38,6 @@ class FoodList extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16.0),
             decoration: BoxDecoration(
-              color: Theme.of(context).primaryColor.withOpacity(0.1),
               borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(12.0),
                 topRight: Radius.circular(12.0),
@@ -39,16 +46,29 @@ class FoodList extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                Row(
+                  children: [
+                    iconSwitch(title),
+                    SizedBox(width: 12.0,),
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
-                Icon(Icons.restaurant, color: Theme.of(context).primaryColor),
+                IconButton(
+                  onPressed: () {},
+                  icon: Icon(Icons.add, color: addButtonColor),
+                ),
               ],
             ),
+          ),
+          Divider(
+            height: 2.0,
+            color: Colors.grey.withValues(alpha: 0.5),
           ),
           // Food items list
           foods.isEmpty
@@ -70,12 +90,10 @@ class FoodList extends StatelessWidget {
                     ),
                   ),
                 )
-              : ListView.separated(
+              : ListView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: foods.length,
-                  separatorBuilder: (context, index) =>
-                      Divider(height: 1, color: Colors.grey[300]),
                   itemBuilder: (context, index) {
                     final food = foods[index];
                     return _FoodListItem(food: food);
@@ -90,7 +108,7 @@ class FoodList extends StatelessWidget {
 class _FoodListItem extends StatelessWidget {
   final FoodItem food;
 
-  const _FoodListItem({Key? key, required this.food}) : super(key: key);
+  const _FoodListItem({required this.food});
 
   @override
   Widget build(BuildContext context) {
@@ -103,7 +121,7 @@ class _FoodListItem extends StatelessWidget {
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: _getFoodColor(food.name),
-              shape: BoxShape.circle,
+              borderRadius: BorderRadius.circular(12.0),
             ),
             child: Icon(Icons.restaurant_menu, color: Colors.white, size: 20),
           ),
@@ -124,10 +142,9 @@ class _FoodListItem extends StatelessWidget {
                 Row(
                   children: [
                     Text(
-                      food.quantityDisplay,
+                      "${food.quantityDisplay} - ",
                       style: TextStyle(fontSize: 14, color: Colors.grey[600]),
                     ),
-                    const SizedBox(width: 10),
                     Text(
                       food.kcalDisplay,
                       style: TextStyle(
@@ -171,4 +188,18 @@ class _FoodListItem extends StatelessWidget {
   }
 
   void _showFoodOptions(BuildContext context, FoodItem food) {}
+}
+
+Icon iconSwitch(String title) {
+  if (title == "Café da Manhã") {
+    return Icon(Icons.sunny);
+  } else if (title == "Almoço") {
+    return Icon(Icons.sunny);
+  } else if (title == "Lanche") {
+    return Icon(Icons.cookie);
+  } else if (title == "Jantar") {
+    return Icon(Icons.nightlight);
+  } else {
+    return Icon(Icons.question_mark);
+  }
 }
