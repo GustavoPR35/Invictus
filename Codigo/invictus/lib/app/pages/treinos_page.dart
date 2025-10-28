@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:invictus/app/pages/add_exercise_page.dart';
+import 'package:invictus/presentation/views/add_exercise_page.dart';
 import 'package:invictus/core/theme/app_colors.dart';
 import 'package:invictus/presentation/widgets/progress/custom_progress_bar.dart';
 import 'package:invictus/presentation/widgets/exercise_list.dart';
@@ -265,12 +265,20 @@ class _TreinosPageState extends State<TreinosPage> {
                 ),
               ),
             ),
-            FilledButton(onPressed: () {
-              Navigator.push(context, MaterialPageRoute(builder: (context) {
-                return AddExercisePage();
-              },));
-            }, child: Text("Adicionar exercícios")),
-            SizedBox(height: 16.0,),
+            FilledButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) {
+                      return AddExercisePage();
+                    },
+                  ),
+                );
+              },
+              child: Text("Adicionar exercícios"),
+            ),
+            SizedBox(height: 16.0),
             // Exercise List
             ExerciseList(
               title: 'Lista de Exercícios',

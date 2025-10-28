@@ -1,22 +1,27 @@
-class FoodModel {
-  final int id;
-  final String? nome;
+import 'package:invictus/core/models/selectable_item.dart';
+
+class FoodModel extends SelectableItem {
   final int? calorias;
   final double? carboidratos;
   final double? proteinas;
   final double? gorduras;
   FoodModel({
-    required this.id,
-    this.nome,
+    required String id,
+    required String title,
     this.calorias,
     this.carboidratos,
     this.proteinas,
     this.gorduras,
-  });
+  }) : super(
+         id: id,
+         title: title,
+         subtitle:
+             "${calorias!.toStringAsFixed(0)} kcal | ${proteinas!.toStringAsFixed(1)}g Prot",
+       );
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
       'id': id,
-      'nome': nome,
+      'nome': title,
       'calorias': calorias,
       'carboidratos': carboidratos,
       'proteinas': proteinas,
@@ -25,9 +30,10 @@ class FoodModel {
   }
 
   factory FoodModel.fromMap(Map<String, dynamic> map) {
+    final int numericId = map['id'] ?? 0;
     return FoodModel(
-      id: map['id'] as int,
-      nome: map['nome'] as String?,
+      id: numericId.toString(),
+      title: map['nome'] as String,
       calorias: map['calorias'] as int?,
       carboidratos: map['carboidratos'] as double?,
       proteinas: map['proteinas'] as double?,
@@ -36,8 +42,8 @@ class FoodModel {
   }
 
   FoodModel copyWith({
-    int? id,
-    String? nome,
+    String? id,
+    String? title,
     int? calorias,
     double? carboidratos,
     double? proteinas,
@@ -45,7 +51,7 @@ class FoodModel {
   }) {
     return FoodModel(
       id: id ?? this.id,
-      nome: nome ?? this.nome,
+      title: title ?? this.title,
       calorias: calorias ?? this.calorias,
       carboidratos: carboidratos ?? this.carboidratos,
       proteinas: proteinas ?? this.proteinas,
@@ -57,7 +63,7 @@ class FoodModel {
   String toString() {
     return '''FoodModel(
       id: $id,
-      nome: $nome,
+      nome: $title,
       calorias: $calorias,
       carboidratos: $carboidratos,
       proteinas: $proteinas,

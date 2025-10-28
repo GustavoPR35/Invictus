@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:invictus/app/pages/add_food_page.dart';
+import 'package:invictus/presentation/views/add_food_page.dart';
 import 'package:invictus/presentation/widgets/week_calendar.dart';
 import 'package:invictus/presentation/widgets/food_list.dart';
 import 'package:invictus/core/models/food_item.dart';
