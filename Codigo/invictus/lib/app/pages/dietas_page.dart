@@ -1,12 +1,33 @@
 import 'package:flutter/material.dart';
-import 'package:invictus/presentation/views/add_food_page.dart';
+import 'package:invictus/core/models/selection_type.dart';
+import 'package:invictus/core/services/firestore_service.dart';
+import 'package:invictus/presentation/views/searchselector_screen.dart';
 import 'package:invictus/presentation/widgets/week_calendar.dart';
 import 'package:invictus/presentation/widgets/food_list.dart';
 import 'package:invictus/core/models/food_item.dart';
 
 class DietasPage extends StatelessWidget {
-  @override
-  const DietasPage({super.key});
+  DietasPage({Key? key}) : super(key: key);
+
+  final foodService = FirestoreService();
+
+  void _openFoodSelector(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        // Navegue DIRETAMENTE para a SearchSelectorPage
+        builder: (context) => SearchSelectorPage(
+          type: SelectionType.food,
+          searchLogic: (query) => foodService.searchFoods(query),
+          onItemSelected: (selectedItem) {
+            // Esta lógica é executada quando o usuário seleciona um item na SearchSelectorPage
+            print('Alimento selecionado: ${selectedItem.title}');
+            // Aqui você adicionaria o 'selectedItem' à sua dieta no viewmodel/state
+          },
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,14 +59,7 @@ class DietasPage extends StatelessWidget {
             ),
             FilledButton(
               onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) {
-                      return AddFoodPage();
-                    },
-                  ),
-                );
+                _openFoodSelector(context);
               },
               child: Text("Adicionar comida"),
             ),
@@ -240,31 +254,31 @@ class _CalorieTrackerState extends State<CalorieTracker> {
 }
 
 final List<FoodItem> breakfastFoods = [
-      const FoodItem(
-        name: 'Café da Manhã',
-        quantity: 1,
-        quantityType: 'xícara',
-        kcalPerUnit: 5,
-      ),
-      const FoodItem(
-        name: 'Pão Integral',
-        quantity: 2,
-        quantityType: 'fatias',
-        kcalPerUnit: 69,
-      ),
-      const FoodItem(
-        name: 'Leite Desnatado',
-        quantity: 200,
-        quantityType: 'ml',
-        kcalPerUnit: 0.35,
-      ),
-      const FoodItem(
-        name: 'Banana',
-        quantity: 1,
-        quantityType: 'unidade',
-        kcalPerUnit: 105,
-      ),
-    ];
+  const FoodItem(
+    name: 'Café da Manhã',
+    quantity: 1,
+    quantityType: 'xícara',
+    kcalPerUnit: 5,
+  ),
+  const FoodItem(
+    name: 'Pão Integral',
+    quantity: 2,
+    quantityType: 'fatias',
+    kcalPerUnit: 69,
+  ),
+  const FoodItem(
+    name: 'Leite Desnatado',
+    quantity: 200,
+    quantityType: 'ml',
+    kcalPerUnit: 0.35,
+  ),
+  const FoodItem(
+    name: 'Banana',
+    quantity: 1,
+    quantityType: 'unidade',
+    kcalPerUnit: 105,
+  ),
+];
 
 final List<FoodItem> lunchFoods = [
   const FoodItem(
