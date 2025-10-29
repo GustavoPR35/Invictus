@@ -93,6 +93,7 @@ class FoodList extends StatelessWidget {
               : ListView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
+                  padding: EdgeInsets.zero,
                   itemCount: foods.length,
                   itemBuilder: (context, index) {
                     final food = foods[index];
