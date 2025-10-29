@@ -192,15 +192,16 @@ class _FoodListItem extends StatelessWidget {
 }
 
 Icon iconSwitch(String title) {
-  if (title == "Café da Manhã") {
+  if (title.contains("Café da Manhã")) {
     return Icon(Icons.sunny);
-  } else if (title == "Almoço") {
+  } else if (title.contains("Almoço")) {
     return Icon(Icons.sunny);
-  } else if (title == "Lanche") {
+  } else if (title.contains("Lanche")) {
     return Icon(Icons.cookie);
-  } else if (title == "Jantar") {
+  } else if (title.contains("Jantar")) {
     return Icon(Icons.nightlight);
   } else {
     return Icon(Icons.question_mark);
   }
 }
+

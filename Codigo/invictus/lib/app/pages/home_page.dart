@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:provider/provider.dart';
+import 'package:invictus/presentation/widgets/food_list.dart';
+import 'package:invictus/core/models/food_item.dart';
+import 'package:invictus/presentation/widgets/exercise_list.dart';
+import 'package:invictus/core/models/exercise.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -11,6 +15,46 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  late List<Exercise> exercises;
+
+  @override
+  void initState() {
+    super.initState();
+    exercises = [
+      Exercise(
+        name: 'Aquecimento',
+        details: '5 min • Esteira',
+        status: ExerciseStatus.completed,
+      ),
+      Exercise(
+        name: 'Supino Reto',
+        details: '3 x 12 • 60kg',
+        status: ExerciseStatus.completed,
+      ),
+      Exercise(
+        name: 'Supino Inclinado',
+        details: '3 x 10 • 50kg',
+        status: ExerciseStatus.completed,
+      ),
+      Exercise(
+        name: 'Flexão de Braço',
+        details: '3 x 15 • Peso corporal',
+        status: ExerciseStatus.inProgress,
+      ),
+      Exercise(
+        name: 'Tríceps Pulley',
+        details: '3 x 12 • 30kg',
+        status: ExerciseStatus.pending,
+      ),
+    ];
+  }
+
+  void _handleExerciseStatusChanged(int index, ExerciseStatus newStatus) {
+    setState(() {
+      exercises[index].status = newStatus;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final streakCardFontColor = Theme.of(context).colorScheme.onTertiaryFixedVariant;
@@ -19,6 +63,11 @@ class _HomePageState extends State<HomePage> {
     final greetingsFontColor = Theme.of(context).colorScheme.surfaceContainerHigh;
 
     final userViewModel = Provider.of<UserViewModel>(context, listen: true);
+
+    String nextMeal = 'Café da Manhã';
+
+    nextMeal = 'Próxima Refeição: $nextMeal';
+
     return Scaffold(
       body: SingleChildScrollView(
         child: SafeArea(
@@ -93,9 +142,20 @@ class _HomePageState extends State<HomePage> {
                 SizedBox(
                   width: double.infinity,
                   child: Text(
-                    "Acesso Rápido",
+                    "Acesso rápido",
                     style: TextStyle(fontSize: 25.0),
                   ),
+                ),
+                SizedBox(height: 6.0),
+                FoodList(title: nextMeal, foods: nextMealList),
+                SizedBox(height: 16.0),
+                ExerciseList(
+                  title: 'Exercícios de Hoje',
+                  exercises: exercises,
+                  onExerciseTap: (exercise) {
+                    // Handle exercise tap
+                  },
+                  onStatusChanged: _handleExerciseStatusChanged,
                 ),
               ],
             ),
@@ -337,3 +397,30 @@ class _DayItem extends StatelessWidget {
     );
   }
 }
+
+final List<FoodItem> nextMealList = [
+      const FoodItem(
+        name: 'Café da Manhã',
+        quantity: 1,
+        quantityType: 'xícara',
+        kcalPerUnit: 5,
+      ),
+      const FoodItem(
+        name: 'Pão Integral',
+        quantity: 2,
+        quantityType: 'fatias',
+        kcalPerUnit: 69,
+      ),
+      const FoodItem(
+        name: 'Leite Desnatado',
+        quantity: 200,
+        quantityType: 'ml',
+        kcalPerUnit: 0.35,
+      ),
+      const FoodItem(
+        name: 'Banana',
+        quantity: 1,
+        quantityType: 'unidade',
+        kcalPerUnit: 105,
+      ),
+  ];
