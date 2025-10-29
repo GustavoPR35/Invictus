@@ -93,6 +93,7 @@ class FoodList extends StatelessWidget {
               : ListView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
+                  padding: EdgeInsets.zero,
                   itemCount: foods.length,
                   itemBuilder: (context, index) {
                     final food = foods[index];
@@ -142,16 +143,8 @@ class _FoodListItem extends StatelessWidget {
                 Row(
                   children: [
                     Text(
-                      "${food.quantityDisplay} - ",
+                      "${food.quantityDisplay} - ${food.kcalDisplay}",
                       style: TextStyle(fontSize: 14, color: Colors.grey[600]),
-                    ),
-                    Text(
-                      food.kcalDisplay,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Theme.of(context).primaryColor,
-                      ),
                     ),
                   ],
                 ),
@@ -191,15 +184,16 @@ class _FoodListItem extends StatelessWidget {
 }
 
 Icon iconSwitch(String title) {
-  if (title == "Café da Manhã") {
+  if (title.contains("Café da Manhã")) {
     return Icon(Icons.sunny);
-  } else if (title == "Almoço") {
+  } else if (title.contains("Almoço")) {
     return Icon(Icons.sunny);
-  } else if (title == "Lanche") {
+  } else if (title.contains("Lanche")) {
     return Icon(Icons.cookie);
-  } else if (title == "Jantar") {
+  } else if (title.contains("Jantar")) {
     return Icon(Icons.nightlight);
   } else {
     return Icon(Icons.question_mark);
   }
 }
+

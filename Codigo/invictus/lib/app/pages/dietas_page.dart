@@ -78,6 +78,7 @@ class DietasPage extends StatelessWidget {
             FoodList(title: 'Lanche', foods: snackFoods),
             SizedBox(height: 16.0),
             FoodList(title: 'Jantar', foods: dinnerFoods),
+            SizedBox(height: 128.0),
           ],
         ),
       ),
