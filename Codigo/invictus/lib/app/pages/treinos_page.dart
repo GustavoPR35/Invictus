@@ -78,127 +78,13 @@ class _TreinosPageState extends State<TreinosPage> {
         child: Column(
           children: [
             // Existing content
-            Container(
-              padding: const EdgeInsets.all(16.0),
-              margin: const EdgeInsets.all(16.0),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Color.fromRGBO(16, 96, 124, 1),
-                    Color.fromRGBO(181, 241, 98, 1),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(8.0),
-              ),
-              child: Column(
-                children: [
-                  // Total Calories
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Plano Atual',
-                            style: TextStyle(
-                              color: AppColors.textLight,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 20,
-                            ),
-                          ),
-                          Text(
-                            treino.title,
-                            style: TextStyle(
-                              color: AppColors.textLight,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 16,
-                            ),
-                          ),
-                          Text(
-                            treino.focus,
-                            style: TextStyle(
-                              color: AppColors.textLight,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 16,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(width: 8),
-
-                      // Streak
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Theme.of(
-                            context,
-                          ).disabledColor.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          "Semana ${treino.streak}/12",
-                          style: TextStyle(
-                            color: AppColors.textLight,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 16,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 16),
-                  // Macronutrient breakdown
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.timer,
-                            color: AppColors.textLight,
-                            size: 16,
-                          ),
-                          Text(
-                            '${treino.duration} min',
-                            style: const TextStyle(
-                              color: AppColors.textLight,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w300,
-                            ),
-                          ),
-                        ],
-                      ),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.local_fire_department,
-                            color: AppColors.textLight,
-                            size: 16,
-                          ),
-                          Text(
-                            '${treino.calories} kcal',
-                            style: const TextStyle(
-                              color: AppColors.textLight,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w300,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+            _TrainingTrackerState(
+              title: treino.title,
+              focus: treino.focus,
+              duration: treino.duration,
+              calories: treino.calories,
+              streak: treino.streak,
             ),
-
             PreferredSize(
               preferredSize: const Size.fromHeight(56.0),
               child: Padding(
@@ -290,6 +176,152 @@ class _TreinosPageState extends State<TreinosPage> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _TrainingTrackerState extends StatefulWidget {
+  const _TrainingTrackerState({
+    required this.title,
+    required this.focus,
+    this.duration,
+    this.calories,
+    this.streak,
+  });
+
+  final String title;
+  final String focus;
+  final int? duration;
+  final int? calories;
+  final int? streak;
+
+  @override
+  State<_TrainingTrackerState> createState() => __TrainingTrackerStateState();
+}
+
+class __TrainingTrackerStateState extends State<_TrainingTrackerState> {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16.0),
+      margin: const EdgeInsets.all(16.0),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color.fromRGBO(16, 96, 124, 1),
+            Color.fromRGBO(181, 241, 98, 1),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(8.0),
+      ),
+      child: Column(
+        children: [
+          // Total Calories
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Plano Atual',
+                    style: TextStyle(
+                      color: AppColors.textLight,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 20,
+                    ),
+                  ),
+                  Text(
+                    widget.title,
+                    style: TextStyle(
+                      color: AppColors.textLight,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 32,
+                    ),
+                  ),
+                  Text(
+                    "Foco em ${widget.focus}",
+                    style: TextStyle(
+                      color: AppColors.textLight,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(width: 8),
+
+              // Streak
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).disabledColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  "Semana ${widget.streak ?? 0}/12",
+                  style: TextStyle(
+                    color: AppColors.textLight,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 16),
+          // Macronutrient breakdown
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  if (widget.duration != null) ...[
+                    Icon(Icons.timer, color: AppColors.textLight, size: 16),
+                    const SizedBox(
+                      width: 4,
+                    ), // Um pequeno espaço entre o ícone e o texto
+                    Text(
+                      '${widget.duration} min',
+                      style: const TextStyle(
+                        color: AppColors.textLight,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w300,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              Row(
+                children: [
+                  if (widget.calories != null) ...[
+                    Icon(
+                      Icons.local_fire_department,
+                      color: AppColors.textLight,
+                      size: 16,
+                    ),
+                    Text(
+                      '${widget.calories} kcal',
+                      style: const TextStyle(
+                        color: AppColors.textLight,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w300,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

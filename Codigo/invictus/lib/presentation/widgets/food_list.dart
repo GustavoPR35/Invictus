@@ -143,16 +143,8 @@ class _FoodListItem extends StatelessWidget {
                 Row(
                   children: [
                     Text(
-                      "${food.quantityDisplay} - ",
+                      "${food.quantityDisplay} - ${food.kcalDisplay}",
                       style: TextStyle(fontSize: 14, color: Colors.grey[600]),
-                    ),
-                    Text(
-                      food.kcalDisplay,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Theme.of(context).primaryColor,
-                      ),
                     ),
                   ],
                 ),
