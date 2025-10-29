@@ -1,29 +1,35 @@
 import 'package:flutter/material.dart';
+import 'package:invictus/core/models/selectable_item.dart';
 import 'package:invictus/core/models/selection_type.dart';
 import 'package:invictus/core/services/firestore_service.dart';
 import 'package:invictus/presentation/views/searchselector_screen.dart';
 import 'package:invictus/presentation/widgets/week_calendar.dart';
 import 'package:invictus/presentation/widgets/food_list.dart';
 import 'package:invictus/core/models/food_item.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class DietasPage extends StatelessWidget {
   DietasPage({Key? key}) : super(key: key);
 
   final foodService = FirestoreService();
 
-  void _openFoodSelector(BuildContext context) {
+  void _openFoodSelector(BuildContext context) async {
+    final prefs = await SharedPreferences.getInstance();
+    final List<String> recentIds = prefs.getStringList('recent_food_ids') ?? [];
+    List<SelectableItem> recentItems = [];
+    if (recentIds.isNotEmpty) {
+      recentItems = await foodService.getFoodsByIds(recentIds);
+    }
     Navigator.push(
       context,
       MaterialPageRoute(
-        // Navegue DIRETAMENTE para a SearchSelectorPage
         builder: (context) => SearchSelectorPage(
           type: SelectionType.food,
           searchLogic: (query) => foodService.searchFoods(query),
           onItemSelected: (selectedItem) {
-            // Esta lógica é executada quando o usuário seleciona um item na SearchSelectorPage
             print('Alimento selecionado: ${selectedItem.title}');
-            // Aqui você adicionaria o 'selectedItem' à sua dieta no viewmodel/state
           },
+          recentItems: recentItems,
         ),
       ),
     );

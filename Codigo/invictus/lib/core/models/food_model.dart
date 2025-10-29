@@ -15,8 +15,7 @@ class FoodModel extends SelectableItem {
   }) : super(
          id: id,
          title: title,
-         subtitle:
-             "${calorias!.toStringAsFixed(0)} kcal | ${proteinas!.toStringAsFixed(1)}g Prot",
+         subtitle: "${calorias!.toStringAsFixed(0)} kcal/100g",
        );
   Map<String, dynamic> toMap() {
     return <String, dynamic>{

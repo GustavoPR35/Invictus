@@ -4,6 +4,33 @@ import 'package:invictus/core/models/food_model.dart';
 class FirestoreService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
+  Future<List<FoodModel>> getFoodsByIds(List<String> ids) async {
+    if (ids.isEmpty) {
+      return [];
+    }
+    try {
+      final snapshot = await _db
+          .collection('alimentos_pt')
+          .where(FieldPath.documentId, whereIn: ids)
+          .get();
+      final Map<String, FoodModel> foodMap = {
+        for (var doc in snapshot.docs)
+          doc.id: FoodModel.fromMap(doc.data() as Map<String, dynamic>),
+      };
+      List<FoodModel> orderedList = [];
+      for (String id in ids) {
+        if (foodMap.containsKey(id)) {
+          orderedList.add(foodMap[id]!);
+        }
+      }
+      return orderedList;
+    } catch (e) {
+      print('!!!!!!!!!!!!!! ERRO NO getFoodsByIds !!!!!!!!!!!!!!');
+      print(e.toString());
+      return [];
+    }
+  }
+
   Future<List<FoodModel>> searchFoods(String query) async {
     try {
       Query querySnapshot;
