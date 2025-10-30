@@ -57,10 +57,14 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final streakCardFontColor = Theme.of(context).colorScheme.onTertiaryFixedVariant;
+    final streakCardFontColor = Theme.of(
+      context,
+    ).colorScheme.onTertiaryFixedVariant;
     final gradientTop = Theme.of(context).colorScheme.surfaceBright;
     final gradientBottom = Theme.of(context).colorScheme.surfaceDim;
-    final greetingsFontColor = Theme.of(context).colorScheme.surfaceContainerHigh;
+    final greetingsFontColor = Theme.of(
+      context,
+    ).colorScheme.surfaceContainerHigh;
 
     final userViewModel = Provider.of<UserViewModel>(context, listen: true);
 
@@ -85,7 +89,12 @@ class _HomePageState extends State<HomePage> {
                       children: [
                         Text(
                           "Olá, ${userViewModel.user!.nome}.",
-                          style: TextStyle(fontSize: 20.0, color: greetingsFontColor, letterSpacing: 2.0, fontWeight: FontWeight.bold,),
+                          style: TextStyle(
+                            fontSize: 20.0,
+                            color: greetingsFontColor,
+                            letterSpacing: 2.0,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         CircleAvatar(
                           radius: 20,
@@ -106,10 +115,7 @@ class _HomePageState extends State<HomePage> {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [
-                          gradientTop,
-                          gradientBottom,
-                        ],
+                        colors: [gradientTop, gradientBottom],
                       ),
                     ),
                     width: double.infinity,
@@ -119,7 +125,10 @@ class _HomePageState extends State<HomePage> {
                           width: double.infinity,
                           child: Text(
                             "Continue sua streak!",
-                            style: TextStyle(fontSize: 20.0, color: Colors.white),
+                            style: TextStyle(
+                              fontSize: 20.0,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                         SizedBox(height: 10.0),
@@ -127,7 +136,11 @@ class _HomePageState extends State<HomePage> {
                         SizedBox(height: 20.0),
                         Text(
                           "Calorias ingeridas:",
-                          style: TextStyle(fontSize: 16.0, color: streakCardFontColor, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            fontSize: 16.0,
+                            color: streakCardFontColor,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         SizedBox(height: 10.0),
                         CalorieProgressCircle(
@@ -399,28 +412,28 @@ class _DayItem extends StatelessWidget {
 }
 
 final List<FoodItem> nextMealList = [
-      const FoodItem(
-        name: 'Café da Manhã',
-        quantity: 1,
-        quantityType: 'xícara',
-        kcalPerUnit: 5,
-      ),
-      const FoodItem(
-        name: 'Pão Integral',
-        quantity: 2,
-        quantityType: 'fatias',
-        kcalPerUnit: 69,
-      ),
-      const FoodItem(
-        name: 'Leite Desnatado',
-        quantity: 200,
-        quantityType: 'ml',
-        kcalPerUnit: 0.35,
-      ),
-      const FoodItem(
-        name: 'Banana',
-        quantity: 1,
-        quantityType: 'unidade',
-        kcalPerUnit: 105,
-      ),
-  ];
+  const FoodItem(
+    name: 'Café da Manhã',
+    quantity: 1,
+    quantityType: 'xícara',
+    kcalPerUnit: 5,
+  ),
+  const FoodItem(
+    name: 'Pão Integral',
+    quantity: 2,
+    quantityType: 'fatias',
+    kcalPerUnit: 69,
+  ),
+  const FoodItem(
+    name: 'Leite Desnatado',
+    quantity: 200,
+    quantityType: 'ml',
+    kcalPerUnit: 0.35,
+  ),
+  const FoodItem(
+    name: 'Banana',
+    quantity: 1,
+    quantityType: 'unidade',
+    kcalPerUnit: 105,
+  ),
+];
