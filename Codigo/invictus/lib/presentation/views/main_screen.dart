@@ -3,6 +3,7 @@ import 'package:invictus/app/pages/dietas_page.dart';
 import 'package:invictus/app/pages/treinos_page.dart';
 import 'package:invictus/app/pages/home_page.dart';
 import 'package:invictus/app/pages/mais_page.dart';
+import 'package:invictus/app/pages/chatbot_page.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:invictus/presentation/views/loading_screen.dart';
 import 'package:invictus/presentation/widgets/navigation/custom_bottom_app_bar.dart';
@@ -95,7 +96,35 @@ class _MainScreenState extends State<MainScreen> {
     return Consumer<UserViewModel>(
       builder: (context, userViewModel, child) {
         return Scaffold(
-          body: Center(child: _widgetOptions.elementAt(_selectedIndex)),
+          body: Stack(
+            children: [
+              Center(child: _widgetOptions.elementAt(_selectedIndex)),
+              // Chatbot button at top right of bottom bar
+              Positioned(
+                right: 30,
+                bottom: 75,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: secondaryColor,
+                    shape: BoxShape.circle,
+                  ),
+                  child: IconButton(
+                    padding: const EdgeInsets.all(12),
+                    constraints: const BoxConstraints(),
+                    icon: Icon(Icons.chat, color: textColor, size: 30),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const ChatbotPage(),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ],
+          ),
           extendBody: true,
           floatingActionButtonLocation:
               FloatingActionButtonLocation.centerDocked,
