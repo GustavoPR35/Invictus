@@ -29,38 +29,78 @@ class _ExerciseListState extends State<ExerciseList> {
 
   @override
   Widget build(BuildContext context) {
-    final textColor = Theme.of(context).textTheme.bodyLarge!.color;
+    final editButtonColor = Theme.of(context).colorScheme.onPrimary;
+    final backgroundColor = Theme.of(context).colorScheme.surfaceContainerHighest;
+    final borderColor = Theme.of(context).colorScheme.surfaceContainerLowest;
 
     return Container(
       margin: const EdgeInsets.only(left: 16.0, right: 16.0),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(12.0),
+        border: BoxBorder.all(
+          color: borderColor,
+          style: BorderStyle.solid,
+          width: 2.0
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.1),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Header
           Container(
             padding: const EdgeInsets.all(16.0),
-            child: Text(
-              widget.title,
-              style: TextStyle(
-                color: textColor,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
+            decoration: BoxDecoration(
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(12.0),
+                topRight: Radius.circular(12.0),
               ),
             ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.fitness_center),
+                    SizedBox(width: 12.0,),
+                    Text(
+                      widget.title,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+                IconButton(
+                  onPressed: () {},
+                  icon: Icon(Icons.edit, color: editButtonColor),
+                ),
+              ],
+            ),
+          ),
+          Divider(
+            height: 2.0,
+            color: Colors.grey.withValues(alpha: 0.5),
           ),
           // Exercise items
           ListView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: widget.exercises.length,
-            padding: EdgeInsets.all(0.0),
+            padding: EdgeInsets.zero,
             itemBuilder: (context, index) {
               final exercise = widget.exercises[index];
-              final isLast = index == widget.exercises.length - 1;
               return _ExerciseListItem(
                 exercise: exercise,
                 exerciseIndex: index,
-                isLast: isLast,
                 onTap: () => widget.onExerciseTap?.call(exercise),
                 onStatusChanged: _updateExerciseStatus,
               );
@@ -75,40 +115,23 @@ class _ExerciseListState extends State<ExerciseList> {
 class _ExerciseListItem extends StatelessWidget {
   final Exercise exercise;
   final int exerciseIndex;
-  final bool isLast;
   final VoidCallback? onTap;
   final Function(int, ExerciseStatus)? onStatusChanged;
 
   const _ExerciseListItem({
     required this.exercise,
     required this.exerciseIndex,
-    required this.isLast,
     this.onTap,
     this.onStatusChanged,
   });
 
   @override
   Widget build(BuildContext context) {
-    final textColor = Theme.of(context).textTheme.bodyLarge!.color;
-    final backgroundColor = Theme.of(context).colorScheme.surfaceContainerHighest;
-    final borderColor = Theme.of(context).colorScheme.surfaceContainerLowest;
-
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: EdgeInsets.only(bottom: !isLast ? 12.0 : 0.0),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12.0),
-          color: backgroundColor,
-          border: BoxBorder.all(
-            color: borderColor,
-            style: BorderStyle.solid,
-            width: 2.0,
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-          child: Row(
+        padding: const EdgeInsets.all(16.0),
+        child: Row(
             children: [
               // Left button - Click to toggle in progress
               GestureDetector(
@@ -132,8 +155,7 @@ class _ExerciseListItem extends StatelessWidget {
                   }
                 },
                 child: Container(
-                  width: 32,
-                  height: 32,
+                  padding: const EdgeInsets.all(10.0),
                   decoration: BoxDecoration(
                     color: _getStatusColor(exercise.status),
                     shape: BoxShape.circle,
@@ -150,7 +172,6 @@ class _ExerciseListItem extends StatelessWidget {
                     Text(
                       exercise.name,
                       style: TextStyle(
-                        color: textColor,
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
@@ -171,8 +192,7 @@ class _ExerciseListItem extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
+      );
   }
 
   Color _getStatusColor(ExerciseStatus status) {

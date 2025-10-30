@@ -119,7 +119,7 @@ class _FoodListItem extends StatelessWidget {
         children: [
           // Food icon
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(10.0),
             decoration: BoxDecoration(
               color: _getFoodColor(food.name),
               borderRadius: BorderRadius.circular(12.0),
@@ -157,8 +157,6 @@ class _FoodListItem extends StatelessWidget {
               _showFoodOptions(context, food);
             },
             icon: Icon(Icons.more_vert, color: Colors.grey[600]),
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
           ),
         ],
       ),
