@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:invictus/auth_wrapper.dart';
+import 'package:invictus/core/services/firestore_service.dart';
 import 'package:invictus/core/theme/app_theme.dart';
 import 'package:invictus/presentation/viewmodels/login_viewmodel.dart';
 import 'package:invictus/presentation/managers/theme_manager.dart';
@@ -20,6 +21,7 @@ void main() async {
   runApp(
     MultiProvider(
       providers: [
+        Provider<FirestoreService>(create: (_) => FirestoreService()),
         ChangeNotifierProvider(create: (context) => ThemeManager()),
         ChangeNotifierProvider(create: (context) => LoginViewModel()),
         ChangeNotifierProvider(create: (context) => RegisterViewModel()),
