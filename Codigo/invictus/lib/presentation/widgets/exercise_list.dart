@@ -145,12 +145,12 @@ class _ExerciseListItem extends StatelessWidget {
                     // Cancel in progress - return to pending
                     onStatusChanged?.call(
                       exerciseIndex,
-                      ExerciseStatus.pending,
+                      ExerciseStatus.completed,
                     );
                   } else if (exercise.status == ExerciseStatus.completed) {
                     onStatusChanged?.call(
                       exerciseIndex,
-                      ExerciseStatus.inProgress,
+                      ExerciseStatus.pending,
                     );
                   }
                 },
