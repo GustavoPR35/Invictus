@@ -22,27 +22,27 @@ class _TreinosPageState extends State<TreinosPage> {
     exercises = [
       Exercise(
         name: 'Aquecimento',
-        details: '5 min • Esteira',
+        details: '5 min - Esteira',
         status: ExerciseStatus.completed,
       ),
       Exercise(
         name: 'Supino Reto',
-        details: '3 x 12 • 60kg',
+        details: '3 x 12 - 60kg',
         status: ExerciseStatus.completed,
       ),
       Exercise(
         name: 'Supino Inclinado',
-        details: '3 x 10 • 50kg',
+        details: '3 x 10 - 50kg',
         status: ExerciseStatus.completed,
       ),
       Exercise(
         name: 'Flexão de Braço',
-        details: '3 x 15 • Peso corporal',
+        details: '3 x 15 - Peso corporal',
         status: ExerciseStatus.inProgress,
       ),
       Exercise(
         name: 'Tríceps Pulley',
-        details: '3 x 12 • 30kg',
+        details: '3 x 12 - 30kg',
         status: ExerciseStatus.pending,
       ),
     ];
@@ -167,7 +167,7 @@ class _TreinosPageState extends State<TreinosPage> {
             SizedBox(height: 16.0),
             // Exercise List
             ExerciseList(
-              title: 'Lista de Exercícios',
+              title: 'Treino de Força',
               exercises: exercises,
               onExerciseTap: (exercise) {
                 // Handle exercise tap
