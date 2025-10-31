@@ -8,8 +8,6 @@ import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:invictus/presentation/views/loading_screen.dart';
 import 'package:invictus/presentation/widgets/navigation/custom_bottom_app_bar.dart';
 import 'package:provider/provider.dart';
-import 'package:invictus/app/pages/registrar_alimento_page.dart';
-import 'package:invictus/app/pages/adicionar_exercicio_page.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -193,12 +191,6 @@ class _MainScreenState extends State<MainScreen> {
                             ),
                             onPressed: () {
                               Navigator.pop(context); // Fecha o popup
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => const AdicionarExercicioPage(),
-                                ),
-                              );
                             },
                           ),
                         ],
