@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:invictus/core/models/selectable_item.dart';
 import 'package:invictus/core/models/workout_model.dart';
 import 'package:invictus/core/services/firestore_service.dart';
+import 'package:invictus/presentation/viewmodels/fichas_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:invictus/presentation/widgets/progress/custom_progress_bar.dart';
 import 'package:invictus/presentation/widgets/exercise_list.dart';
@@ -17,9 +18,11 @@ class TreinosPage extends StatefulWidget {
 }
 
 class _TreinosPageState extends State<TreinosPage> {
-  late List<Exercise> exercises;
 
   final workoutService = FirestoreService();
+
+  late List<Exercise> exercises;
+  List<SelectableItem> workouts = [];
 
   @override
   void initState() {
@@ -59,9 +62,122 @@ class _TreinosPageState extends State<TreinosPage> {
     });
   }
 
+    void _showWorkoutSelectorSheet(BuildContext context, FichasViewModel viewModel, UserViewModel userViewModel) async{
+      final theme = Theme.of(context);
+      final colorScheme = theme.colorScheme;
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        builder: (ctx) {
+          return FractionallySizedBox(
+            heightFactor: 0.5,
+            child: Container(
+              padding: const EdgeInsets.only(top: 16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child: Center(
+                      child: Text(
+                        'Selecionar Ficha',
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: ListView(
+                      children: [
+                        ...viewModel.userWorkouts.map((workout) {
+                          return ListTile(
+                            title: Text(
+                              workout.name,
+                              style: TextStyle(
+                                fontWeight:
+                                    viewModel.selectedWorkout.id == workout.id
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                              ),
+                            ),
+                            trailing: viewModel.selectedWorkout.id == workout.id
+                                ? Icon(Icons.check, color: colorScheme.primary)
+                                : null,
+                            onTap: () async {
+                              viewModel.selectWorkout(workout);
+                              workouts = await workoutService.getUserWorkouts(userViewModel.user!.uid);
+                              print("Workouts updated:");
+                              print(workouts);
+                              Navigator.of(context).pop();
+                            },
+                          );
+                        }),
+                        const Divider(),
+                        ListTile(
+                          leading: Icon(Icons.add, color: colorScheme.primary),
+                          title: Text(
+                            'Criar Nova Ficha',
+                            style: TextStyle(color: colorScheme.primary),
+                          ),
+                          onTap: () {
+                            Navigator.of(context).pop();
+                            _showCreateWorkoutDialog(context, viewModel);
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    }
+
+    void _showCreateWorkoutDialog(BuildContext context, FichasViewModel viewModel) {
+      final TextEditingController nameController = TextEditingController();
+      showDialog(
+        context: context,
+        builder: (context) {
+          return AlertDialog(
+            title: Text('Criar Nova Ficha'),
+            backgroundColor: Theme.of(context).colorScheme.surface,
+            content: TextField(
+              controller: nameController,
+              autofocus: true,
+              decoration: InputDecoration(hintText: 'Nome da ficha'),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text('Cancelar'),
+              ),
+              TextButton(
+                onPressed: () {
+                  if (nameController.text.isNotEmpty) {
+                    viewModel.createNewWorkout(nameController.text);
+                    Navigator.of(context).pop();
+                  }
+                },
+                child: Text('Salvar'),
+              ),
+            ],
+          );
+        },
+      );
+    }
+
+
+
   @override
   Widget build(BuildContext context) {
+    final workoutViewModel = context.watch<FichasViewModel>();
     final userViewModel = Provider.of<UserViewModel>(context, listen: true);
+    final theme = Theme.of(context);
+
     final treino = (
       title: 'Treino de Força',
       focus: 'Membros Superiores',
@@ -70,7 +186,27 @@ class _TreinosPageState extends State<TreinosPage> {
       streak: 2,
     );
 
-    List<SelectableItem> workouts = [];
+    Widget appBarTitle = GestureDetector(
+      onTap: () {
+        _showWorkoutSelectorSheet(context, workoutViewModel, userViewModel);
+      },
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Text(
+              workoutViewModel.selectedWorkout.name,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: theme.colorScheme.onPrimary,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          Icon(Icons.arrow_drop_down, color: theme.colorScheme.onPrimary),
+        ],
+      ),
+    );
 
     final int step = 3;
     final int totalSteps = 5;
@@ -83,18 +219,14 @@ class _TreinosPageState extends State<TreinosPage> {
     final barColor = Theme.of(context).colorScheme.surfaceDim;
 
     return Scaffold(
-      
-      appBar: AppBar(centerTitle: true, title: const Text("Treinos")),
+      appBar: AppBar(title: appBarTitle, centerTitle: true),
       body: SingleChildScrollView(
         child: Column(
           children: [
             // Existing content
             _TrainingTrackerState(
-              title: treino.title,
-              focus: treino.focus,
+              title: workoutViewModel.selectedWorkout.name,
               duration: treino.duration,
-              calories: treino.calories,
-              streak: treino.streak,
             ),
             PreferredSize(
               preferredSize: const Size.fromHeight(56.0),
@@ -162,19 +294,6 @@ class _TreinosPageState extends State<TreinosPage> {
                 ),
               ),
             ),
-            // FilledButton(
-            //   onPressed: () {
-            //     Navigator.push(
-            //       context,
-            //       MaterialPageRoute(
-            //         builder: (context) {
-            //           return AddExercisePage();
-            //         },
-            //       ),
-            //     );
-            //   },
-            //   child: Text("Adicionar exercícios"),
-            // ),
             FilledButton(
               onPressed: () {
                 workoutService.createWorkout(
@@ -189,6 +308,7 @@ class _TreinosPageState extends State<TreinosPage> {
             FilledButton(
               onPressed: () async {
                 workouts = await workoutService.getUserWorkouts(userViewModel.user!.uid);
+                print("oi");
                 print(workouts);
               },
               child: Text("Get treinos"),
@@ -228,17 +348,11 @@ class _TreinosPageState extends State<TreinosPage> {
 class _TrainingTrackerState extends StatefulWidget {
   const _TrainingTrackerState({
     required this.title,
-    required this.focus,
     this.duration,
-    this.calories,
-    this.streak,
   });
 
   final String title;
-  final String focus;
   final int? duration;
-  final int? calories;
-  final int? streak;
 
   @override
   State<_TrainingTrackerState> createState() => __TrainingTrackerStateState();
@@ -292,37 +406,9 @@ class __TrainingTrackerStateState extends State<_TrainingTrackerState> {
                       fontSize: 32,
                     ),
                   ),
-                  Text(
-                    "Foco em ${widget.focus}",
-                    style: TextStyle(
-                      color: textColor,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16,
-                    ),
-                  ),
                 ],
               ),
               const SizedBox(width: 8),
-
-              // Streak
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).disabledColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  "Semana ${widget.streak ?? 0}/12",
-                  style: TextStyle(
-                    color: textColor,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 16,
-                  ),
-                ),
-              ),
             ],
           ),
 
@@ -340,25 +426,6 @@ class __TrainingTrackerStateState extends State<_TrainingTrackerState> {
                     ), // Um pequeno espaço entre o ícone e o texto
                     Text(
                       '${widget.duration} min',
-                      style: TextStyle(
-                        color: textColor,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w300,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-              Row(
-                children: [
-                  if (widget.calories != null) ...[
-                    Icon(
-                      Icons.local_fire_department,
-                      color: textColor,
-                      size: 16,
-                    ),
-                    Text(
-                      '${widget.calories} kcal',
                       style: TextStyle(
                         color: textColor,
                         fontSize: 12,
