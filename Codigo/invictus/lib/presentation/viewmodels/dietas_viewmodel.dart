@@ -33,8 +33,40 @@ class DietasViewModel with ChangeNotifier {
   List<DietModel> _userDiets = [DietModel.defaultDiet()];
   List<DietModel> get userDiets => _userDiets;
 
+  bool get isDailyLogMode => _selectedDiet.id == 'daily';
+
   List<MealLogItem> _currentMealItems = [];
   List<MealLogItem> get currentMealItems => _currentMealItems;
+
+  double get totalConsumedCalories {
+    if (!isDailyLogMode) {
+      return 0;
+    }
+    final sum = _currentMealItems.fold(0.0, (sum, item) => sum + item.calories);
+    final fixed = sum.toStringAsFixed(2);
+    return double.parse(fixed);
+  }
+
+  double get totalConsumedProtein {
+    if (!isDailyLogMode) return 0;
+    final sum = _currentMealItems.fold(0.0, (sum, item) => sum + item.protein);
+    final fixed = sum.toStringAsFixed(2);
+    return double.parse(fixed);
+  }
+
+  double get totalConsumedCarbs {
+    if (!isDailyLogMode) return 0;
+    final sum = _currentMealItems.fold(0.0, (sum, item) => sum + item.carbs);
+    final fixed = sum.toStringAsFixed(2);
+    return double.parse(fixed);
+  }
+
+  double get totalConsumedFats {
+    if (!isDailyLogMode) return 0;
+    final sum = _currentMealItems.fold(0.0, (sum, item) => sum + item.fats);
+    final fixed = sum.toStringAsFixed(2);
+    return double.parse(fixed);
+  }
 
   String get _todayDate {
     return DateTime.now().toIso8601String().substring(0, 10);
