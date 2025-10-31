@@ -124,16 +124,12 @@ class _WeekCalendarState extends State<WeekCalendar> {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: isSelected
-                              ? Theme.of(context)
-                                        .elevatedButtonTheme
-                                        .style
-                                        ?.backgroundColor
-                                        ?.resolve({}) ??
-                                    Theme.of(context).primaryColor
+                              ?
+                                    Theme.of(context).colorScheme.surfaceDim
                               : Colors.transparent,
                           border: isToday
                               ? Border.all(
-                                  color: Theme.of(context).primaryColor,
+                                  color: Theme.of(context).colorScheme.surfaceContainer,
                                   width: 1,
                                 )
                               : null,

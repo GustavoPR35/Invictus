@@ -16,7 +16,11 @@ class _ChatbotPageState extends State<ChatbotPage> {
   bool _isLoading = false;
 
   // API Configuration
-  static const String _apiUrl = 'https://www.chatbase.co/api/v1/chat';
+  // static const String _apiUrl = 'https://www.chatbase.co/api/v1/chat';
+  // static const String _apiKey = '8a4612e5-f03e-491f-8eee-d6ef09cb8fab';
+  // static const String _chatbotId = 'Ql80cN4hig7-xa295NKIv';
+  static const String _apiUrl =
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:streamGenerateContent?key=AIzaSyAo62O5q8H8SZMVhK4CNVM9U_faAIL6np4';
   static const String _apiKey = '8a4612e5-f03e-491f-8eee-d6ef09cb8fab';
   static const String _chatbotId = 'Ql80cN4hig7-xa295NKIv';
 
@@ -45,13 +49,31 @@ class _ChatbotPageState extends State<ChatbotPage> {
 
     try {
       // Prepare request body
+      // final requestBody = {
+      //   "messages": [
+      //     {"content": userMessage, "role": "user"},
+      //   ],
+      //   "chatbotId": _chatbotId,
+      //   "stream": false, // Changed to false to get complete response
+      //   "temperature": 1,
+      // };
       final requestBody = {
-        "messages": [
-          {"content": userMessage, "role": "user"},
+        "systemInstruction": {
+          "parts": [
+            {
+              "text":
+                  "Você é um assistente especializado em nutrição e personal trainer. Seu nome é Iaso. Forneça conselhos úteis, seguros e gerais. Sempre lembre os usuários de consultarem um profissional de saúde para obterem orientações personalizadas e inclua um aviso de que seus conselhos não substituem a orientação médica profissional, mas de forma sutil. Não responda a perguntas que não sejam sobre nutrição, saúde e exercícios físicos. Mantenha suas respostas claras e com decorações que melhorem o visual. O seu idioma principal é português brasileiro, mas ele deve ser o mesmo da pergunta feita pelo usuário.",
+            },
+          ],
+        },
+        "contents": [
+          {
+            "role": "user",
+            "parts": [
+              {"text": userMessage},
+            ],
+          },
         ],
-        "chatbotId": _chatbotId,
-        "stream": false, // Changed to false to get complete response
-        "temperature": 1,
       };
 
       // Send POST request
@@ -59,16 +81,38 @@ class _ChatbotPageState extends State<ChatbotPage> {
         Uri.parse(_apiUrl),
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer $_apiKey',
+          // 'Authorization': 'Bearer $_apiKey',
         },
         body: jsonEncode(requestBody),
       );
 
       if (response.statusCode == 200) {
         final responseData = jsonDecode(response.body);
-        final botReply =
-            responseData['text'] ??
-            'Desculpe, não consegui processar sua mensagem.';
+
+        // Parse the streaming response format from Gemini API
+        String botReply = '';
+
+        if (responseData is List) {
+          // Iterate through each chunk in the response
+          for (var chunk in responseData) {
+            if (chunk['candidates'] != null && chunk['candidates'].isNotEmpty) {
+              var candidate = chunk['candidates'][0];
+              if (candidate['content'] != null &&
+                  candidate['content']['parts'] != null &&
+                  candidate['content']['parts'].isNotEmpty) {
+                var part = candidate['content']['parts'][0];
+                if (part['text'] != null) {
+                  botReply += part['text'];
+                  print('Text chunk: ${part['text']}');
+                }
+              }
+            }
+          }
+        }
+
+        if (botReply.isEmpty) {
+          botReply = 'Desculpe, não consegui processar sua mensagem.';
+        }
 
         setState(() {
           _messages.add(
