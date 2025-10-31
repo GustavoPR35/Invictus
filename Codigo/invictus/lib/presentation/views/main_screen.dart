@@ -86,10 +86,11 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     final primaryColor = Theme.of(context).colorScheme.primary;
-    final secondaryColor = Theme.of(context).colorScheme.secondary;
     final navBarColor = Theme.of(context).navigationBarTheme.backgroundColor;
     final textColor = Theme.of(context).colorScheme.surface;
     final notSelected = Theme.of(context).unselectedWidgetColor;
+    final buttonColor = Theme.of(context).colorScheme.surfaceDim;
+
     if (_isLoadingData) {
       return const LoadingScreen();
     }
@@ -105,7 +106,7 @@ class _MainScreenState extends State<MainScreen> {
                 bottom: 75,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: secondaryColor,
+                    color: buttonColor,
                     shape: BoxShape.circle,
                   ),
                   child: IconButton(
@@ -132,7 +133,7 @@ class _MainScreenState extends State<MainScreen> {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadiusGeometry.circular(90),
             ),
-            backgroundColor: secondaryColor,
+            backgroundColor: buttonColor,
             child: Icon(Icons.add, color: textColor),
             onPressed: () {
               print(_selectedIndex);
