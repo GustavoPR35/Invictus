@@ -21,7 +21,23 @@ class FirestoreService {
         'getUserWorkouts: found ${snapshot.docs.length} workout(s) for user $userId',
       );
 
-      List<WorkoutModel> workouts = [for (var doc in snapshot.docs) WorkoutModel.fromSnapshot(doc)];
+      // 2. Cria uma lista de Futures para buscar as subcoleções em paralelo
+    List<Future<WorkoutModel>> workoutFutures = snapshot.docs.map((doc) async {
+      
+      // 2a. Busca a subcoleção 'exercises' PARA ESTE DOCUMENTO
+      // (Assumindo que sua subcoleção se chama 'exercises')
+      final exercisesSnapshot = await doc.reference.collection('exercises').get();
+
+      // 2b. Mapeia os documentos da subcoleção para os seus models
+      final exercises = exercisesSnapshot.docs.map((exerciseDoc) {
+        return WorkoutExerciseModel.fromSnapshot(exerciseDoc); // Precisamos criar este factory
+      }).toList();
+
+      // 2c. Cria o WorkoutModel principal, passando os exercícios
+      return WorkoutModel.fromSnapshot(doc, exercises); // Precisamos atualizar este factory
+    }).toList();
+
+      List<WorkoutModel> workouts = await Future.wait(workoutFutures);
       print(workouts);
       return workouts;
     } catch (e) {
@@ -55,6 +71,25 @@ class FirestoreService {
       );
     } catch (e) {
       print('Erro ao criar treino: $e');
+      rethrow;
+    }
+  }
+
+  Future<WorkoutExerciseModel> addExerciseToWorkout({
+    required String workoutId,
+    required WorkoutExerciseModel exercise,
+  }) async {
+    try {
+      final workoutRef = _db.collection('workouts').doc(workoutId);
+      final exerciseRef = workoutRef.collection('exercises').doc(exercise.id);
+
+      final exerciseMap = exercise.toMap();
+
+      await exerciseRef.set(exerciseMap);
+
+      return exercise;
+    } catch (e) {
+      print('Erro ao adicionar exercício ao treino: $e');
       rethrow;
     }
   }
