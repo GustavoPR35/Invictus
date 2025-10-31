@@ -29,29 +29,12 @@ class _TreinosPageState extends State<TreinosPage> {
     super.initState();
     exercises = [
       Exercise(
+        exerciseId: 'ex1',
         name: 'Aquecimento',
-        details: '5 min - Esteira',
+        sets: 1,
+        reps: 1,
+        weight: 0.0,
         status: ExerciseStatus.completed,
-      ),
-      Exercise(
-        name: 'Supino Reto',
-        details: '3 x 12 - 60kg',
-        status: ExerciseStatus.completed,
-      ),
-      Exercise(
-        name: 'Supino Inclinado',
-        details: '3 x 10 - 50kg',
-        status: ExerciseStatus.completed,
-      ),
-      Exercise(
-        name: 'Flexão de Braço',
-        details: '3 x 15 - Peso corporal',
-        status: ExerciseStatus.inProgress,
-      ),
-      Exercise(
-        name: 'Tríceps Pulley',
-        details: '3 x 12 - 30kg',
-        status: ExerciseStatus.pending,
       ),
     ];
   }
@@ -292,6 +275,14 @@ class _TreinosPageState extends State<TreinosPage> {
               },
               child: Text("Adicionar treino"),
             ),
+            // FilledButton(
+            //   onPressed: () async {
+            //     var exercises = await workoutService.getExerciseById("0CXGHya");
+            //     print("Buscando exercícios");
+            //     print(exercises);
+            //   },
+            //   child: Text("buscar ex"),
+            // ),
             FilledButton(
               onPressed: () {
                 workoutService.addExerciseToWorkout(
@@ -311,7 +302,16 @@ class _TreinosPageState extends State<TreinosPage> {
             // Exercise List
             ExerciseList(
               title: workoutViewModel.selectedWorkout.name,
-              exercises: exercises,
+              exercises: workoutViewModel.currentWorkoutExercises
+                  .map((we) => Exercise(
+                        name: we.name ?? "Exercício",
+                        exerciseId: we.exerciseId,
+                        sets: we.sets,
+                        reps: we.reps,
+                        weight: we.weight,
+                        status: ExerciseStatus.pending,
+                      ))
+                  .toList(),
               onExerciseTap: (exercise) {
                 // Handle exercise tap
               },

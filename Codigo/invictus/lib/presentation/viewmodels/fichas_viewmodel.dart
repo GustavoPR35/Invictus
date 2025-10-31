@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:invictus/core/models/exercise_model.dart';
+import 'package:invictus/core/models/selection_type.dart';
 import 'package:invictus/core/models/workout_model.dart';
 import 'package:invictus/core/services/firestore_service.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
+import 'package:invictus/presentation/views/searchselector_screen.dart';
 
 class FichasViewModel with ChangeNotifier {
   final FirestoreService _firestoreService;
@@ -81,7 +84,110 @@ class FichasViewModel with ChangeNotifier {
       print('Erro no ViewModel ao criar treino: $e');
     }
 
+  void _showDetailsDialog(
+    BuildContext context,
+    ExerciseModel item,
+  ) {
+    final TextEditingController repsController = TextEditingController();
+    final TextEditingController setsController = TextEditingController();
+    final TextEditingController weightController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Adicionar ${item.title}'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: repsController,
+              decoration: InputDecoration(labelText: 'Repetições'),
+              keyboardType: TextInputType.number,
+              autofocus: true,
+            ),
+            TextField(
+              controller: setsController,
+              decoration: InputDecoration(labelText: 'Séries'),
+              keyboardType: TextInputType.number,
+            ),
+            TextField(
+              controller: weightController,
+              decoration: InputDecoration(labelText: 'Peso (kg)'),
+              keyboardType: TextInputType.numberWithOptions(decimal: true),
+            ),
+          ],
+        ),
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () {
+              final reps = int.tryParse(repsController.text) ?? 0;
+              final sets = int.tryParse(setsController.text) ?? 0;
+              final weight = double.tryParse(weightController.text) ?? 0;
+
+              if (reps > 0 && sets > 0 && weight > 0) {
+                addExerciseToCurrentWorkout(item, reps, sets, weight);
+                Navigator.of(ctx).pop();
+              }
+            },
+            child: Text('Adicionar'),
+          ),
+        ],
+      ),
+    );
+  }
+
+    Future<void> openExerciseSelector(
+    BuildContext context,
+  ) async {
+    if (!context.mounted) return;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => SearchSelectorPage(
+          type: SelectionType.exercise,
+          searchLogic: (query) => _firestoreService.searchExercises(query),
+          onItemSelected: (selectedItem) async {
+            ExerciseModel exercise = await _firestoreService.getExerciseById(
+              selectedItem.id,
+            );
+            _showDetailsDialog(context, exercise);
+          },
+        ),
+      ),
+    );
+  }
     _isLoading = false;
     notifyListeners();
+  }
+
+  Future<void> addExerciseToCurrentWorkout(
+    ExerciseModel exercise,
+    int reps,
+    int sets,
+    double weight,
+  ) async {
+    try {
+        WorkoutExerciseModel workoutExerciseModel = WorkoutExerciseModel(
+          exerciseId: exercise.id,
+          name: exercise.name,
+          sets: sets,
+          reps: reps,
+          weight: weight,
+        );
+        print("!!!!!!!!!!!!! TREINO ATUAL: ${_selectedWorkout.id}");
+        await _firestoreService.addExerciseToWorkout(
+          workoutId: _selectedWorkout.id,
+          exercise: workoutExerciseModel,
+        );
+    } catch (e) {
+      print("Erro ao salvar $e");
+    }
+    selectWorkout(_selectedWorkout);
   }
 }

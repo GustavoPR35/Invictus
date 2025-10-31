@@ -24,29 +24,12 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     exercises = [
       Exercise(
+        exerciseId: 'ex1',
         name: 'Aquecimento',
-        details: '5 min • Esteira',
+        sets: 1,
+        reps: 1,
+        weight: 0.0,
         status: ExerciseStatus.completed,
-      ),
-      Exercise(
-        name: 'Supino Reto',
-        details: '3 x 12 • 60kg',
-        status: ExerciseStatus.completed,
-      ),
-      Exercise(
-        name: 'Supino Inclinado',
-        details: '3 x 10 • 50kg',
-        status: ExerciseStatus.completed,
-      ),
-      Exercise(
-        name: 'Flexão de Braço',
-        details: '3 x 15 • Peso corporal',
-        status: ExerciseStatus.inProgress,
-      ),
-      Exercise(
-        name: 'Tríceps Pulley',
-        details: '3 x 12 • 30kg',
-        status: ExerciseStatus.pending,
       ),
     ];
   }

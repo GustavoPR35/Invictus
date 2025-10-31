@@ -1,15 +1,21 @@
 class Exercise {
   final String name;
-  final String details; // e.g., "3x12 • 60kg" or "5 min • Esteira"
+  final String exerciseId;
+  final int sets;
+  final int reps;
+  final double weight;
   ExerciseStatus status;
 
-  Exercise({required this.name, required this.details, required this.status});
+  Exercise({required this.name, required this.exerciseId, required this.sets, required this.reps, required this.weight, required this.status});
 
   // Copy constructor for immutable updates
-  Exercise copyWith({String? name, String? details, ExerciseStatus? status}) {
+  Exercise copyWith({String? name, String? exerciseId, int? sets, int? reps, double? weight, ExerciseStatus? status}) {
     return Exercise(
       name: name ?? this.name,
-      details: details ?? this.details,
+      exerciseId: exerciseId ?? this.exerciseId,
+      sets: sets ?? this.sets,
+      reps: reps ?? this.reps,
+      weight: weight ?? this.weight,
       status: status ?? this.status,
     );
   }

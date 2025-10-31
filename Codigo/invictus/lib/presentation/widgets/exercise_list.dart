@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:invictus/core/models/exercise.dart';
+import 'package:invictus/presentation/viewmodels/fichas_viewmodel.dart';
+import 'package:provider/provider.dart';
 
 class ExerciseList extends StatefulWidget {
   final List<Exercise> exercises;
@@ -29,6 +31,7 @@ class _ExerciseListState extends State<ExerciseList> {
 
   @override
   Widget build(BuildContext context) {
+    FichasViewModel fichasViewModel = Provider.of<FichasViewModel>(context);
     final editButtonColor = Theme.of(context).colorScheme.onPrimary;
     final backgroundColor = Theme.of(context).colorScheme.surfaceContainerHighest;
     final borderColor = Theme.of(context).colorScheme.surfaceContainerLowest;
@@ -80,8 +83,10 @@ class _ExerciseListState extends State<ExerciseList> {
                   ],
                 ),
                 IconButton(
-                  onPressed: () {},
-                  icon: Icon(Icons.edit, color: editButtonColor),
+                  onPressed: () {
+                    fichasViewModel.
+                  },
+                  icon: Icon(Icons.add, color: editButtonColor),
                 ),
               ],
             ),
@@ -136,7 +141,13 @@ class _ExerciseListItem extends StatelessWidget {
               // Left button - Click to toggle in progress
               GestureDetector(
                 onTap: () {
+                  print("tapped");
+                  print(exercise.status);
+                  print(exercise.status == ExerciseStatus.pending);
+                  print(exercise.status == ExerciseStatus.inProgress);
+                  print(exercise.status == ExerciseStatus.completed);
                   if (exercise.status == ExerciseStatus.pending) {
+                    print("entered");
                     onStatusChanged?.call(
                       exerciseIndex,
                       ExerciseStatus.inProgress,
@@ -178,7 +189,7 @@ class _ExerciseListItem extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      exercise.details,
+                      "${exercise.sets} x ${exercise.reps} - ${exercise.weight}kg",
                       style: TextStyle(color: Colors.grey[600], fontSize: 14),
                     ),
                   ],
