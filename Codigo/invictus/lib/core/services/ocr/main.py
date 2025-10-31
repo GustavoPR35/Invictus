@@ -4,142 +4,217 @@ import os
 import re
 import easyocr
 import json
-
-from glob import glob
-from tqdm import tqdm
-from loguru import logger
+import numpy as np
 
 
-# CONVERTER VIDEO P/ IMAGENS COM OPEN CV
-class PlateVerif:
+# config dependencias
+try:
+    reader = easyocr.Reader(['pt', 'en'])
+except Exception as e:
+    print(f"Erro: {e}")
 
-  def __init__(self) -> None:
-    self.plates = []
-    self.reader = easyocr.Reader(['en'])
-
-  def convert_video_to_images(self, video_path:str, images_folder:str):
-    cam = cv2.VideoCapture(video_path)
-    try:  # cria o dir de imagens se ele n existir
-        if not os.path.exists(images_folder):
-            os.makedirs(images_folder)
-            first_time = True
-        else:
-          first_time = False
-          logger.info('Dir já existe')
-
-    except OSError:
-        logger.error(f'Erro: criando dir {images_folder}')
-
-    if first_time:  # se estivermos processando as imagens pela 1a vez
-      currentframe = 0
-      while cam.isOpened():
-          ret, frame = cam.read()
-
-          if ret:  # processa imagem
-              name = f'./{images_folder}/frame_{str(currentframe)}.jpg'
-              logger.info(f'Processing Frame: {currentframe}')
-
-              cv2.imwrite(name, frame)
-              cam.set(cv2.CAP_PROP_POS_FRAMES, currentframe)
-              currentframe += 15  # # process imagem de 15 em 15 frames (2 por seg)
-          else:
-              cam.release()
-              break
-
-      cam.release()
-      cv2.destroyAllWindows()
-      return True
+# pré processamento imagem
+def preprocess_image(image_path: str) -> np.ndarray | None: # de onde vem o image_path
+    img = cv2.imread(image_path)
+    if img is None:
+        print(f"Erro: não foi possível carregar a imagem em {image_path}")
+        return None
     
-    return False  # fim CONVERTER...
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    h, s, v = cv2.split(hsv)
+    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
+    v_clahe = clahe.apply(v)
+    hsv_clahe = cv2.merge([h, s, v_clahe])
+    img_clahe = cv2.cvtColor(hsv_clahe, cv2.COLOR_HSV2BGR)
 
-  def is_valid_plate(self, plate):  # descrevendo as caracteristicas do texto d uma placa
-    pattern = r"^[A-Z]{3}[0-9][0-9A-Z][0-9]{2}$"
-    return bool(re.fullmatch(pattern, plate))
+    cv2.imwrite("img_clahe.png", img_clahe) 
+    return img_clahe
+"""
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    cv2.imwrite("grayvers.png", gray) 
+    blurred = cv2.GaussianBlur(gray, (3, 3), 0) # desfoque gaussiano p tentar amenizar o tresholding
+    cv2.imwrite("blurredvers.png", blurred) 
+    return gray
 
-  def read_text_from_image(self, path_image:str, decoder:str):  # lendo o texto da img
-      try:
-          results = self.reader.readtext(path_image, decoder=decoder)
-          return results
-      except Exception as e:
-          logger.error(e)
-          return None
-
-  def filter_plates(self, text_items:str):  # filtrando a placa baseado em caracteristicas / acuracia
-      for item in text_items:
-          text = item[1].replace('-', '').replace(' ', '').upper()
-          precision = item[2]
-
-          logger.info(f'extracted text: {text} precision {precision}')
-
-          is_plate = self.is_valid_plate(text)
-          if precision > 0.75 and is_plate:
-            return text
-      return None
-
-  def list_images(self, path:str):  # LISTANDO TODAS AS IMAGENS no dir
-    jpgs = glob(path)
-    return jpgs
-
-
-# Carrega lista de placas autorizadas
-def load_auth_plates(caminho_csv="placas_autorizadas.csv"):
-    placas = set()
-    with open(caminho_csv, newline='', encoding='utf-8') as csvfile:
-        leitor = csv.reader(csvfile)
-        next(leitor)  # pula o cabeçalho
-        for linha in leitor:
-            if linha:
-                placa = linha[0].strip().upper()
-                placas.add(placa)
-    return placas
-
-
-# Verifica se a placa está autorizada
-def verify_auth(placa_detectada, placas_autorizadas):
-    if placa_detectada.strip().upper() in placas_autorizadas:
-        return "seguro"
+    avg_intensity = np.mean(blurred) # tentando fazer funcionar p fundos escuros
+    # tresholding
+    if avg_intensity < 127:
+        # fundo escuro / text claro
+        _, thresh = cv2.threshold(
+            blurred, 
+            0, 
+            255, 
+            cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU
+        )
     else:
-        return "não seguro"
+        thresh = cv2.threshold(
+            blurred, 
+            0, 
+            255, 
+            cv2.THRESH_BINARY + cv2.THRESH_OTSU
+        )
+
+    # trab na dilatação
+    #kernel = np.ones((1, 1), np.uint8)
+    #thresh = cv2.dilate(thresh, kernel, iterations=1)
+    kernel = np.ones((2, 2), np.uint8) # Kernel 2x2 para um efeito notável
+    thresh = cv2.erode(thresh, kernel, iterations=1)
+    cv2.imwrite("debug_processado_adaptativo.png", thresh) # debugging
+    return thresh 
+    """
+
+# exec ocr
+def execute_ocr(preprocessed_image: np.ndarray) -> list:
+    results = reader.readtext(preprocessed_image, detail=1)
+    # res == (bbox, texto, confiança)
+    # bbox é coords: [[x1, y1], [x2, y2], [x3, y3], [x4, y4]]
+
+    print("--- PRIMEIRA IT OCR ---\n")
+    print(results)
+    print("\n--------------------------\n")
+    return [text for (bbox, text, conf) in results]
+
+# parsing/regex
+def parse_and_clean_data(raw_text_list: list[str]) -> dict[str, Union[int, str]]:
+    structured_data = {}
+
+    # chaves de busca
+    relevant_keys = {
+        "Valor Energetico": "valor_energetico",
+        "Proteinas": "proteinas",
+        "Carboidratos": "carboidratos",
+        "Acucares": "acucares",
+        "Gorduras Totais": "gorduras_totais",
+        "Fibra Alimentar": "fibra_alimentar",
+        "Sodio": "sodio",
+        "INGREDIENTES": "ingredientes"
+    }
+    
+    # normalização
+    full_text = " ".join(raw_text_list)
+    
+    # remoção acentuação etc
+    full_text = " ".join(raw_text_list).upper()
+    full_text = re.sub(r'[ÉÍÓÇÃÕ]', lambda m: m.group(0).replace('É', 'E').replace('Í', 'I').replace('Ó', 'O').replace('Ç', 'C').replace('Ã', 'A').replace('Õ', 'O'), full_text)
+    
+    patterns = {
+        "valor_energetico": r"(VALOR EN.*?TICO|VELONEN.*?).*?(\d+[.,\s]?\d*)\s*(KCAL|KJ|CAL)", 
+        "carboidratos": r"(CARBOIDRATOS|CARC.*DAR)\s*.{0,15}?(\d+[.,\s]?\d*)", 
+        "acucares": r"(ACUCARES|ASUOS.*)\s*.{0,15}?(\d+[.,\s]?\d*)", 
+        "proteinas": r"PROTEINAS\s*.{0,15}?(\d+[.,\s]?\d*)",
+        "gorduras_totais": r"(GORDURAS TOTAIS|GORO.*S)\s*.{0,15}?(\d+[.,\s]?\d*)",
+        "fibra_alimentar": r"FIBRA ALIMENTAR\s*.{0,15}?(\d+[.,\s]?\d*)",
+        "sodio": r"SODIO\s*.{0,15}?(\d+[.,\s]?\d*)"
+    }
+
+    # regex
+    for key_en, pattern_str in patterns.items():
+        pattern = re.compile(pattern_str, re.DOTALL)
+        match = pattern.search(full_text)
+        if match:
+            # group2 = valor, group3 = unidade
+            raw_value = match.group(2).replace(',', '.')
+            unit = match.group(3).lower() if key_en == "valor_energetico" and len(match.groups()) > 2 else ''
+
+            # limpeza/formatação
+            try:
+                if key_en == "valor_energetico":
+                    if 'kcal' in unit:
+                        structured_data[key_en] = int(float(raw_value))
+                
+                elif key_en in ["carboidratos", "acucares", "proteinas", "gorduras_totais", "fibra_alimentar"]:
+                    structured_data[key_en] = f"{float(raw_value):.1f}{unit}"
+                
+                elif key_en == "sodio":
+                    structured_data[key_en] = f"{int(float(raw_value))}mg"
+
+            except ValueError:
+                pass
+        
+    ingredientes_pattern = re.compile(r"INGR.*?ENTES:(.*?)CONTEM GLUTEN", re.DOTALL)
+    match_ing = ingredientes_pattern.search(full_text)
+    if match_ing:
+        structured_data["ingredientes"] = match_ing.group(1).strip()
+    
+    return structured_data
 
 
-def verify_sec_state(placa_detectada, placas_autorizadas):
-    if placa_detectada.strip().upper() in placas_autorizadas:
-      return True
+
+
+    for key_pt_raw, key_en in relevant_keys.items():
+        
+        # tratamento especial p ingredientes
+        if key_en == "ingredientes":
+            ingredientes_pattern = re.compile(
+                rf"{re.escape(key_pt_raw)}[.:]?\s*(.*)",
+                re.IGNORECASE | re.DOTALL 
+            )
+            match = ingredientes_pattern.search(full_text)
+            if match:
+                # até 500 chars
+                structured_data[key_en] = match.group(1).strip()[:500] 
+            continue
+        
+        # padrão nutrientes (chave + valor + unid)
+        pattern = re.compile(
+            rf"{re.escape(key_pt_raw)}.*?(\d+[.,\s]?\d*)\s*(kcal|kJ|g|mg|%)",
+            re.IGNORECASE | re.DOTALL 
+        )
+        
+        match = pattern.search(full_text)
+        
+        if match:
+            raw_value = match.group(1).replace(',', '.') 
+            unit = match.group(2).lower()
+            
+            cleaned_value = None
+            
+            # especial p/ nutrientes
+            if key_en == "valor_energetico" and unit == 'kcal':
+                cleaned_value = int(float(raw_value)) 
+            else:
+                 cleaned_value = f"{float(raw_value):.1f}{unit}" 
+
+            if cleaned_value is not None:
+                 structured_data[key_en] = cleaned_value
+
+    return structured_data
+
+# pipe
+def process_nutrition_table(image_path: str):
+    print(f"processando a imagem em {image_path}\n")
+
+    preprocessed_img = preprocess_image(image_path)
+    if preprocessed_img is None:
+        return "erro preprocessds\n"
+
+    raw_text = execute_ocr(preprocessed_img)
+    print(f"\n blocos rec == {len(raw_text)}\n")
+    print("--- TEXTO BRUTO DO OCR ---\n")
+    print(raw_text)
+    print("\n--------------------------\n")
+
+    structured_data = parse_and_clean_data(raw_text)
+
+    if structured_data:
+        for key, value in structured_data.items():
+            print(f"-> {key.capitalize().replace('_', ' ')}: {value}\n")
+
+        calorias = structured_data.get('valor_energetico')
+        acucares = structured_data.get('acucares')
+
+        print(f"ENVIANDO P CONTADOR ----> calorias == {calorias} kcal, acucares == {acucares}\n")
     else:
-      return False
+        print("nao funfou -> nenhuma ext\n")
 
+    return structured_data
 
-# placeholder de liberar entrada
-def liberar_entrada(placa):
-    print(f"[LIBERAÇÃO] A placa {placa} está autorizada. Entrada liberada.")
+def main():
+    IMAGE_TO_TEST = 'sucrilhos.jpg'
+    
+    final_data = process_nutrition_table(IMAGE_TO_TEST)
+    
+    print("\n ressss:", final_data)
 
-
-# placeholder alerta
-def emitir_alerta(placa):
-    print(f"[ALERTA] A placa {placa} **não está** autorizada. Alerta emitido.")
-
-
-if __name__ == '__main__':
-  decoder = 'beamsearch'
-
-  plate_analysis = PlateVerif()
-  plate_analysis.convert_video_to_images('./videoplayback.mp4', 'images')  # caminho do input; isso daqui no sistema seria substituido pelo FFMpeg
-  images_list = plate_analysis.list_images('./images/*')
-  authorized_plates = load_auth_plates()
-
-  for image in tqdm(images_list):
-
-    unprocessed_plate = plate_analysis.read_text_from_image(image, decoder)
-    plate = plate_analysis.filter_plates(unprocessed_plate)
-
-    if plate is None:
-        logger.warning(f"Nenhuma placa válida detectada na imagem {image}")
-        continue  # pula para a próxima imagem
-
-    state = verify_sec_state(plate, authorized_plates)
-
-    if state:
-      liberar_entrada(plate)
-    else:
-      emitir_alerta(plate)
-
+if __name__ == "__main__":
+    main()
