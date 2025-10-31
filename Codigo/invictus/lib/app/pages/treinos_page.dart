@@ -193,6 +193,21 @@ class _TreinosPageState extends State<TreinosPage> {
               },
               child: Text("Get treinos"),
             ),
+            FilledButton(
+              onPressed: () {
+                workoutService.addExerciseToWorkout(
+                  workoutId: "lurZjTNs1hDxO9cgzElw",
+                  exercise: WorkoutExerciseModel(
+                    exerciseId: "03lzqwk",
+                    sets: 3,
+                    reps: 12,
+                    weight: 50.0,
+                  ),
+                );
+                print("Adicionado exercício ao treino");
+              },
+              child: Text("Adicionar exercício ao treino"),
+            ),
             SizedBox(height: 16.0),
             // Exercise List
             ExerciseList(

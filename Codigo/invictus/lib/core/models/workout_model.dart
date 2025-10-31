@@ -32,20 +32,20 @@ class WorkoutModel extends SelectableItem {
     };
   }
 
-  /// Factory para Firestore snapshot do documento principal (workout)
-  factory WorkoutModel.fromSnapshot(DocumentSnapshot doc) {
-    final data = doc.data() as Map<String, dynamic>;
 
+  factory WorkoutModel.fromSnapshot(DocumentSnapshot doc, List<WorkoutExerciseModel> exercises) { // <-- Parâmetro adicionado
+    final data = doc.data() as Map<String, dynamic>;
+  
     final userRef = data['user_id'];
     final creatorRef = data['creator_id'];
-
+  
     return WorkoutModel(
       id: doc.id,
       userId: userRef is DocumentReference ? userRef.id : userRef?.toString() ?? '',
       creatorId: creatorRef is DocumentReference ? creatorRef.id : creatorRef?.toString() ?? '',
       name: data['name'] ?? '',
       createdAt: (data['created_at'] as Timestamp?)?.toDate() ?? DateTime.now(),
-      exercises: const [], // será carregado depois da subcoleção
+      exercises: exercises, // <-- Usa a lista de exercícios carregada
     );
   }
 
@@ -57,7 +57,7 @@ class WorkoutModel extends SelectableItem {
       creatorId: map['creator_id'].toString(),
       name: map['name'] ?? '',
       createdAt: (map['created_at'] as Timestamp?)?.toDate() ?? DateTime.now(),
-      exercises: const [],
+      exercises: [],
     );
   }
 
@@ -104,14 +104,14 @@ class WorkoutModel extends SelectableItem {
 }
 
 class WorkoutExerciseModel {
-  final String id;
+  final String? id;
   final String exerciseId;
   final int sets;
   final int reps;
   final double weight;
 
   WorkoutExerciseModel({
-    required this.id,
+    this.id,
     required this.exerciseId,
     required this.sets,
     required this.reps,
