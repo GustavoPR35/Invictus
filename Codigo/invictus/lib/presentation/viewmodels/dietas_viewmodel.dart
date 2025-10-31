@@ -38,6 +38,38 @@ class DietasViewModel with ChangeNotifier {
   List<MealLogItem> _currentMealItems = [];
   List<MealLogItem> get currentMealItems => _currentMealItems;
 
+  String get currentMealCategoryKey {
+    final int hour = DateTime.now().hour;
+    if (hour < 10) {
+      return 'breakfast';
+    } else if (hour < 14) {
+      return 'lunch';
+    } else if (hour < 18) {
+      return 'snack';
+    } else {
+      return 'dinner';
+    }
+  }
+
+  String get currentMealDisplayName {
+    switch (currentMealCategoryKey) {
+      case 'breakfast':
+        return 'Café da Manhã';
+      case 'lunch':
+        return 'Almoço';
+      case 'snack':
+        return 'Lanche';
+      case 'dinner':
+        return 'Jantar';
+      default:
+        return 'Refeição';
+    }
+  }
+
+  List<MealLogItem> get currentMealItemsForQuickAccess {
+    return getItemsForCategory(currentMealCategoryKey);
+  }
+
   double get totalConsumedCalories {
     if (!isDailyLogMode) {
       return 0;

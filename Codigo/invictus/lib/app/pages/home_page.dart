@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:invictus/core/models/meal_log_item.dart';
+import 'package:invictus/presentation/viewmodels/dietas_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:provider/provider.dart';
 import 'package:invictus/presentation/widgets/food_list.dart';
@@ -64,12 +65,12 @@ class _HomePageState extends State<HomePage> {
     final gradientTop = Theme.of(context).colorScheme.surfaceBright;
     final gradientBottom = Theme.of(context).colorScheme.surfaceDim;
     final greetingsFontColor = Theme.of(context).colorScheme.onPrimary;
-
-    final userViewModel = Provider.of<UserViewModel>(context, listen: true);
-
-    String nextMeal = 'Café da Manhã';
-
-    nextMeal = 'Próxima Refeição: $nextMeal';
+    final userViewModel = context.watch<UserViewModel>();
+    final dietasViewModel = context.watch<DietasViewModel>();
+    final bool isDailyMode = dietasViewModel.isDailyLogMode;
+    final String currentMealTitle = dietasViewModel.currentMealDisplayName;
+    final List<MealLogItem> currentMealItems =
+        dietasViewModel.currentMealItemsForQuickAccess;
 
     return Scaffold(
       body: SingleChildScrollView(
@@ -157,17 +158,14 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
                 ),
-                SizedBox(height: 20.0),
-                Container(
-                  width: double.infinity,
-                  margin: const EdgeInsets.only(left: 16.0, right: 16.0),
-                  child: Text(
-                    "Acesso rápido",
-                    style: TextStyle(fontSize: 25.0),
-                  ),
-                ),
                 SizedBox(height: 6.0),
-                FoodList(title: nextMeal, foods: nextMealList),
+                if (!isDailyMode) ...[
+                  FoodList(
+                    title: 'Próxima Refeição: $currentMealTitle',
+                    foods: currentMealItems, // Exemplo
+                  ),
+                  SizedBox(height: 16.0),
+                ],
                 SizedBox(height: 16.0),
                 ExerciseList(
                   title: 'Exercícios de Hoje',
