@@ -55,7 +55,9 @@ class FirestoreService {
     }
   }
 
-  Future<List<WorkoutExerciseModel>> getWorkoutExercises(String workoutId) async {
+  Future<List<WorkoutExerciseModel>> getWorkoutExercises(
+    String workoutId,
+  ) async {
     try {
       final workoutRef = _db.collection('workouts').doc(workoutId);
       final snapshot = await workoutRef.collection('exercises').get();
@@ -249,19 +251,18 @@ class FirestoreService {
     }
   }
 
-  Future<MealItemModel> addMealItemToDiet({
+  Future<MealLogItem> addMealItemToDiet({
     required String dietId,
-    required MealItemModel mealItem,
+    required MealLogItem mealItem,
   }) async {
     try {
-      final dietRef = _db.collection('diets').doc(dietId);
-      final mealItemRef = dietRef.collection('meal_items').doc(mealItem.id);
-
       final mealItemMap = mealItem.toMap();
-
-      await mealItemRef.set(mealItemMap);
-
-      return mealItem;
+      final collectionRef = _db
+          .collection('diets')
+          .doc(dietId)
+          .collection('meal_items');
+      final docRef = await collectionRef.add(mealItemMap);
+      return mealItem.copyWith(id: docRef.id);
     } catch (e) {
       print('Erro ao adicionar item de refeição: $e');
       rethrow;

@@ -139,6 +139,7 @@ class DietasViewModel with ChangeNotifier {
     } else {
       _fetchDietPlanItems(diet.id);
     }
+    notifyListeners();
   }
 
   Map<String, List<MealLogItem>> get _groupedItems {
@@ -160,7 +161,6 @@ class DietasViewModel with ChangeNotifier {
       userId,
       _todayDate,
     );
-
     _isItemsLoading = false;
     notifyListeners();
   }
@@ -291,7 +291,11 @@ class DietasViewModel with ChangeNotifier {
           date: _todayDate,
         );
       } else {
-        print("vixe kk");
+        print("!!!!!!!!!!!!! DIETA ATUAL: ${_selectedDiet.id}");
+        await _firestoreService.addMealItemToDiet(
+          dietId: _selectedDiet.id,
+          mealItem: newLogItem,
+        );
       }
     } catch (e) {
       print("Erro ao salvar $e");
