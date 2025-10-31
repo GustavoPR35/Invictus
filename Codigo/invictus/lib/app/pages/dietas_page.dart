@@ -42,8 +42,113 @@ class DietasPage extends StatelessWidget {
     );
   }
 
+  void _showDietSelectorSheet(BuildContext context, DietasViewModel viewModel) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) {
+        return FractionallySizedBox(
+          heightFactor: 0.5,
+          child: Container(
+            padding: const EdgeInsets.only(top: 16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Center(
+                    child: Text(
+                      'Selecionar Dieta',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: ListView(
+                    children: [
+                      ...viewModel.userDiets.map((diet) {
+                        return ListTile(
+                          title: Text(
+                            diet.name,
+                            style: TextStyle(
+                              fontWeight: viewModel.selectedDiet.id == diet.id
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                            ),
+                          ),
+                          trailing: viewModel.selectedDiet.id == diet.id
+                              ? Icon(Icons.check, color: colorScheme.primary)
+                              : null,
+                          onTap: () {
+                            viewModel.selectDiet(diet);
+                            Navigator.of(context).pop();
+                          },
+                        );
+                      }).toList(),
+                      const Divider(),
+                      ListTile(
+                        leading: Icon(Icons.add, color: colorScheme.primary),
+                        title: Text(
+                          'Criar Nova Dieta',
+                          style: TextStyle(color: colorScheme.primary),
+                        ),
+                        onTap: () {
+                          Navigator.of(context).pop();
+                          _showCreateDietDialog(context, viewModel);
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _showCreateDietDialog(BuildContext context, DietasViewModel viewModel) {
+    final TextEditingController nameController = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text('Criar Nova Dieta'),
+          backgroundColor: Theme.of(context).colorScheme.surface,
+          content: TextField(
+            controller: nameController,
+            autofocus: true,
+            decoration: InputDecoration(hintText: 'Nome da dieta'),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text('Cancelar'),
+            ),
+            TextButton(
+              onPressed: () {
+                if (nameController.text.isNotEmpty) {
+                  viewModel.createNewDiet(nameController.text);
+                  Navigator.of(context).pop();
+                }
+              },
+              child: Text('Salvar'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final viewModel = context.watch<DietasViewModel>();
     final userViewModel = Provider.of<UserViewModel>(context, listen: true);
     const consumedCals = 1247;
     const totalCals = 2100;
@@ -52,8 +157,29 @@ class DietasPage extends StatelessWidget {
     const fats = 45;
     // Sample food data
     final theme = Theme.of(context);
+    Widget appBarTitle = GestureDetector(
+      onTap: () {
+        _showDietSelectorSheet(context, viewModel);
+      },
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Text(
+              viewModel.selectedDiet.name,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: theme.colorScheme.onPrimary,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          Icon(Icons.arrow_drop_down, color: theme.colorScheme.onPrimary),
+        ],
+      ),
+    );
     return Scaffold(
-      appBar: AppBar(title: const Text("Dietas"), centerTitle: false),
+      appBar: AppBar(title: appBarTitle, centerTitle: true),
       body: SingleChildScrollView(
         child: Column(
           children: [
