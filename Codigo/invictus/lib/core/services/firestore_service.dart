@@ -18,9 +18,9 @@ class FirestoreService {
           .where('user_id', isEqualTo: userRef) // <-- string
           .get();
 
-      print(
-        'getUserWorkouts: found ${snapshot.docs.length} workout(s) for user $userId',
-      );
+      // print(
+      //   'getUserWorkouts: found ${snapshot.docs.length} workout(s) for user $userId',
+      // );
 
       // 2. Cria uma lista de Futures para buscar as subcoleções em paralelo
       List<Future<WorkoutModel>> workoutFutures = snapshot.docs.map((
@@ -47,7 +47,7 @@ class FirestoreService {
       }).toList();
 
       List<WorkoutModel> workouts = await Future.wait(workoutFutures);
-      print(workouts);
+      // print(workouts);
       return workouts;
     } catch (e) {
       print('Erro ao buscar treinos: $e');
@@ -57,8 +57,11 @@ class FirestoreService {
 
   Future<List<WorkoutExerciseModel>> getWorkoutExercises(String workoutId) async {
     try {
-      final workoutRef = _db.collection('workouts').doc(workoutId);
-      final snapshot = await workoutRef.collection('exercises').get();
+      final snapshot = await _db
+          .collection('workouts')
+          .doc(workoutId)
+          .collection('exercises')
+          .get();
 
       List<WorkoutExerciseModel> workoutExercises = snapshot.docs
           .map((doc) => WorkoutExerciseModel.fromSnapshot(doc))
@@ -109,14 +112,45 @@ class FirestoreService {
     required WorkoutExerciseModel exercise,
   }) async {
     try {
+      // 1. BUSCAR O NOME DO EXERCÍCIO
+      String exerciseName = 'Exercício'; // Nome padrão caso falhe
+      try {
+        final nameDoc = await _db
+            .collection('exercises_en')
+            .doc(exercise.exerciseId)
+            .get();
+
+        if (nameDoc.exists && nameDoc.data() != null) {
+          // Assumindo que o campo do nome é 'name'
+          exerciseName = (nameDoc.data()!)['name'] ?? exerciseName;
+        }
+      } catch (e) {
+        print("Erro ao buscar nome do exercício: $e. Usando nome padrão.");
+      }
+
+      // 2. CRIAR O OBJETO COMPLETO COM O NOME
+      // Nós usamos o 'copyWith' corrigido para criar uma nova instância
+      // com os dados originais + o nome que acabamos de buscar.
+      final completeExercise = exercise.copyWith(name: exerciseName);
+
+      // 3. PREPARAR AS REFERÊNCIAS
       final workoutRef = _db.collection('workouts').doc(workoutId);
+      
+      // Se exercise.id for nulo, doc() gera um ID.
+      // Se não for nulo, ele usa o ID existente (bom para atualizações).
       final exerciseRef = workoutRef.collection('exercises').doc(exercise.id);
 
-      final exerciseMap = exercise.toMap();
+      // 4. USAR O .toMap() DO OBJETO COMPLETO
+      // O 'completeExercise.toMap()' agora contém o nome
+      final exerciseMap = completeExercise.toMap();
 
+      // 5. SALVAR NO FIRESTORE
       await exerciseRef.set(exerciseMap);
 
-      return exercise;
+      // 6. RETORNAR O OBJETO COMPLETO
+      // É uma boa prática retornar o objeto final, 
+      // incluindo o 'id' que pode ter sido recém-gerado.
+      return completeExercise.copyWith(id: exerciseRef.id);
     } catch (e) {
       print('Erro ao adicionar exercício ao treino: $e');
       rethrow;

@@ -35,12 +35,6 @@ class FichasViewModel with ChangeNotifier {
     }
   }
 
-    Future<void> _fetchWorkoutPlanExercises(String workoutId) async {
-    _currentWorkoutExercises = await _firestoreService.getWorkoutExercises(workoutId);
-    _isItemsLoading = false;
-    notifyListeners();
-  }
-
   Future<void> fetchUserWorkouts() async {
     _isLoading = true;
     notifyListeners();
@@ -55,6 +49,16 @@ class FichasViewModel with ChangeNotifier {
 
   void selectWorkout(WorkoutModel workout) {
     _selectedWorkout = workout;
+    notifyListeners();
+    _isItemsLoading = true;
+    _currentWorkoutExercises = [];
+    notifyListeners();
+    _fetchWorkoutPlanExercises(workout.id);
+  }
+
+  Future<void> _fetchWorkoutPlanExercises(String workoutId) async {
+    _currentWorkoutExercises = await _firestoreService.getWorkoutExercises(workoutId);
+    _isItemsLoading = false;
     notifyListeners();
   }
 
