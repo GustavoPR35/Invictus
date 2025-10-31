@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:invictus/core/models/meal_log_item.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:provider/provider.dart';
 import 'package:invictus/presentation/widgets/food_list.dart';
@@ -62,9 +63,7 @@ class _HomePageState extends State<HomePage> {
     ).colorScheme.onTertiaryFixedVariant;
     final gradientTop = Theme.of(context).colorScheme.surfaceBright;
     final gradientBottom = Theme.of(context).colorScheme.surfaceDim;
-    final greetingsFontColor = Theme.of(
-      context,
-    ).colorScheme.onPrimary;
+    final greetingsFontColor = Theme.of(context).colorScheme.onPrimary;
 
     final userViewModel = Provider.of<UserViewModel>(context, listen: true);
 
@@ -125,7 +124,10 @@ class _HomePageState extends State<HomePage> {
                     child: Column(
                       children: [
                         Container(
-                          margin: const EdgeInsets.only(left: 16.0, right: 16.0),
+                          margin: const EdgeInsets.only(
+                            left: 16.0,
+                            right: 16.0,
+                          ),
                           width: double.infinity,
                           child: Text(
                             "Continue sua streak!",
@@ -364,7 +366,9 @@ class _DayItem extends StatelessWidget {
     );
 
     final numberStyle = TextStyle(
-      color: isActive ? Theme.of(context).textTheme.bodyLarge?.color : Colors.grey.shade400,
+      color: isActive
+          ? Theme.of(context).textTheme.bodyLarge?.color
+          : Colors.grey.shade400,
       fontWeight: FontWeight.bold,
       fontSize: 16,
     );
@@ -416,29 +420,29 @@ class _DayItem extends StatelessWidget {
   }
 }
 
-final List<FoodItem> nextMealList = [
-  const FoodItem(
-    name: 'Café da Manhã',
-    quantity: 1,
-    quantityType: 'xícara',
-    kcalPerUnit: 5,
-  ),
-  const FoodItem(
-    name: 'Pão Integral',
-    quantity: 2,
-    quantityType: 'fatias',
-    kcalPerUnit: 69,
-  ),
-  const FoodItem(
-    name: 'Leite Desnatado',
-    quantity: 200,
-    quantityType: 'ml',
-    kcalPerUnit: 0.35,
-  ),
-  const FoodItem(
-    name: 'Banana',
-    quantity: 1,
-    quantityType: 'unidade',
-    kcalPerUnit: 105,
-  ),
+final List<MealLogItem> nextMealList = [
+  // const FoodItem(
+  //   name: 'Café da Manhã',
+  //   quantity: 1,
+  //   quantityType: 'xícara',
+  //   kcalPerUnit: 5,
+  // ),
+  // const FoodItem(
+  //   name: 'Pão Integral',
+  //   quantity: 2,
+  //   quantityType: 'fatias',
+  //   kcalPerUnit: 69,
+  // ),
+  // const FoodItem(
+  //   name: 'Leite Desnatado',
+  //   quantity: 200,
+  //   quantityType: 'ml',
+  //   kcalPerUnit: 0.35,
+  // ),
+  // const FoodItem(
+  //   name: 'Banana',
+  //   quantity: 1,
+  //   quantityType: 'unidade',
+  //   kcalPerUnit: 105,
+  // ),
 ];

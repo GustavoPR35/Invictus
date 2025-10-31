@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:invictus/core/models/diet_model.dart';
+import 'package:invictus/core/models/meal_log_item.dart';
 import 'package:invictus/core/models/selectable_item.dart';
 import 'package:invictus/core/models/selection_type.dart';
 import 'package:invictus/core/services/firestore_service.dart';
@@ -181,82 +182,110 @@ class DietasPage extends StatelessWidget {
     );
     return Scaffold(
       appBar: AppBar(title: appBarTitle, centerTitle: true),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            // Week Calendar
-            WeekCalendar(
-              onDaySelected: (DateTime selectedDate) {
-                // Handle day selection
-              },
-            ),
-            // Existing content
-            CalorieTracker(
-              consumedCals: consumedCals,
-              totalCals: totalCals,
-              carbs: carbs,
-              fats: fats,
-              protein: protein,
-            ),
-            FilledButton(
-              onPressed: () {
-                openFoodSelector(context);
-              },
-              child: Text("Adicionar comida"),
-            ),
-            FilledButton(
-              onPressed: () {
-                foodService.createDiet(
-                  userId: userViewModel.user!.uid,
-                  creatorId: userViewModel.user!.uid,
-                  name: "Dieta Exemplo",
-                );
-                print("Criado dieta");
-              },
-              child: Text("Adicionar dieta"),
-            ),
-            FilledButton(
-              onPressed: () async {
-                diets = await foodService.getUserDiets(userViewModel.user!.uid) as List<DietModel>;
-                print(diets);
-              },
-              child: Text("Get dietas"),
-            ),
-            // FilledButton(
-            //   onPressed: () {
-            //     foodService.addMealItemToDiet(dietId: dietId, mealItem: mealItem)
-            //   }, 
-            //   child: Text("Adicionar refeição")
-            // ),
-            SizedBox(
-              width: double.infinity,
+      body: viewModel.isItemsLoading
+          ? Center(child: CircularProgressIndicator())
+          : SingleChildScrollView(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Text(
-                      'Refeições de Hoje',
-                      style: theme.textTheme.headlineSmall,
-                    ),
-
+                  // Week Calendar
+                  WeekCalendar(
+                    onDaySelected: (DateTime selectedDate) {
+                      // Handle day selection
+                    },
                   ),
+                  // Existing content
+                  CalorieTracker(
+                    consumedCals: consumedCals,
+                    totalCals: totalCals,
+                    carbs: carbs,
+                    fats: fats,
+                    protein: protein,
+                  ),
+                  FilledButton(
+                    onPressed: () {
+                      print(viewModel.selectedDiet);
+                    },
+                    child: Text(
+                      "Adicionar comida",
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  ),
+                  FilledButton(
+                    onPressed: () {
+                      foodService.createDiet(
+                        userId: userViewModel.user!.uid,
+                        creatorId: userViewModel.user!.uid,
+                        name: "Dieta Exemplo",
+                      );
+                      print("Criado dieta");
+                    },
+                    child: Text("Adicionar dieta"),
+                  ),
+                  FilledButton(
+                    onPressed: () async {
+                      diets =
+                          await foodService.getUserDiets(
+                                userViewModel.user!.uid,
+                              )
+                              as List<DietModel>;
+                      print(diets);
+                    },
+                    child: Text("Get dietas"),
+                  ),
+                  // FilledButton(
+                  //   onPressed: () {
+                  //     foodService.addMealItemToDiet(dietId: dietId, mealItem: mealItem)
+                  //   },
+                  //   child: Text("Adicionar refeição")
+                  // ),
+                  SizedBox(
+                    width: double.infinity,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(16.0),
+                          child: Text(
+                            'Refeições de Hoje',
+                            style: theme.textTheme.headlineSmall,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 16.0),
+                  // Food List
+                  FoodList(
+                    title: 'Café da Manhã',
+                    foods: viewModel.getItemsForCategory('breakfast'),
+                    onAddFood: () =>
+                        viewModel.openFoodSelector(context, 'breakfast'),
+                  ),
+                  SizedBox(height: 16.0),
+                  FoodList(
+                    title: 'Almoço',
+                    foods: viewModel.getItemsForCategory('lunch'),
+                    onAddFood: () =>
+                        viewModel.openFoodSelector(context, 'lunch'),
+                  ),
+                  SizedBox(height: 16.0),
+                  FoodList(
+                    title: 'Lanche',
+                    foods: viewModel.getItemsForCategory('snack'),
+                    onAddFood: () =>
+                        viewModel.openFoodSelector(context, 'snack'),
+                  ),
+                  SizedBox(height: 16.0),
+                  FoodList(
+                    title: 'Jantar',
+                    foods: viewModel.getItemsForCategory('dinner'),
+                    onAddFood: () =>
+                        viewModel.openFoodSelector(context, 'dinner'),
+                  ),
+                  SizedBox(height: 128.0),
                 ],
               ),
             ),
-            SizedBox(height: 16.0),
-            // Food List
-            FoodList(title: 'Café da Manhã', foods: breakfastFoods),
-            SizedBox(height: 16.0),
-            FoodList(title: 'Almoço', foods: lunchFoods),
-            SizedBox(height: 16.0),
-            FoodList(title: 'Lanche', foods: snackFoods),
-            SizedBox(height: 16.0),
-            FoodList(title: 'Jantar', foods: dinnerFoods),
-            SizedBox(height: 128.0),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -340,7 +369,6 @@ class _CalorieTrackerState extends State<CalorieTracker> {
                 ],
               ),
               const SizedBox(width: 8),
-
               Container(
                 padding: EdgeInsets.all(30),
                 decoration: BoxDecoration(
@@ -360,9 +388,7 @@ class _CalorieTrackerState extends State<CalorieTracker> {
               ),
             ],
           ),
-
           const SizedBox(height: 16),
-          // Macronutrient breakdown
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -434,67 +460,67 @@ class _CalorieTrackerState extends State<CalorieTracker> {
   }
 }
 
-final List<FoodItem> breakfastFoods = [
-  const FoodItem(
-    name: 'Café da Manhã',
-    quantity: 1,
-    quantityType: 'xícara',
-    kcalPerUnit: 5,
-  ),
-  const FoodItem(
-    name: 'Pão Integral',
-    quantity: 2,
-    quantityType: 'fatias',
-    kcalPerUnit: 69,
-  ),
-  const FoodItem(
-    name: 'Leite Desnatado',
-    quantity: 200,
-    quantityType: 'ml',
-    kcalPerUnit: 0.35,
-  ),
-  const FoodItem(
-    name: 'Banana',
-    quantity: 1,
-    quantityType: 'unidade',
-    kcalPerUnit: 105,
-  ),
+final List<MealLogItem> breakfastFoods = [
+  // const FoodItem(
+  //   name: 'Café da Manhã',
+  //   quantity: 1,
+  //   quantityType: 'xícara',
+  //   kcalPerUnit: 5,
+  // ),
+  // const FoodItem(
+  //   name: 'Pão Integral',
+  //   quantity: 2,
+  //   quantityType: 'fatias',
+  //   kcalPerUnit: 69,
+  // ),
+  // const FoodItem(
+  //   name: 'Leite Desnatado',
+  //   quantity: 200,
+  //   quantityType: 'ml',
+  //   kcalPerUnit: 0.35,
+  // ),
+  // const FoodItem(
+  //   name: 'Banana',
+  //   quantity: 1,
+  //   quantityType: 'unidade',
+  //   kcalPerUnit: 105,
+  // ),
 ];
 
-final List<FoodItem> lunchFoods = [
-  const FoodItem(
-    name: 'Arroz Integral',
-    quantity: 1,
-    quantityType: 'porção',
-    kcalPerUnit: 130,
-  ),
-  const FoodItem(
-    name: 'Feijão Preto',
-    quantity: 1,
-    quantityType: 'concha',
-    kcalPerUnit: 90,
-  ),
-  const FoodItem(
-    name: 'Frango Grelhado',
-    quantity: 150,
-    quantityType: 'gramas',
-    kcalPerUnit: 165,
-  ),
-  const FoodItem(
-    name: 'Salada de Alface',
-    quantity: 1,
-    quantityType: 'porção',
-    kcalPerUnit: 10,
-  ),
-  const FoodItem(
-    name: 'Tomate',
-    quantity: 1,
-    quantityType: 'unidade',
-    kcalPerUnit: 22,
-  ),
+final List<MealLogItem> lunchFoods = [
+  // const FoodItem(
+  //   name: 'Arroz Integral',
+  //   quantity: 1,
+  //   quantityType: 'porção',
+  //   kcalPerUnit: 130,
+  // ),
+  // const FoodItem(
+  //   name: 'Feijão Preto',
+  //   quantity: 1,
+  //   quantityType: 'concha',
+  //   kcalPerUnit: 90,
+  // ),
+  // const FoodItem(
+  //   name: 'Frango Grelhado',
+  //   quantity: 150,
+  //   quantityType: 'gramas',
+  //   kcalPerUnit: 165,
+  // ),
+  // const FoodItem(
+  //   name: 'Salada de Alface',
+  //   quantity: 1,
+  //   quantityType: 'porção',
+  //   kcalPerUnit: 10,
+  // ),
+  // const FoodItem(
+  //   name: 'Tomate',
+  //   quantity: 1,
+  //   quantityType: 'unidade',
+  //   kcalPerUnit: 22,
+  // ),
 ];
 
-final List<FoodItem> snackFoods = [
+final List<MealLogItem> snackFoods = [
   // const FoodItem(
   //   name: 'Iogurte Natural',
   //   quantity: 1,
@@ -521,29 +547,29 @@ final List<FoodItem> snackFoods = [
   // ),
 ];
 
-final List<FoodItem> dinnerFoods = [
-  const FoodItem(
-    name: 'Sopa de Legumes',
-    quantity: 1,
-    quantityType: 'tigela',
-    kcalPerUnit: 80,
-  ),
-  const FoodItem(
-    name: 'Peixe Assado',
-    quantity: 150,
-    quantityType: 'gramas',
-    kcalPerUnit: 120,
-  ),
-  const FoodItem(
-    name: 'Purê de Batata Doce',
-    quantity: 100,
-    quantityType: 'gramas',
-    kcalPerUnit: 90,
-  ),
-  const FoodItem(
-    name: 'Espinafre Refogado',
-    quantity: 1,
-    quantityType: 'porção',
-    kcalPerUnit: 25,
-  ),
+final List<MealLogItem> dinnerFoods = [
+  // const FoodItem(
+  //   name: 'Sopa de Legumes',
+  //   quantity: 1,
+  //   quantityType: 'tigela',
+  //   kcalPerUnit: 80,
+  // ),
+  // const FoodItem(
+  //   name: 'Peixe Assado',
+  //   quantity: 150,
+  //   quantityType: 'gramas',
+  //   kcalPerUnit: 120,
+  // ),
+  // const FoodItem(
+  //   name: 'Purê de Batata Doce',
+  //   quantity: 100,
+  //   quantityType: 'gramas',
+  //   kcalPerUnit: 90,
+  // ),
+  // const FoodItem(
+  //   name: 'Espinafre Refogado',
+  //   quantity: 1,
+  //   quantityType: 'porção',
+  //   kcalPerUnit: 25,
+  // ),
 ];

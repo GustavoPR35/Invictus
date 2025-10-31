@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:invictus/core/models/food_item.dart';
 import 'package:invictus/core/models/selectable_item.dart';
+import 'package:invictus/core/models/user_model.dart';
 
 class DietModel extends SelectableItem {
   final String userId;
@@ -17,10 +18,10 @@ class DietModel extends SelectableItem {
     required this.name,
     required this.mealItems,
   }) : super(
-          id: id,
-          title: name,
-          subtitle: "Plano alimentar", // pode personalizar depois
-        );
+         id: id,
+         title: name,
+         subtitle: "Plano alimentar", // pode personalizar depois
+       );
 
   Map<String, dynamic> toMap() {
     return {
@@ -29,9 +30,7 @@ class DietModel extends SelectableItem {
       'creatorId': creatorId,
       'name': name,
       'createdAt': createdAt,
-      'meal_items': {
-        for (var item in mealItems) item.id: item.toMap(),
-      },
+      'meal_items': {for (var item in mealItems) item.id: item.toMap()},
     };
   }
 
@@ -71,9 +70,20 @@ class DietModel extends SelectableItem {
 
   factory DietModel.defaultDiet() {
     return DietModel(
-      id: 'daily_default',
+      id: 'daily',
       userId: 'default_user',
       creatorId: 'default_creator',
+      name: 'Diário',
+      createdAt: DateTime.now(),
+      mealItems: [],
+    );
+  }
+
+  factory DietModel.defaultDietFromUser(UserModel user) {
+    return DietModel(
+      id: 'daily',
+      userId: user.uid,
+      creatorId: user.uid,
       name: 'Diário',
       createdAt: DateTime.now(),
       mealItems: [],
@@ -122,10 +132,7 @@ class MealItemModel {
   });
 
   Map<String, dynamic> toMap() {
-    return {
-      'meal_time': mealTime,
-      'items': items,
-    };
+    return {'meal_time': mealTime, 'items': items};
   }
 
   factory MealItemModel.fromMap(String id, Map<String, dynamic> map) {

@@ -1,9 +1,44 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:invictus/core/models/diet_model.dart';
 import 'package:invictus/core/models/food_model.dart';
+import 'package:invictus/core/models/meal_log_item.dart';
 
 class FirestoreService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
+
+  Future<List<MealLogItem>> getDailyLogItems(String userId, String date) async {
+    try {
+      final snapshot = await _db
+          .collection('usuarios')
+          .doc(userId)
+          .collection('daily_logs')
+          .doc(date)
+          .collection('meal_items')
+          .orderBy('created_at', descending: true)
+          .get();
+
+      return snapshot.docs.map((doc) => MealLogItem.fromSnapshot(doc)).toList();
+    } catch (e) {
+      print('Erro ao buscar log diário: $e');
+      return []; // Retorna lista vazia em caso de erro
+    }
+  }
+
+  Future<List<MealLogItem>> getDietPlanItems(String dietId) async {
+    try {
+      final snapshot = await _db
+          .collection('diets')
+          .doc(dietId)
+          .collection('meal_items')
+          .orderBy('created_at', descending: false)
+          .get();
+
+      return snapshot.docs.map((doc) => MealLogItem.fromSnapshot(doc)).toList();
+    } catch (e) {
+      print('Erro ao buscar itens do plano de dieta: $e');
+      return [];
+    }
+  }
 
   Future<List<DietModel>> getUserDiets(String userId) async {
     try {
@@ -20,7 +55,9 @@ class FirestoreService {
 
       snapshot.docs.map((doc) => print(doc.data())).toList();
 
-      List<DietModel> diets = snapshot.docs.map((doc) => DietModel.fromSnapshot(doc)).toList();
+      List<DietModel> diets = snapshot.docs
+          .map((doc) => DietModel.fromSnapshot(doc))
+          .toList();
       print("!!!!!!!!!!!!DESGÇRA!!!!!!!!!!!!!!!!!!!!!");
       print(diets);
       return diets;
@@ -59,6 +96,28 @@ class FirestoreService {
     }
   }
 
+  Future<MealLogItem> addMealItemToDailyLog({
+    required String userId,
+    required MealLogItem mealItem,
+    required String date,
+  }) async {
+    try {
+      final mealItemMap = mealItem.toMap();
+      final collectionRef = _db
+          .collection('usuarios')
+          .doc(userId)
+          .collection('daily_logs')
+          .doc(date)
+          .collection('meal_items');
+
+      final docRef = await collectionRef.add(mealItemMap);
+      return mealItem.copyWith(id: docRef.id);
+    } catch (e) {
+      print('Erro ao adicionar item de refeição: $e');
+      rethrow;
+    }
+  }
+
   Future<MealItemModel> addMealItemToDiet({
     required String dietId,
     required MealItemModel mealItem,
@@ -78,7 +137,7 @@ class FirestoreService {
     }
   }
 
-  Future<List<MealItemModel>> getMealItemsForDiet(String dietId) async { 
+  Future<List<MealItemModel>> getMealItemsForDiet(String dietId) async {
     try {
       final dietRef = _db.collection('diets').doc(dietId);
       final snapshot = await dietRef.collection('meal_items').get();
@@ -92,6 +151,21 @@ class FirestoreService {
     }
   }
 
+  Future<FoodModel> getFoodById(String id) async {
+    try {
+      final docSnapshot = await _db.collection('alimentos_pt').doc(id).get();
+      if (docSnapshot.exists) {
+        return FoodModel.fromMap(docSnapshot.data() as Map<String, dynamic>);
+      } else {
+        throw Exception('Alimento com ID $id não encontrado.');
+      }
+    } catch (e) {
+      print('!!!!!!!!!!!!!! ERRO NO getFoodById !!!!!!!!!!!!!!');
+      print(e.toString());
+      rethrow;
+    }
+  }
+
   Future<List<FoodModel>> getFoodsByIds(List<String> ids) async {
     if (ids.isEmpty) {
       return [];
@@ -99,11 +173,10 @@ class FirestoreService {
     try {
       final snapshot = await _db
           .collection('alimentos_pt')
-          .where(FieldPath.documentId, whereIn: ids)
+          .where('', whereIn: ids)
           .get();
       final Map<String, FoodModel> foodMap = {
-        for (var doc in snapshot.docs)
-          doc.id: FoodModel.fromMap(doc.data()),
+        for (var doc in snapshot.docs) doc.id: FoodModel.fromMap(doc.data()),
       };
       List<FoodModel> orderedList = [];
       for (String id in ids) {

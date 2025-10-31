@@ -1,5 +1,8 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:invictus/core/models/diet_model.dart';
+import 'package:invictus/core/models/food_model.dart';
+import 'package:invictus/core/models/meal_log_item.dart';
 import 'package:invictus/core/models/selectable_item.dart';
 import 'package:invictus/core/models/selection_type.dart';
 import 'package:invictus/core/services/firestore_service.dart';
@@ -12,18 +15,30 @@ class DietasViewModel with ChangeNotifier {
   UserViewModel _userViewModel;
 
   DietasViewModel(this._firestoreService, this._userViewModel) {
+    final defaultDiet = DietModel.defaultDietFromUser(_userViewModel.user!);
+    _selectedDiet = defaultDiet;
+    _userDiets = [defaultDiet];
     fetchUserDiets();
   }
 
-  // --- ESTADO (STATE) ---
   bool _isLoading = true;
   bool get isLoading => _isLoading;
+
+  bool _isItemsLoading = true;
+  bool get isItemsLoading => _isItemsLoading;
 
   DietModel _selectedDiet = DietModel.defaultDiet();
   DietModel get selectedDiet => _selectedDiet;
 
   List<DietModel> _userDiets = [DietModel.defaultDiet()];
   List<DietModel> get userDiets => _userDiets;
+
+  List<MealLogItem> _currentMealItems = [];
+  List<MealLogItem> get currentMealItems => _currentMealItems;
+
+  String get _todayDate {
+    return DateTime.now().toIso8601String().substring(0, 10);
+  }
 
   void updateUserViewModel(UserViewModel newUserViewModel) {
     if (_userViewModel.user?.uid != newUserViewModel.user?.uid) {
@@ -34,22 +49,61 @@ class DietasViewModel with ChangeNotifier {
     }
   }
 
-  // --- AÇÕES (ACTIONS) ---
-
   Future<void> fetchUserDiets() async {
     _isLoading = true;
     notifyListeners();
     final diets = await _firestoreService.getUserDiets(
       _userViewModel.user!.uid,
     );
-    _userDiets = [DietModel.defaultDiet(), ...diets];
-    _selectedDiet = _userDiets.first;
+    _userDiets = [
+      DietModel.defaultDietFromUser(_userViewModel.user!),
+      ...diets,
+    ];
+    selectDiet(_userDiets.first);
     _isLoading = false;
     notifyListeners();
   }
 
   void selectDiet(DietModel diet) {
     _selectedDiet = diet;
+    notifyListeners();
+    _isItemsLoading = true;
+    _currentMealItems = [];
+    notifyListeners();
+    if (diet.id == 'daily') {
+      _fetchDailyLogItems();
+    } else {
+      _fetchDietPlanItems(diet.id);
+    }
+  }
+
+  Map<String, List<MealLogItem>> get _groupedItems {
+    final map = <String, List<MealLogItem>>{};
+    for (final item in _currentMealItems) {
+      // Usa o 'mealCategory' (ex: 'breakfast') como chave
+      map.putIfAbsent(item.mealCategory, () => []).add(item);
+    }
+    return map;
+  }
+
+  List<MealLogItem> getItemsForCategory(String categoryKey) {
+    return _groupedItems[categoryKey] ?? [];
+  }
+
+  Future<void> _fetchDailyLogItems() async {
+    final userId = _userViewModel.user!.uid;
+    _currentMealItems = await _firestoreService.getDailyLogItems(
+      userId,
+      _todayDate,
+    );
+
+    _isItemsLoading = false;
+    notifyListeners();
+  }
+
+  Future<void> _fetchDietPlanItems(String dietId) async {
+    _currentMealItems = await _firestoreService.getDietPlanItems(dietId);
+    _isItemsLoading = false;
     notifyListeners();
   }
 
@@ -76,16 +130,17 @@ class DietasViewModel with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> openFoodSelector(BuildContext context) async {
+  Future<void> openFoodSelector(
+    BuildContext context,
+    String mealCategory,
+  ) async {
     final prefs = await SharedPreferences.getInstance();
     final List<String> recentIds = prefs.getStringList('recent_food_ids') ?? [];
     List<SelectableItem> recentItems = [];
     if (recentIds.isNotEmpty) {
-      // Usa o _firestoreService que o ViewModel já possui
       recentItems = await _firestoreService.getFoodsByIds(recentIds);
     }
 
-    // É importante verificar se o context ainda é válido após um 'await'
     if (!context.mounted) return;
 
     Navigator.push(
@@ -93,15 +148,90 @@ class DietasViewModel with ChangeNotifier {
       MaterialPageRoute(
         builder: (context) => SearchSelectorPage(
           type: SelectionType.food,
-          // Usa o _firestoreService do ViewModel
           searchLogic: (query) => _firestoreService.searchFoods(query),
-          onItemSelected: (selectedItem) {
-            print('Alimento selecionado: ${selectedItem.title}');
-            // TODO: Adicionar o item à dieta selecionada (outra função no VM)
+          onItemSelected: (selectedItem) async {
+            FoodModel food = await _firestoreService.getFoodById(
+              selectedItem.id,
+            );
+            _showGramsDialog(context, food, mealCategory);
           },
           recentItems: recentItems,
         ),
       ),
     );
+  }
+
+  void _showGramsDialog(
+    BuildContext context,
+    FoodModel item,
+    String mealCategory,
+  ) {
+    final TextEditingController gramsController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Adicionar ${item.title}'),
+        content: TextField(
+          controller: gramsController,
+          decoration: InputDecoration(labelText: 'Gramas (g)'),
+          keyboardType: TextInputType.numberWithOptions(decimal: true),
+          autofocus: true,
+        ),
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () {
+              final grams = double.tryParse(gramsController.text) ?? 0;
+              if (grams > 0) {
+                addFoodToCurrentSelection(item, grams, mealCategory);
+                Navigator.of(ctx).pop();
+              }
+            },
+            child: Text('Adicionar'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> addFoodToCurrentSelection(
+    FoodModel food,
+    double grams,
+    String category,
+  ) async {
+    final double calories = ((food.calorias ?? 0) / 100) * grams;
+    final double protein = ((food.proteinas ?? 0) / 100) * grams;
+    final double carbs = ((food.carboidratos ?? 0) / 100) * grams;
+    final double fats = ((food.gorduras ?? 0) / 100) * grams;
+    final MealLogItem newLogItem = MealLogItem(
+      id: '',
+      mealCategory: category,
+      foodRef: FirebaseFirestore.instance.collection('foods').doc(food.id),
+      foodName: food.title,
+      grams: grams,
+      calories: calories,
+      protein: protein,
+      carbs: carbs,
+      fats: fats,
+    );
+    try {
+      if (_selectedDiet.id == 'daily') {
+        await _firestoreService.addMealItemToDailyLog(
+          userId: _userViewModel.user!.uid,
+          mealItem: newLogItem,
+          date: _todayDate,
+        );
+      } else {
+        print("vixe kk");
+      }
+    } catch (e) {
+      print("Erro ao salvar $e");
+    }
+    selectDiet(_selectedDiet);
   }
 }
