@@ -110,17 +110,19 @@ class _CalorieTrackerState extends State<CalorieTracker> {
   @override
   Widget build(BuildContext context) {
     final textColor = Theme.of(context).colorScheme.surface;
-
+    final gradientTop = Theme.of(context).colorScheme.surfaceBright;
+    final gradientBottom = Theme.of(context).colorScheme.surfaceDim;
+    
     return Container(
       padding: const EdgeInsets.all(16.0),
       margin: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Color.fromRGBO(181, 241, 98, 1),
-            Color.fromRGBO(16, 96, 124, 1),
+            gradientTop,
+            gradientBottom,
           ],
         ),
         borderRadius: BorderRadius.circular(8.0),
