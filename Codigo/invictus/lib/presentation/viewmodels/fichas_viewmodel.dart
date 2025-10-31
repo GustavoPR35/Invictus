@@ -27,7 +27,8 @@ class FichasViewModel with ChangeNotifier {
   List<WorkoutModel> get userWorkouts => _userWorkouts;
 
   List<WorkoutExerciseModel> _currentWorkoutExercises = [];
-  List<WorkoutExerciseModel> get currentWorkoutExercises => _selectedWorkout.exercises;
+  List<WorkoutExerciseModel> get currentWorkoutExercises =>
+      _selectedWorkout.exercises;
 
   void updateUserViewModel(UserViewModel newUserViewModel) {
     if (_userViewModel.user?.uid != newUserViewModel.user?.uid) {
@@ -60,7 +61,9 @@ class FichasViewModel with ChangeNotifier {
   }
 
   Future<void> _fetchWorkoutPlanExercises(String workoutId) async {
-    _currentWorkoutExercises = await _firestoreService.getWorkoutExercises(workoutId);
+    _currentWorkoutExercises = await _firestoreService.getWorkoutExercises(
+      workoutId,
+    );
     _isItemsLoading = false;
     notifyListeners();
   }
@@ -83,11 +86,9 @@ class FichasViewModel with ChangeNotifier {
     } catch (e) {
       print('Erro no ViewModel ao criar treino: $e');
     }
+  }
 
-  void _showDetailsDialog(
-    BuildContext context,
-    ExerciseModel item,
-  ) {
+  void _showDetailsDialog(BuildContext context, ExerciseModel item) {
     final TextEditingController repsController = TextEditingController();
     final TextEditingController setsController = TextEditingController();
     final TextEditingController weightController = TextEditingController();
@@ -141,11 +142,8 @@ class FichasViewModel with ChangeNotifier {
     );
   }
 
-    Future<void> openExerciseSelector(
-    BuildContext context,
-  ) async {
+  Future<void> openExerciseSelector(BuildContext context) async {
     if (!context.mounted) return;
-
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -161,7 +159,6 @@ class FichasViewModel with ChangeNotifier {
         ),
       ),
     );
-  }
     _isLoading = false;
     notifyListeners();
   }
@@ -173,18 +170,18 @@ class FichasViewModel with ChangeNotifier {
     double weight,
   ) async {
     try {
-        WorkoutExerciseModel workoutExerciseModel = WorkoutExerciseModel(
-          exerciseId: exercise.id,
-          name: exercise.name,
-          sets: sets,
-          reps: reps,
-          weight: weight,
-        );
-        print("!!!!!!!!!!!!! TREINO ATUAL: ${_selectedWorkout.id}");
-        await _firestoreService.addExerciseToWorkout(
-          workoutId: _selectedWorkout.id,
-          exercise: workoutExerciseModel,
-        );
+      WorkoutExerciseModel workoutExerciseModel = WorkoutExerciseModel(
+        exerciseId: exercise.id,
+        name: exercise.name,
+        sets: sets,
+        reps: reps,
+        weight: weight,
+      );
+      print("!!!!!!!!!!!!! TREINO ATUAL: ${_selectedWorkout.id}");
+      await _firestoreService.addExerciseToWorkout(
+        workoutId: _selectedWorkout.id,
+        exercise: workoutExerciseModel,
+      );
     } catch (e) {
       print("Erro ao salvar $e");
     }
