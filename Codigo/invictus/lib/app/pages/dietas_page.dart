@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:invictus/core/models/diet_model.dart';
-import 'package:invictus/core/models/meal_log_item.dart';
 import 'package:invictus/core/models/selectable_item.dart';
 import 'package:invictus/core/models/selection_type.dart';
 import 'package:invictus/core/services/firestore_service.dart';
@@ -9,7 +8,6 @@ import 'package:invictus/presentation/views/searchselector_screen.dart';
 import 'package:invictus/presentation/viewmodels/dietas_viewmodel.dart';
 import 'package:invictus/presentation/widgets/week_calendar.dart';
 import 'package:invictus/presentation/widgets/food_list.dart';
-import 'package:invictus/core/models/food_item.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -192,7 +190,6 @@ class DietasPage extends StatelessWidget {
                       // Handle day selection
                     },
                   ),
-                  // Existing content
                   CalorieTracker(
                     consumedCals: consumedCals,
                     totalCals: totalCals,
@@ -200,37 +197,37 @@ class DietasPage extends StatelessWidget {
                     fats: fats,
                     protein: protein,
                   ),
-                  FilledButton(
-                    onPressed: () {
-                      print(viewModel.selectedDiet);
-                    },
-                    child: Text(
-                      "Adicionar comida",
-                      style: TextStyle(color: Colors.white),
-                    ),
-                  ),
-                  FilledButton(
-                    onPressed: () {
-                      foodService.createDiet(
-                        userId: userViewModel.user!.uid,
-                        creatorId: userViewModel.user!.uid,
-                        name: "Dieta Exemplo",
-                      );
-                      print("Criado dieta");
-                    },
-                    child: Text("Adicionar dieta"),
-                  ),
-                  FilledButton(
-                    onPressed: () async {
-                      diets =
-                          await foodService.getUserDiets(
-                                userViewModel.user!.uid,
-                              )
-                              as List<DietModel>;
-                      print(diets);
-                    },
-                    child: Text("Get dietas"),
-                  ),
+                  // FilledButton(
+                  //   onPressed: () {
+                  //     print(viewModel.selectedDiet);
+                  //   },
+                  //   child: Text(
+                  //     "Adicionar comida",
+                  //     style: TextStyle(color: Colors.white),
+                  //   ),
+                  // ),
+                  // FilledButton(
+                  //   onPressed: () {
+                  //     foodService.createDiet(
+                  //       userId: userViewModel.user!.uid,
+                  //       creatorId: userViewModel.user!.uid,
+                  //       name: "Dieta Exemplo",
+                  //     );
+                  //     print("Criado dieta");
+                  //   },
+                  //   child: Text("Adicionar dieta"),
+                  // ),
+                  // FilledButton(
+                  //   onPressed: () async {
+                  //     diets =
+                  //         await foodService.getUserDiets(
+                  //               userViewModel.user!.uid,
+                  //             )
+                  //             as List<DietModel>;
+                  //     print(diets);
+                  //   },
+                  //   child: Text("Get dietas"),
+                  // ),
                   // FilledButton(
                   //   onPressed: () {
                   //     foodService.addMealItemToDiet(dietId: dietId, mealItem: mealItem)
@@ -253,35 +250,85 @@ class DietasPage extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 16.0),
-                  // Food List
-                  FoodList(
-                    title: 'Café da Manhã',
-                    foods: viewModel.getItemsForCategory('breakfast'),
-                    onAddFood: () =>
-                        viewModel.openFoodSelector(context, 'breakfast'),
-                  ),
-                  SizedBox(height: 16.0),
-                  FoodList(
-                    title: 'Almoço',
-                    foods: viewModel.getItemsForCategory('lunch'),
-                    onAddFood: () =>
-                        viewModel.openFoodSelector(context, 'lunch'),
-                  ),
-                  SizedBox(height: 16.0),
-                  FoodList(
-                    title: 'Lanche',
-                    foods: viewModel.getItemsForCategory('snack'),
-                    onAddFood: () =>
-                        viewModel.openFoodSelector(context, 'snack'),
-                  ),
-                  SizedBox(height: 16.0),
-                  FoodList(
-                    title: 'Jantar',
-                    foods: viewModel.getItemsForCategory('dinner'),
-                    onAddFood: () =>
-                        viewModel.openFoodSelector(context, 'dinner'),
-                  ),
-                  SizedBox(height: 128.0),
+                  if (viewModel.isDailyLogMode) ...[
+                    FoodList(
+                      title: 'Café da Manhã',
+                      foods: viewModel.getItemsForCategory('breakfast'),
+                      isPlanMode: false,
+                      onAddFood: () =>
+                          viewModel.openFoodSelector(context, 'breakfast'),
+                    ),
+                    SizedBox(height: 16.0),
+                    FoodList(
+                      title: 'Almoço',
+                      foods: viewModel.getItemsForCategory('lunch'),
+                      isPlanMode: false,
+                      onAddFood: () =>
+                          viewModel.openFoodSelector(context, 'lunch'),
+                    ),
+                    SizedBox(height: 16.0),
+                    FoodList(
+                      title: 'Lanche',
+                      foods: viewModel.getItemsForCategory('snack'),
+                      isPlanMode: false,
+                      onAddFood: () =>
+                          viewModel.openFoodSelector(context, 'snack'),
+                    ),
+                    SizedBox(height: 16.0),
+                    FoodList(
+                      title: 'Jantar',
+                      foods: viewModel.getItemsForCategory('dinner'),
+                      isPlanMode: false,
+                      onAddFood: () =>
+                          viewModel.openFoodSelector(context, 'dinner'),
+                    ),
+                    SizedBox(height: 128.0),
+                  ] else ...[
+                    FoodList(
+                      title: 'Café da Manhã',
+                      foods: viewModel.getPlannedItemsForCategory('breakfast'),
+                      isPlanMode: true,
+                      onAddFood: () =>
+                          viewModel.openFoodSelector(context, 'breakfast'),
+                      onItemConsumed: (item) {
+                        viewModel.consumePlannedItem(item);
+                      },
+                    ),
+                    SizedBox(height: 16.0),
+                    FoodList(
+                      title: 'Almoço',
+                      foods: viewModel.getPlannedItemsForCategory('lunch'),
+                      isPlanMode: true,
+                      onAddFood: () =>
+                          viewModel.openFoodSelector(context, 'lunch'),
+                      onItemConsumed: (item) {
+                        viewModel.consumePlannedItem(item);
+                      },
+                    ),
+                    SizedBox(height: 16.0),
+                    FoodList(
+                      title: 'Lanche',
+                      foods: viewModel.getPlannedItemsForCategory('snack'),
+                      isPlanMode: true,
+                      onAddFood: () =>
+                          viewModel.openFoodSelector(context, 'snack'),
+                      onItemConsumed: (item) {
+                        viewModel.consumePlannedItem(item);
+                      },
+                    ),
+                    SizedBox(height: 16.0),
+                    FoodList(
+                      title: 'Jantar',
+                      foods: viewModel.getPlannedItemsForCategory('dinner'),
+                      isPlanMode: true,
+                      onAddFood: () =>
+                          viewModel.openFoodSelector(context, 'dinner'),
+                      onItemConsumed: (item) {
+                        viewModel.consumePlannedItem(item);
+                      },
+                    ),
+                    SizedBox(height: 128.0),
+                  ],
                 ],
               ),
             ),

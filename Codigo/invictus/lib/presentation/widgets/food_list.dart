@@ -5,11 +5,15 @@ class FoodList extends StatelessWidget {
   final List<MealLogItem> foods;
   final String title;
   final VoidCallback? onAddFood;
+  final bool isPlanMode;
+  final Function(MealLogItem)? onItemConsumed;
   const FoodList({
     super.key,
     required this.foods,
     this.title = 'Alimentos',
     this.onAddFood,
+    this.isPlanMode = false,
+    this.onItemConsumed,
   });
 
   @override
@@ -108,7 +112,13 @@ class FoodList extends StatelessWidget {
                   itemCount: foods.length,
                   itemBuilder: (context, index) {
                     final food = foods[index];
-                    return _FoodListItem(food: food);
+                    return _FoodListItem(
+                      food: food,
+                      isPlanMode: isPlanMode,
+                      onConsume: () {
+                        onItemConsumed?.call(food);
+                      },
+                    );
                   },
                 ),
         ],
@@ -119,8 +129,13 @@ class FoodList extends StatelessWidget {
 
 class _FoodListItem extends StatelessWidget {
   final MealLogItem food;
-
-  const _FoodListItem({required this.food});
+  final bool isPlanMode;
+  final VoidCallback? onConsume;
+  const _FoodListItem({
+    required this.food,
+    this.isPlanMode = false,
+    this.onConsume,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -162,7 +177,11 @@ class _FoodListItem extends StatelessWidget {
               ],
             ),
           ),
-          // Three dots menu button
+          if (isPlanMode)
+            IconButton(
+              onPressed: onConsume,
+              icon: Icon(Icons.check_circle_outline, color: Colors.green),
+            ),
           IconButton(
             onPressed: () {
               _showFoodOptions(context, food);

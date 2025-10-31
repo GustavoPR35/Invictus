@@ -34,9 +34,13 @@ class DietasViewModel with ChangeNotifier {
   List<DietModel> get userDiets => _userDiets;
 
   bool get isDailyLogMode => _selectedDiet.id == 'daily';
+  bool get isPlanMode => !isDailyLogMode;
 
   List<MealLogItem> _currentMealItems = [];
   List<MealLogItem> get currentMealItems => _currentMealItems;
+
+  List<MealLogItem> _plannedMealItems = [];
+  List<MealLogItem> get plannedMealItems => _plannedMealItems;
 
   String get currentMealCategoryKey {
     final int hour = DateTime.now().hour;
@@ -71,30 +75,24 @@ class DietasViewModel with ChangeNotifier {
   }
 
   double get totalConsumedCalories {
-    if (!isDailyLogMode) {
-      return 0;
-    }
     final sum = _currentMealItems.fold(0.0, (sum, item) => sum + item.calories);
     final fixed = sum.toStringAsFixed(2);
     return double.parse(fixed);
   }
 
   double get totalConsumedProtein {
-    if (!isDailyLogMode) return 0;
     final sum = _currentMealItems.fold(0.0, (sum, item) => sum + item.protein);
     final fixed = sum.toStringAsFixed(2);
     return double.parse(fixed);
   }
 
   double get totalConsumedCarbs {
-    if (!isDailyLogMode) return 0;
     final sum = _currentMealItems.fold(0.0, (sum, item) => sum + item.carbs);
     final fixed = sum.toStringAsFixed(2);
     return double.parse(fixed);
   }
 
   double get totalConsumedFats {
-    if (!isDailyLogMode) return 0;
     final sum = _currentMealItems.fold(0.0, (sum, item) => sum + item.fats);
     final fixed = sum.toStringAsFixed(2);
     return double.parse(fixed);
@@ -131,28 +129,29 @@ class DietasViewModel with ChangeNotifier {
   void selectDiet(DietModel diet) {
     _selectedDiet = diet;
     notifyListeners();
+
     _isItemsLoading = true;
-    _currentMealItems = [];
     notifyListeners();
+
     if (diet.id == 'daily') {
       _fetchDailyLogItems();
+      _plannedMealItems = [];
     } else {
       _fetchDietPlanItems(diet.id);
     }
     notifyListeners();
   }
 
-  Map<String, List<MealLogItem>> get _groupedItems {
-    final map = <String, List<MealLogItem>>{};
-    for (final item in _currentMealItems) {
-      // Usa o 'mealCategory' (ex: 'breakfast') como chave
-      map.putIfAbsent(item.mealCategory, () => []).add(item);
-    }
-    return map;
+  List<MealLogItem> getItemsForCategory(String categoryKey) {
+    return _currentMealItems
+        .where((item) => item.mealCategory == categoryKey)
+        .toList();
   }
 
-  List<MealLogItem> getItemsForCategory(String categoryKey) {
-    return _groupedItems[categoryKey] ?? [];
+  List<MealLogItem> getPlannedItemsForCategory(String categoryKey) {
+    return _plannedMealItems
+        .where((item) => item.mealCategory == categoryKey)
+        .toList();
   }
 
   Future<void> _fetchDailyLogItems() async {
@@ -166,7 +165,7 @@ class DietasViewModel with ChangeNotifier {
   }
 
   Future<void> _fetchDietPlanItems(String dietId) async {
-    _currentMealItems = await _firestoreService.getDietPlanItems(dietId);
+    _plannedMealItems = await _firestoreService.getDietPlanItems(dietId);
     _isItemsLoading = false;
     notifyListeners();
   }
@@ -192,6 +191,43 @@ class DietasViewModel with ChangeNotifier {
 
     _isLoading = false;
     notifyListeners();
+  }
+
+  Future<void> consumePlannedItem(MealLogItem itemFromPlan) async {
+    try {
+      bool alreadyConsumed = _currentMealItems.any(
+        (loggedItem) =>
+            loggedItem.foodRef.id == itemFromPlan.foodRef.id &&
+            loggedItem.mealCategory == itemFromPlan.mealCategory,
+      );
+
+      if (alreadyConsumed) {
+        print(
+          "JÁ FOI CONSUMIDO: ${itemFromPlan.foodName}. Não vai adicionar de novo.",
+        );
+        return;
+      }
+      final MealLogItem itemToLog = MealLogItem(
+        id: '',
+        mealCategory: itemFromPlan.mealCategory,
+        foodRef: itemFromPlan.foodRef,
+        foodName: itemFromPlan.foodName,
+        grams: itemFromPlan.grams,
+        calories: itemFromPlan.calories,
+        protein: itemFromPlan.protein,
+        carbs: itemFromPlan.carbs,
+        fats: itemFromPlan.fats,
+      );
+      await _firestoreService.addMealItemToDailyLog(
+        userId: _userViewModel.user!.uid,
+        date: _todayDate,
+        mealItem: itemToLog,
+      );
+      await _fetchDailyLogItems();
+      notifyListeners();
+    } catch (e) {
+      print("Erro ao consumir item: $e");
+    }
   }
 
   Future<void> openFoodSelector(
