@@ -17,7 +17,7 @@ class DietasPage extends StatelessWidget {
 
   final foodService = FirestoreService();
 
-  void _openFoodSelector(BuildContext context) async {
+  void openFoodSelector(BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
     final List<String> recentIds = prefs.getStringList('recent_food_ids') ?? [];
     List<SelectableItem> recentItems = [];
@@ -40,57 +40,57 @@ class DietasPage extends StatelessWidget {
         ),
       ),
     );
+  }
 
-    @override
-    Widget build(BuildContext context) {
-      final userViewModel = Provider.of<UserViewModel>(context, listen: true);
-      const consumedCals = 1247;
-      const totalCals = 2100;
-      const carbs = 156;
-      const protein = 87;
-      const fats = 45;
-      // Sample food data
-      final theme = Theme.of(context);
-      return Scaffold(
-        appBar: AppBar(title: const Text("Dietas"), centerTitle: false),
-        body: SingleChildScrollView(
-          child: Column(
-            children: [
-              // Week Calendar
-              WeekCalendar(
-                onDaySelected: (DateTime selectedDate) {
-                  // Handle day selection
-                },
-              ),
-              // Existing content
-              CalorieTracker(
-                consumedCals: consumedCals,
-                totalCals: totalCals,
-                carbs: carbs,
-                fats: fats,
-                protein: protein,
-              ),
-              FilledButton(
-                onPressed: () {
-                  _openFoodSelector(context);
-                },
-                child: Text("Adicionar comida"),
-              ),
-              SizedBox(height: 16.0),
-              // Food List
-              FoodList(title: 'Café da Manhã', foods: breakfastFoods),
-              SizedBox(height: 16.0),
-              FoodList(title: 'Almoço', foods: lunchFoods),
-              SizedBox(height: 16.0),
-              FoodList(title: 'Lanche', foods: snackFoods),
-              SizedBox(height: 16.0),
-              FoodList(title: 'Jantar', foods: dinnerFoods),
-              SizedBox(height: 128.0),
-            ],
-          ),
+  @override
+  Widget build(BuildContext context) {
+    final userViewModel = Provider.of<UserViewModel>(context, listen: true);
+    const consumedCals = 1247;
+    const totalCals = 2100;
+    const carbs = 156;
+    const protein = 87;
+    const fats = 45;
+    // Sample food data
+    final theme = Theme.of(context);
+    return Scaffold(
+      appBar: AppBar(title: const Text("Dietas"), centerTitle: false),
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            // Week Calendar
+            WeekCalendar(
+              onDaySelected: (DateTime selectedDate) {
+                // Handle day selection
+              },
+            ),
+            // Existing content
+            CalorieTracker(
+              consumedCals: consumedCals,
+              totalCals: totalCals,
+              carbs: carbs,
+              fats: fats,
+              protein: protein,
+            ),
+            FilledButton(
+              onPressed: () {
+                openFoodSelector(context);
+              },
+              child: Text("Adicionar comida"),
+            ),
+            SizedBox(height: 16.0),
+            // Food List
+            FoodList(title: 'Café da Manhã', foods: breakfastFoods),
+            SizedBox(height: 16.0),
+            FoodList(title: 'Almoço', foods: lunchFoods),
+            SizedBox(height: 16.0),
+            FoodList(title: 'Lanche', foods: snackFoods),
+            SizedBox(height: 16.0),
+            FoodList(title: 'Jantar', foods: dinnerFoods),
+            SizedBox(height: 128.0),
+          ],
         ),
-      );
-    }
+      ),
+    );
   }
 }
 
@@ -120,7 +120,7 @@ class _CalorieTrackerState extends State<CalorieTracker> {
     final textColor = Theme.of(context).colorScheme.surface;
     final gradientTop = Theme.of(context).colorScheme.surfaceBright;
     final gradientBottom = Theme.of(context).colorScheme.surfaceDim;
-    
+
     return Container(
       padding: const EdgeInsets.all(16.0),
       margin: const EdgeInsets.all(16.0),
@@ -128,10 +128,7 @@ class _CalorieTrackerState extends State<CalorieTracker> {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            gradientTop,
-            gradientBottom,
-          ],
+          colors: [gradientTop, gradientBottom],
         ),
         borderRadius: BorderRadius.circular(8.0),
       ),

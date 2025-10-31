@@ -154,9 +154,8 @@ class _MainScreenState extends State<MainScreen> {
                         children: [
                           Text(
                             'Escolha uma opção',
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 20),
                           ElevatedButton.icon(
@@ -165,20 +164,17 @@ class _MainScreenState extends State<MainScreen> {
                             style: ElevatedButton.styleFrom(
                               backgroundColor: colorScheme.surface,
                               foregroundColor: colorScheme.onSurface,
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 14, horizontal: 18),
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 14,
+                                horizontal: 18,
+                              ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
                             ),
                             onPressed: () {
                               Navigator.pop(context); // Fecha o popup
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => const RegistrarAlimentoPage(),
-                                ),
-                              );
+                              DietasPage().openFoodSelector(context);
                             },
                           ),
                         ],
