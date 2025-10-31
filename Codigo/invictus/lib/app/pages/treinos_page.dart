@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:invictus/presentation/views/add_exercise_page.dart';
-import 'package:invictus/core/theme/app_colors.dart';
 import 'package:invictus/presentation/widgets/progress/custom_progress_bar.dart';
 import 'package:invictus/presentation/widgets/exercise_list.dart';
 import 'package:invictus/core/models/exercise.dart';
