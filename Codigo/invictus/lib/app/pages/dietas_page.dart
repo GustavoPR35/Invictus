@@ -17,115 +17,111 @@ class DietasPage extends StatelessWidget {
 
   final foodService = FirestoreService();
 
-  Widget _buildDietSelector(BuildContext context, DietasViewModel viewModel) {
-    final theme = Theme.of(context);
+  // Widget _buildDietSelector(BuildContext context, DietasViewModel viewModel) {
+  //   final theme = Theme.of(context);
 
-    return PopupMenuButton<DietModel>(
-      onSelected: (DietModel diet) {
-        if (diet.id == 'new_diet') {
-          _showCreateDietDialog(context, viewModel);
-        } else {
-          viewModel.selectDiet(diet);
-        }
-      },
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Flexible(
-            child: Text(
-              viewModel.selectedDiet.name, // Lê o nome da dieta selecionada
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: theme.colorScheme.onPrimary,
-              ),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          Icon(Icons.arrow_drop_down, color: theme.colorScheme.onPrimary),
-        ],
-      ),
-      itemBuilder: (BuildContext context) {
-        List<PopupMenuEntry<DietModel>> items = [];
+  //   return PopupMenuButton<DietModel>(
+  //     onSelected: (DietModel diet) {
+  //       if (diet.id == 'new_diet') {
+  //         _showCreateDietDialog(context, viewModel);
+  //       } else {
+  //         viewModel.selectDiet(diet);
+  //       }
+  //     },
+  //     child: Row(
+  //       mainAxisSize: MainAxisSize.min,
+  //       children: [
+  //         Flexible(
+  //           child: Text(
+  //             viewModel.selectedDiet.name, // Lê o nome da dieta selecionada
+  //             style: theme.textTheme.titleLarge?.copyWith(
+  //               fontWeight: FontWeight.bold,
+  //               color: theme.colorScheme.onPrimary,
+  //             ),
+  //             overflow: TextOverflow.ellipsis,
+  //           ),
+  //         ),
+  //         Icon(Icons.arrow_drop_down, color: theme.colorScheme.onPrimary),
+  //       ],
+  //     ),
+  //     itemBuilder: (BuildContext context) {
+  //       List<PopupMenuEntry<DietModel>> items = [];
 
-        // Constrói os itens da lista lendo o estado do ViewModel
-        for (var diet in viewModel.userDiets) {
-          items.add(
-            PopupMenuItem<DietModel>(
-              value: diet,
-              child: Text(
-                diet.name,
-                style: TextStyle(
-                  fontWeight: viewModel.selectedDiet.id == diet.id
-                      ? FontWeight.bold
-                      : FontWeight.normal,
-                ),
-              ),
-            ),
-          );
-        }
+  //       // Constrói os itens da lista lendo o estado do ViewModel
+  //       for (var diet in viewModel.userDiets) {
+  //         items.add(
+  //           PopupMenuItem<DietModel>(
+  //             value: diet,
+  //             child: Text(
+  //               diet.name,
+  //               style: TextStyle(
+  //                 fontWeight: viewModel.selectedDiet.id == diet.id
+  //                     ? FontWeight.bold
+  //                     : FontWeight.normal,
+  //               ),
+  //             ),
+  //           ),
+  //         );
+  //       }
 
-        items.add(const PopupMenuDivider());
+  //       items.add(const PopupMenuDivider());
 
-        // Botão de Criar Nova Dieta
-        items.add(
-          PopupMenuItem<DietModel>(
-            value: DietModel(id: 'new_diet', name: 'Criar Nova Dieta'),
-            child: Row(
-              children: [
-                Icon(Icons.add, color: theme.colorScheme.primary),
-                const SizedBox(width: 8),
-                Text(
-                  'Criar Nova Dieta',
-                  style: TextStyle(color: theme.colorScheme.primary),
-                ),
-              ],
-            ),
-          ),
-        );
-        return items;
-      },
-    );
-  }
+  //       // Botão de Criar Nova Dieta
+  //       items.add(
+  //         PopupMenuItem<DietModel>(
+  //           value: DietModel(id: 'new_diet', name: 'Criar Nova Dieta'),
+  //           child: Row(
+  //             children: [
+  //               Icon(Icons.add, color: theme.colorScheme.primary),
+  //               const SizedBox(width: 8),
+  //               Text(
+  //                 'Criar Nova Dieta',
+  //                 style: TextStyle(color: theme.colorScheme.primary),
+  //               ),
+  //             ],
+  //           ),
+  //         ),
+  //       );
+  //       return items;
+  //     },
+  //   );
+  // }
 
-  void _showCreateDietDialog(BuildContext context, DietasViewModel viewModel) {
-    final TextEditingController nameController = TextEditingController();
+  // void _showCreateDietDialog(BuildContext context, DietasViewModel viewModel) {
+  //   final TextEditingController nameController = TextEditingController();
 
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text('Criar Nova Dieta'),
-          content: TextField(
-            controller: nameController,
-            autofocus: true,
-            decoration: InputDecoration(hintText: 'Nome da dieta'),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text('Cancelar'),
-            ),
-            TextButton(
-              onPressed: () {
-                // Chama a ação no ViewModel
-                viewModel.createNewDiet(nameController.text);
-                Navigator.of(context).pop();
-              },
-              child: Text('Salvar'),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-
-  }
+  //   showDialog(
+  //     context: context,
+  //     builder: (context) {
+  //       return AlertDialog(
+  //         title: Text('Criar Nova Dieta'),
+  //         content: TextField(
+  //           controller: nameController,
+  //           autofocus: true,
+  //           decoration: InputDecoration(hintText: 'Nome da dieta'),
+  //         ),
+  //         actions: [
+  //           TextButton(
+  //             onPressed: () => Navigator.of(context).pop(),
+  //             child: Text('Cancelar'),
+  //           ),
+  //           TextButton(
+  //             onPressed: () {
+  //               // Chama a ação no ViewModel
+  //               viewModel.createNewDiet(nameController.text);
+  //               Navigator.of(context).pop();
+  //             },
+  //             child: Text('Salvar'),
+  //           ),
+  //         ],
+  //       );
+  //     },
+  //   );
+  // }
 
   @override
   Widget build(BuildContext context) {
     final userViewModel = Provider.of<UserViewModel>(context, listen: true);
-    final viewModel = context.watch<DietasViewModel>(userViewModel);
     const consumedCals = 1247;
     const totalCals = 2100;
     const carbs = 156;
@@ -134,10 +130,7 @@ class DietasPage extends StatelessWidget {
     // Sample food data
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
-        title: _buildDietSelector(context, viewModel),
-        centerTitle: false,
-      ),
+      appBar: AppBar(title: const Text("Dietas"), centerTitle: false),
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -157,7 +150,7 @@ class DietasPage extends StatelessWidget {
             ),
             FilledButton(
               onPressed: () {
-                openFoodSelector(context);
+                //openFoodSelector(context);
               },
               child: Text("Adicionar comida"),
             ),
