@@ -55,6 +55,26 @@ class FirestoreService {
     }
   }
 
+  Future<List<WorkoutExerciseModel>> getWorkoutExercises(String workoutId) async {
+    try {
+      final workoutRef = _db.collection('workouts').doc(workoutId);
+      final snapshot = await workoutRef.collection('exercises').get();
+
+      List<WorkoutExerciseModel> workoutExercises = snapshot.docs
+          .map((doc) => WorkoutExerciseModel.fromSnapshot(doc))
+          .toList();
+      for (var exercise in workoutExercises) {
+        print(
+          'Exercício: ${exercise.exerciseId}, Sets: ${exercise.sets}, Reps: ${exercise.reps}, Weight: ${exercise.weight}',
+        );
+      }
+      return workoutExercises;
+    } catch (e) {
+      print('Erro ao buscar exercícios do treino: $e');
+      return [];
+    }
+  }
+
   Future<WorkoutModel> createWorkout({
     required String name,
     required String userId,

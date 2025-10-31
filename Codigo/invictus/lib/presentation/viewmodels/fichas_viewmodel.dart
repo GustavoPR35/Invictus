@@ -11,15 +11,20 @@ class FichasViewModel with ChangeNotifier {
     fetchUserWorkouts();
   }
 
-  // --- ESTADO (STATE) ---
   bool _isLoading = true;
   bool get isLoading => _isLoading;
+
+  bool _isItemsLoading = true;
+  bool get isItemsLoading => _isItemsLoading;
 
   WorkoutModel _selectedWorkout = WorkoutModel.defaultWorkout();
   WorkoutModel get selectedWorkout => _selectedWorkout;
 
   List<WorkoutModel> _userWorkouts = [WorkoutModel.defaultWorkout()];
   List<WorkoutModel> get userWorkouts => _userWorkouts;
+
+  List<WorkoutExerciseModel> _currentWorkoutExercises = [];
+  List<WorkoutExerciseModel> get currentWorkoutExercises => _selectedWorkout.exercises;
 
   void updateUserViewModel(UserViewModel newUserViewModel) {
     if (_userViewModel.user?.uid != newUserViewModel.user?.uid) {
@@ -30,7 +35,11 @@ class FichasViewModel with ChangeNotifier {
     }
   }
 
-  // --- AÇÕES (ACTIONS) ---
+    Future<void> _fetchWorkoutPlanExercises(String workoutId) async {
+    _currentWorkoutExercises = await _firestoreService.getWorkoutExercises(workoutId);
+    _isItemsLoading = false;
+    notifyListeners();
+  }
 
   Future<void> fetchUserWorkouts() async {
     _isLoading = true;

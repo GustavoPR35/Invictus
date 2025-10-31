@@ -108,8 +108,6 @@ class _TreinosPageState extends State<TreinosPage> {
                             onTap: () async {
                               viewModel.selectWorkout(workout);
                               workouts = await workoutService.getUserWorkouts(userViewModel.user!.uid);
-                              print("Workouts updated:");
-                              print(workouts);
                               Navigator.of(context).pop();
                             },
                           );
@@ -169,8 +167,6 @@ class _TreinosPageState extends State<TreinosPage> {
         },
       );
     }
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -314,6 +310,14 @@ class _TreinosPageState extends State<TreinosPage> {
               child: Text("Get treinos"),
             ),
             FilledButton(
+              onPressed: () async {
+                for (WorkoutExerciseModel wem in workouts.exercises) {
+                 print("Treino: ${workoutViewModel.selectedWorkout.name}, Exercise_ID: ${wem.exerciseId}, Sets: ${wem.sets}, Reps: ${wem.reps}, Weight: ${wem.weight}");
+                }
+              },
+              child: Text("Get treinos exercises"),
+            ),
+            FilledButton(
               onPressed: () {
                 workoutService.addExerciseToWorkout(
                   workoutId: "lurZjTNs1hDxO9cgzElw",
@@ -343,6 +347,10 @@ class _TreinosPageState extends State<TreinosPage> {
       ),
     );
   }
+}
+
+extension on List<SelectableItem> {
+  get exercises => map((item) => item as WorkoutExerciseModel).toList();
 }
 
 class _TrainingTrackerState extends StatefulWidget {
