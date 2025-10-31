@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:invictus/core/models/diet_model.dart';
 import 'package:invictus/core/models/food_model.dart';
 import 'package:invictus/core/models/meal_log_item.dart';
+import 'package:invictus/core/models/workout_model.dart';
 
 class FirestoreService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
@@ -53,7 +54,6 @@ class FirestoreService {
       return [];
     }
   }
-
 
   Future<WorkoutModel> createWorkout({
     required String name,
@@ -335,5 +335,6 @@ class FirestoreService {
       return [];
     }
   }
+
   //========================= FIM ALIMENTOS =========================//
 }
