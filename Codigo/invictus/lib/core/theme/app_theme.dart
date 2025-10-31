@@ -7,7 +7,7 @@ class AppTheme {
     primaryColor: AppColors.primaryLight,
     colorScheme: const ColorScheme.light(
       primary: AppColors.primaryLight,
-      secondary: Color(0xFFB9F562),
+      secondary: Color(0xFF0B9FCB),
       surface: AppColors.backgroundLight,
       onPrimary: AppColors.onPrimaryLight,
       surfaceContainer: Color(0xFF0B9FCB),
@@ -28,7 +28,7 @@ class AppTheme {
     cardColor: Color.fromARGB(255, 176, 216, 209),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: Color(0xFFB9F562),
+        backgroundColor: Color(0xFF0B9FCB),
         foregroundColor: Colors.black,
       ),
     ),

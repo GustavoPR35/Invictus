@@ -72,7 +72,10 @@ class _TreinosPageState extends State<TreinosPage> {
     final String stepText = '$step/$totalSteps exercícios';
     final String percentText = '${(progressValue * 100).round()}% completo';
 
+    final barColor = Theme.of(context).colorScheme.surfaceDim;
+
     return Scaffold(
+      
       appBar: AppBar(centerTitle: true, title: const Text("Treinos")),
       body: SingleChildScrollView(
         child: Column(
@@ -121,7 +124,7 @@ class _TreinosPageState extends State<TreinosPage> {
                       value: progressValue,
                       height: 6,
                       backgroundColor: Colors.grey.shade700,
-                      fillColor: const Color(0xFFCCFF00),
+                      fillColor: barColor,
                       borderRadius: 6,
                     ),
 
@@ -201,18 +204,23 @@ class _TrainingTrackerState extends StatefulWidget {
 }
 
 class __TrainingTrackerStateState extends State<_TrainingTrackerState> {
+  
   @override
   Widget build(BuildContext context) {
+    final gradientTop = Theme.of(context).colorScheme.surfaceBright;
+    final gradientBottom = Theme.of(context).colorScheme.surfaceDim;
+    final textColor = Theme.of(context).colorScheme.surface;
+
     return Container(
       padding: const EdgeInsets.all(16.0),
       margin: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Color.fromRGBO(16, 96, 124, 1),
-            Color.fromRGBO(181, 241, 98, 1),
+            gradientTop,
+            gradientBottom,
           ],
         ),
         borderRadius: BorderRadius.circular(8.0),
@@ -230,7 +238,7 @@ class __TrainingTrackerStateState extends State<_TrainingTrackerState> {
                   Text(
                     'Plano Atual',
                     style: TextStyle(
-                      color: AppColors.textLight,
+                      color: textColor,
                       fontWeight: FontWeight.w600,
                       fontSize: 20,
                     ),
@@ -238,7 +246,7 @@ class __TrainingTrackerStateState extends State<_TrainingTrackerState> {
                   Text(
                     widget.title,
                     style: TextStyle(
-                      color: AppColors.textLight,
+                      color: textColor,
                       fontWeight: FontWeight.w600,
                       fontSize: 32,
                     ),
@@ -246,7 +254,7 @@ class __TrainingTrackerStateState extends State<_TrainingTrackerState> {
                   Text(
                     "Foco em ${widget.focus}",
                     style: TextStyle(
-                      color: AppColors.textLight,
+                      color: textColor,
                       fontWeight: FontWeight.w600,
                       fontSize: 16,
                     ),
@@ -268,7 +276,7 @@ class __TrainingTrackerStateState extends State<_TrainingTrackerState> {
                 child: Text(
                   "Semana ${widget.streak ?? 0}/12",
                   style: TextStyle(
-                    color: AppColors.textLight,
+                    color: textColor,
                     fontWeight: FontWeight.w600,
                     fontSize: 16,
                   ),
@@ -285,14 +293,14 @@ class __TrainingTrackerStateState extends State<_TrainingTrackerState> {
               Row(
                 children: [
                   if (widget.duration != null) ...[
-                    Icon(Icons.timer, color: AppColors.textLight, size: 16),
+                    Icon(Icons.timer, color: textColor, size: 16),
                     const SizedBox(
                       width: 4,
                     ), // Um pequeno espaço entre o ícone e o texto
                     Text(
                       '${widget.duration} min',
-                      style: const TextStyle(
-                        color: AppColors.textLight,
+                      style: TextStyle(
+                        color: textColor,
                         fontSize: 12,
                         fontWeight: FontWeight.w300,
                       ),
@@ -305,13 +313,13 @@ class __TrainingTrackerStateState extends State<_TrainingTrackerState> {
                   if (widget.calories != null) ...[
                     Icon(
                       Icons.local_fire_department,
-                      color: AppColors.textLight,
+                      color: textColor,
                       size: 16,
                     ),
                     Text(
                       '${widget.calories} kcal',
-                      style: const TextStyle(
-                        color: AppColors.textLight,
+                      style: TextStyle(
+                        color: textColor,
                         fontSize: 12,
                         fontWeight: FontWeight.w300,
                       ),
