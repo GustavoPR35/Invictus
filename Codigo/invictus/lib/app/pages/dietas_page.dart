@@ -50,6 +50,7 @@ class DietasPage extends StatelessWidget {
     const carbs = 156;
     const protein = 87;
     const fats = 45;
+    List<SelectableItem> diets = [];
     // Sample food data
     final theme = Theme.of(context);
     return Scaffold(
@@ -76,6 +77,46 @@ class DietasPage extends StatelessWidget {
                 openFoodSelector(context);
               },
               child: Text("Adicionar comida"),
+            ),
+            FilledButton(
+              onPressed: () {
+                foodService.createDiet(
+                  userId: userViewModel.user!.uid,
+                  creatorId: userViewModel.user!.uid,
+                  name: "Dieta Exemplo",
+                );
+                print("Criado dieta");
+              },
+              child: Text("Adicionar dieta"),
+            ),
+            FilledButton(
+              onPressed: () async {
+                diets = await foodService.getUserDiets(userViewModel.user!.uid) as List<DietModel>;
+                print(diets);
+              },
+              child: Text("Get dietas"),
+            ),
+            // FilledButton(
+            //   onPressed: () {
+            //     foodService.addMealItemToDiet(dietId: dietId, mealItem: mealItem)
+            //   }, 
+            //   child: Text("Adicionar refeição")
+            // ),
+            SizedBox(
+              width: double.infinity,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Text(
+                      'Refeições de Hoje',
+                      style: theme.textTheme.headlineSmall,
+                    ),
+
+                  ),
+                ],
+              ),
             ),
             SizedBox(height: 16.0),
             // Food List

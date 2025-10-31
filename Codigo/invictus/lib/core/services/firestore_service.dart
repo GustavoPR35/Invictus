@@ -7,13 +7,23 @@ class FirestoreService {
 
   Future<List<DietModel>> getUserDiets(String userId) async {
     try {
-      final userRef = _db.collection('usuarios').doc(userId);
+      final userRef = _db.collection('users').doc(userId);
+
       final snapshot = await _db
           .collection('diets')
-          .where('user_id', isEqualTo: userRef)
-          .orderBy('created_at', descending: true)
+          .where('user_id', isEqualTo: userRef) // <-- string
           .get();
-      return snapshot.docs.map((doc) => DietModel.fromSnapshot(doc)).toList();
+
+      print(
+        'getUserDiets: found ${snapshot.docs.length} diet(s) for user $userId',
+      );
+
+      snapshot.docs.map((doc) => print(doc.data())).toList();
+
+      List<DietModel> diets = snapshot.docs.map((doc) => DietModel.fromSnapshot(doc)).toList();
+      print("!!!!!!!!!!!!DESGÇRA!!!!!!!!!!!!!!!!!!!!!");
+      print(diets);
+      return diets;
     } catch (e) {
       print('Erro ao buscar dietas: $e');
       return [];
@@ -40,10 +50,45 @@ class FirestoreService {
         name: name,
         userId: userId,
         creatorId: creatorId,
+        createdAt: DateTime.now(),
+        mealItems: [],
       );
     } catch (e) {
       print('Erro ao criar dieta: $e');
       rethrow;
+    }
+  }
+
+  Future<MealItemModel> addMealItemToDiet({
+    required String dietId,
+    required MealItemModel mealItem,
+  }) async {
+    try {
+      final dietRef = _db.collection('diets').doc(dietId);
+      final mealItemRef = dietRef.collection('meal_items').doc(mealItem.id);
+
+      final mealItemMap = mealItem.toMap();
+
+      await mealItemRef.set(mealItemMap);
+
+      return mealItem;
+    } catch (e) {
+      print('Erro ao adicionar item de refeição: $e');
+      rethrow;
+    }
+  }
+
+  Future<List<MealItemModel>> getMealItemsForDiet(String dietId) async { 
+    try {
+      final dietRef = _db.collection('diets').doc(dietId);
+      final snapshot = await dietRef.collection('meal_items').get();
+
+      return snapshot.docs
+          .map((doc) => MealItemModel.fromMap(doc.id, doc.data()))
+          .toList();
+    } catch (e) {
+      print('Erro ao buscar itens de refeição: $e');
+      return [];
     }
   }
 
@@ -58,7 +103,7 @@ class FirestoreService {
           .get();
       final Map<String, FoodModel> foodMap = {
         for (var doc in snapshot.docs)
-          doc.id: FoodModel.fromMap(doc.data() as Map<String, dynamic>),
+          doc.id: FoodModel.fromMap(doc.data()),
       };
       List<FoodModel> orderedList = [];
       for (String id in ids) {
