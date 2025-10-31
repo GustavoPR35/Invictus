@@ -105,6 +105,7 @@ class WorkoutModel extends SelectableItem {
 
 class WorkoutExerciseModel {
   final String? id;
+  final String? name;
   final String exerciseId;
   final int sets;
   final int reps;
@@ -112,6 +113,7 @@ class WorkoutExerciseModel {
 
   WorkoutExerciseModel({
     this.id,
+    this.name,
     required this.exerciseId,
     required this.sets,
     required this.reps,
@@ -121,6 +123,7 @@ class WorkoutExerciseModel {
   Map<String, dynamic> toMap() {
     return {
       'exercise_id': exerciseId,
+      'name': name,
       'sets': sets,
       'reps': reps,
       'weight': weight,
@@ -129,8 +132,10 @@ class WorkoutExerciseModel {
 
   factory WorkoutExerciseModel.fromSnapshot(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
+
     return WorkoutExerciseModel(
       id: doc.id,
+      name: data['name'] ?? '',
       exerciseId: data['exercise_id'] ?? '',
       sets: data['sets'] ?? 0,
       reps: data['reps'] ?? 0,
@@ -141,6 +146,7 @@ class WorkoutExerciseModel {
   factory WorkoutExerciseModel.fromMap(String id, Map<String, dynamic> map) {
     return WorkoutExerciseModel(
       id: id,
+      name: map['name'] ?? '',
       exerciseId: map['exercise_id'] ?? '',
       sets: map['sets'] ?? 0,
       reps: map['reps'] ?? 0,
@@ -150,6 +156,7 @@ class WorkoutExerciseModel {
 
   WorkoutExerciseModel copyWith({
     String? id,
+    String? name,
     String? exerciseId,
     int? sets,
     int? reps,
@@ -157,6 +164,7 @@ class WorkoutExerciseModel {
   }) {
     return WorkoutExerciseModel(
       id: id ?? this.id,
+      name: name ?? this.name,
       exerciseId: exerciseId ?? this.exerciseId,
       sets: sets ?? this.sets,
       reps: reps ?? this.reps,

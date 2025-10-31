@@ -107,7 +107,6 @@ class _TreinosPageState extends State<TreinosPage> {
                                 : null,
                             onTap: () async {
                               viewModel.selectWorkout(workout);
-                              workouts = await workoutService.getUserWorkouts(userViewModel.user!.uid);
                               Navigator.of(context).pop();
                             },
                           );
@@ -174,14 +173,6 @@ class _TreinosPageState extends State<TreinosPage> {
     final userViewModel = Provider.of<UserViewModel>(context, listen: true);
     final theme = Theme.of(context);
 
-    final treino = (
-      title: 'Treino de Força',
-      focus: 'Membros Superiores',
-      duration: 45, // in minutes
-      calories: 320, // estimated calories burned
-      streak: 2,
-    );
-
     Widget appBarTitle = GestureDetector(
       onTap: () {
         _showWorkoutSelectorSheet(context, workoutViewModel, userViewModel);
@@ -207,7 +198,7 @@ class _TreinosPageState extends State<TreinosPage> {
     final int step = 3;
     final int totalSteps = 5;
     final double progressValue = step / totalSteps;
-    final int duration = treino.duration;
+    final int duration = 45;
 
     final String stepText = '$step/$totalSteps exercícios';
     final String percentText = '${(progressValue * 100).round()}% completo';
@@ -222,7 +213,7 @@ class _TreinosPageState extends State<TreinosPage> {
             // Existing content
             _TrainingTrackerState(
               title: workoutViewModel.selectedWorkout.name,
-              duration: treino.duration,
+              duration: 45,
             ),
             PreferredSize(
               preferredSize: const Size.fromHeight(56.0),
@@ -302,25 +293,9 @@ class _TreinosPageState extends State<TreinosPage> {
               child: Text("Adicionar treino"),
             ),
             FilledButton(
-              onPressed: () async {
-                workouts = await workoutService.getUserWorkouts(userViewModel.user!.uid);
-                print("oi");
-                print(workouts);
-              },
-              child: Text("Get treinos"),
-            ),
-            FilledButton(
-              onPressed: () async {
-                for (WorkoutExerciseModel wem in workouts.exercises) {
-                 print("Treino: ${workoutViewModel.selectedWorkout.name}, Exercise_ID: ${wem.exerciseId}, Sets: ${wem.sets}, Reps: ${wem.reps}, Weight: ${wem.weight}");
-                }
-              },
-              child: Text("Get treinos exercises"),
-            ),
-            FilledButton(
               onPressed: () {
                 workoutService.addExerciseToWorkout(
-                  workoutId: "lurZjTNs1hDxO9cgzElw",
+                  workoutId: workoutViewModel.selectedWorkout.id,
                   exercise: WorkoutExerciseModel(
                     exerciseId: "03lzqwk",
                     sets: 3,
@@ -335,7 +310,7 @@ class _TreinosPageState extends State<TreinosPage> {
             SizedBox(height: 16.0),
             // Exercise List
             ExerciseList(
-              title: 'Treino de Força',
+              title: workoutViewModel.selectedWorkout.name,
               exercises: exercises,
               onExerciseTap: (exercise) {
                 // Handle exercise tap
@@ -347,10 +322,6 @@ class _TreinosPageState extends State<TreinosPage> {
       ),
     );
   }
-}
-
-extension on List<SelectableItem> {
-  get exercises => map((item) => item as WorkoutExerciseModel).toList();
 }
 
 class _TrainingTrackerState extends StatefulWidget {
