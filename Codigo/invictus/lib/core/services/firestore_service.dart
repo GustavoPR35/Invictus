@@ -1,9 +1,72 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:invictus/core/models/diet_model.dart';
 import 'package:invictus/core/models/food_model.dart';
+import 'package:invictus/core/models/workout_model.dart';
 
 class FirestoreService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
+
+//========================= INÍCIO FICHAS =========================//
+
+  Future<List<WorkoutModel>> getUserWorkouts(String userId) async {
+    try {
+      final userRef = _db.collection('users').doc(userId);
+
+      final snapshot = await _db
+          .collection('workouts')
+          .where('user_id', isEqualTo: userRef) // <-- string
+          .get();
+
+      print(
+        'getUserWorkouts: found ${snapshot.docs.length} workout(s) for user $userId',
+      );
+
+      List<WorkoutModel> workouts = [for (var doc in snapshot.docs) WorkoutModel.fromSnapshot(doc)];
+      print(workouts);
+      return workouts;
+    } catch (e) {
+      print('Erro ao buscar treinos: $e');
+      return [];
+    }
+  }
+
+  Future<WorkoutModel> createWorkout({
+    required String name,
+    required String userId,
+    required String creatorId,
+  }) async {
+    try {
+      final newWorkoutMap = {
+        'name': name,
+        'user_id': _db.collection('users').doc(userId),
+        'creator_id': _db.collection('users').doc(creatorId),
+        'created_at': FieldValue.serverTimestamp(),
+      };
+
+      final docRef = await _db.collection('workouts').add(newWorkoutMap);
+
+      return WorkoutModel(
+        id: docRef.id,
+        name: name,
+        userId: userId,
+        creatorId: creatorId,
+        createdAt: DateTime.now(),
+        exercises: [],
+      );
+    } catch (e) {
+      print('Erro ao criar treino: $e');
+      rethrow;
+    }
+  }
+
+Future<List<Map<String, dynamic>>> getExercicios() async {
+    QuerySnapshot snapshot = await FirebaseFirestore.instance.collection('exercises_en').limit(5).get();
+    return snapshot.docs.map((doc) => doc.data() as Map<String, dynamic>).toList();
+  }
+
+//========================= FIM FICHAS =========================//
+
+//========================= INÍCIO DIETAS =========================//
 
   Future<List<DietModel>> getUserDiets(String userId) async {
     try {
@@ -89,6 +152,11 @@ class FirestoreService {
     }
   }
 
+//========================= FIM DIETAS =========================//
+
+
+//========================= INÍCIO ALIMENTOS =========================//
+
   Future<List<FoodModel>> getFoodsByIds(List<String> ids) async {
     if (ids.isEmpty) {
       return [];
@@ -144,4 +212,6 @@ class FirestoreService {
       return [];
     }
   }
+
+//========================= FIM ALIMENTOS =========================//
 }

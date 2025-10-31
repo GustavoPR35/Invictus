@@ -217,7 +217,7 @@ class DietasPage extends StatelessWidget {
             ),
             FilledButton(
               onPressed: () async {
-                diets = await foodService.getUserDiets(userViewModel.user!.uid) as List<DietModel>;
+                diets = await foodService.getUserDiets(userViewModel.user!.uid);
                 print(diets);
               },
               child: Text("Get dietas"),
