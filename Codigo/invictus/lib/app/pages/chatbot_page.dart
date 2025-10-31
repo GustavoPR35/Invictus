@@ -122,16 +122,16 @@ class _ChatbotPageState extends State<ChatbotPage> {
   // Build conversation history for API request
   List<Map<String, dynamic>> _buildConversationHistory() {
     List<Map<String, dynamic>> history = [];
-    
+
     for (var message in _messages) {
       history.add({
         "role": message.isUser ? "user" : "model",
         "parts": [
-          {"text": message.text}
+          {"text": message.text},
         ],
       });
     }
-    
+
     return history;
   }
 
@@ -163,19 +163,77 @@ class _ChatbotPageState extends State<ChatbotPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     final onPrimaryColor = Theme.of(context).colorScheme.onPrimary;
     final textColor = Theme.of(context).textTheme.bodyLarge!.color;
     final backgroundColor = Theme.of(context).colorScheme.surface;
     final secondaryColor = Theme.of(context).colorScheme.secondary;
 
+    // Theme-aware colors for chatbot
+    final appBarColor = isDarkMode
+        ? const Color(0xFF1B2838)
+        : const Color(0xFF0B9FCB);
+    final appBarIconColor = isDarkMode ? const Color(0xFFB5F562) : Colors.white;
+    final userBubbleColor = isDarkMode
+        ? const Color(0xFFB5F562)
+        : Color(0xFF0B9FCB).withOpacity(0.6);
+    final botBubbleColor = isDarkMode
+        ? const Color(0xFF293347)
+        : const Color(0xFF0B9FCB);
+    final userTextColor = isDarkMode ? Colors.black : Colors.white;
+    final botTextColor = Colors.white;
+    final sendButtonColor = isDarkMode
+        ? const Color(0xFFB5F562)
+        : secondaryColor;
+    final sendIconColor = Colors.black;
+
     return Scaffold(
       appBar: AppBar(
-        elevation: 3,
-        centerTitle: true,
-        title: const Text(
-          'Assistente de Saúde',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 22),
+        backgroundColor: appBarColor,
+        elevation: 0,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back, color: appBarIconColor),
+          onPressed: () => Navigator.of(context).pop(),
         ),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Assistente\nde Saúde',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: appBarIconColor,
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                height: 1.2,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              'IAso',
+              style: TextStyle(
+                color: appBarIconColor,
+                fontSize: 30,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+        centerTitle: true,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: CircleAvatar(
+              backgroundColor: appBarIconColor,
+              radius: 20,
+              child: Icon(
+                Icons.health_and_safety,
+                color: appBarColor,
+                size: 24,
+              ),
+            ),
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -189,14 +247,14 @@ class _ChatbotPageState extends State<ChatbotPage> {
                         Icon(
                           Icons.chat_bubble_outline,
                           size: 80,
-                          color: textColor?.withOpacity(0.3),
+                          color: Color(0xFF0B9FCB).withOpacity(0.2),
                         ),
                         const SizedBox(height: 16),
                         Text(
                           'Inicie uma conversa!',
                           style: TextStyle(
                             fontSize: 18,
-                            color: textColor?.withOpacity(0.5),
+                            color: Color(0xFF0B9FCB).withOpacity(0.5),
                           ),
                         ),
                       ],
@@ -230,7 +288,11 @@ class _ChatbotPageState extends State<ChatbotPage> {
                     height: 20,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(secondaryColor),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        isDarkMode
+                            ? const Color(0xFFB5F562)
+                            : const Color(0xFF0B9FCB),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -301,12 +363,12 @@ class _ChatbotPageState extends State<ChatbotPage> {
                   const SizedBox(width: 8),
                   Container(
                     decoration: BoxDecoration(
-                      color: secondaryColor,
+                      color: sendButtonColor,
                       shape: BoxShape.circle,
                     ),
                     child: IconButton(
                       icon: const Icon(Icons.send),
-                      color: Colors.black,
+                      color: sendIconColor,
                       onPressed: _isLoading ? null : _sendMessage,
                     ),
                   ),
@@ -325,6 +387,19 @@ class _ChatbotPageState extends State<ChatbotPage> {
     Color backgroundColor,
     Color secondaryColor,
   ) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+    final userBubbleColor = isDarkMode
+        ? const Color(0xFFB5F562)
+        : Color(0xFF0B9FCB).withOpacity(0.6);
+    final botBubbleColor = isDarkMode
+        ? const Color(0xFF293347)
+        : const Color(0xFF0B9FCB);
+    final userTextColor = isDarkMode ? Colors.black : Colors.white;
+    final botTextColor = Colors.white;
+    final botAvatarColor = isDarkMode
+        ? const Color(0xFF293347)
+        : Color(0xFF0B9FCB).withOpacity(0.8);
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
@@ -335,9 +410,9 @@ class _ChatbotPageState extends State<ChatbotPage> {
         children: [
           if (!message.isUser) ...[
             CircleAvatar(
-              backgroundColor: secondaryColor.withOpacity(0.2),
+              backgroundColor: botAvatarColor,
               radius: 18,
-              child: Icon(Icons.smart_toy, size: 20, color: onPrimaryColor),
+              child: Icon(Icons.smart_toy, size: 20, color: Colors.white),
             ),
             const SizedBox(width: 8),
           ],
@@ -345,69 +420,61 @@ class _ChatbotPageState extends State<ChatbotPage> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                color: message.isUser
-                    ? secondaryColor
-                    : onPrimaryColor.withOpacity(0.1),
+                color: message.isUser ? userBubbleColor : botBubbleColor,
                 borderRadius: BorderRadius.circular(18),
               ),
               child: message.isUser
                   ? Text(
                       message.text,
-                      style: TextStyle(
-                        fontSize: 15,
-                        color: Colors.black,
-                      ),
+                      style: TextStyle(fontSize: 15, color: userTextColor),
                     )
                   : MarkdownBody(
                       data: message.text,
                       styleSheet: MarkdownStyleSheet(
-                        p: TextStyle(
-                          fontSize: 15,
-                          color: onPrimaryColor,
-                        ),
+                        p: TextStyle(fontSize: 15, color: botTextColor),
                         strong: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
-                          color: onPrimaryColor,
+                          color: botTextColor,
                         ),
                         em: TextStyle(
                           fontSize: 15,
                           fontStyle: FontStyle.italic,
-                          color: onPrimaryColor,
+                          color: botTextColor,
                         ),
                         code: TextStyle(
                           fontSize: 14,
-                          color: onPrimaryColor,
+                          color: botTextColor,
                           backgroundColor: backgroundColor.withOpacity(0.1),
                         ),
                         h1: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
-                          color: onPrimaryColor,
+                          color: botTextColor,
                         ),
                         h2: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: onPrimaryColor,
+                          color: botTextColor,
                         ),
                         h3: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: onPrimaryColor,
+                          color: botTextColor,
                         ),
                         listBullet: TextStyle(
                           fontSize: 15,
-                          color: onPrimaryColor,
+                          color: botTextColor,
                         ),
                         blockquote: TextStyle(
                           fontSize: 15,
-                          color: onPrimaryColor.withOpacity(0.8),
+                          color: botTextColor.withOpacity(0.8),
                           fontStyle: FontStyle.italic,
                         ),
                         horizontalRuleDecoration: BoxDecoration(
                           border: Border(
                             top: BorderSide(
-                              color: secondaryColor.withOpacity(0.5),
+                              color: botTextColor.withOpacity(0.5),
                               width: 2,
                             ),
                           ),
@@ -416,14 +483,6 @@ class _ChatbotPageState extends State<ChatbotPage> {
                     ),
             ),
           ),
-          if (message.isUser) ...[
-            const SizedBox(width: 8),
-            CircleAvatar(
-              backgroundColor: secondaryColor.withOpacity(0.3),
-              radius: 18,
-              child: Icon(Icons.person, size: 20, color: onPrimaryColor),
-            ),
-          ],
         ],
       ),
     );
