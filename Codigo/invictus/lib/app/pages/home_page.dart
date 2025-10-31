@@ -76,7 +76,7 @@ class _HomePageState extends State<HomePage> {
       body: SingleChildScrollView(
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(8.0),
+            padding: const EdgeInsets.all(20.0),
             child: Column(
               children: [
                 ClipRRect(
@@ -364,7 +364,7 @@ class _DayItem extends StatelessWidget {
     );
 
     final numberStyle = TextStyle(
-      color: isActive ? Colors.white : Colors.grey.shade400,
+      color: isActive ? Theme.of(context).textTheme.bodyLarge?.color : Colors.grey.shade400,
       fontWeight: FontWeight.bold,
       fontSize: 16,
     );
@@ -375,13 +375,13 @@ class _DayItem extends StatelessWidget {
         Text(dayLetter, style: dayLetterStyle),
         const SizedBox(height: 8),
         isActive
-            ? _buildActiveCircle(numberStyle)
+            ? _buildActiveCircle(numberStyle, context)
             : _buildInactiveCircle(numberStyle),
       ],
     );
   }
 
-  Widget _buildActiveCircle(TextStyle style) {
+  Widget _buildActiveCircle(TextStyle style, BuildContext context) {
     return Container(
       width: 44,
       height: 44,
@@ -398,7 +398,7 @@ class _DayItem extends StatelessWidget {
       ),
       padding: const EdgeInsets.all(2.5),
       child: CircleAvatar(
-        backgroundColor: const Color(0xFF3F51B5).withValues(alpha: 0.5),
+        backgroundColor: Theme.of(context).colorScheme.surface,
         child: Text(dayNumber, style: style),
       ),
     );
