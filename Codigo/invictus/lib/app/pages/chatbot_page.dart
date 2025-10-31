@@ -49,32 +49,17 @@ class _ChatbotPageState extends State<ChatbotPage> {
     _scrollToBottom();
 
     try {
-      // Prepare request body
-      // final requestBody = {
-      //   "messages": [
-      //     {"content": userMessage, "role": "user"},
-      //   ],
-      //   "chatbotId": _chatbotId,
-      //   "stream": false, // Changed to false to get complete response
-      //   "temperature": 1,
-      // };
+      // Prepare request body with conversation history
       final requestBody = {
         "systemInstruction": {
           "parts": [
             {
               "text":
-                  "Você é um assistente especializado em nutrição e personal trainer. Seu nome é Iaso. Forneça conselhos úteis, seguros e gerais. Sempre lembre os usuários de consultarem um profissional de saúde para obterem orientações personalizadas e inclua um aviso de que seus conselhos não substituem a orientação médica profissional, mas de forma sutil. Não responda a perguntas que não sejam sobre nutrição, saúde e exercícios físicos. Mantenha suas respostas claras e com decorações que melhorem o visual. O seu idioma principal é português brasileiro, mas ele deve ser o mesmo da pergunta feita pelo usuário.",
+                  "Você é um assistente especializado em nutrição e personal trainer. Seu nome é Iaso, se apresente apenas na primeira interação. Forneça conselhos úteis, seguros e gerais. Relembre os usuários de consultarem um profissional de saúde para obterem orientações personalizadas e inclua um aviso de que seus conselhos não substituem a orientação médica profissional quando necessário. Não responda a perguntas que não sejam sobre nutrição, saúde e exercícios físicos. Mantenha suas respostas claras e didáticas. Utilize markdown para formatação e elementos visuais que melhorem a compreensão. O seu idioma principal é português brasileiro, mas ele deve ser o mesmo da pergunta feita pelo usuário.",
             },
           ],
         },
-        "contents": [
-          {
-            "role": "user",
-            "parts": [
-              {"text": userMessage},
-            ],
-          },
-        ],
+        "contents": _buildConversationHistory(),
       };
 
       // Send POST request
@@ -104,7 +89,6 @@ class _ChatbotPageState extends State<ChatbotPage> {
                 var part = candidate['content']['parts'][0];
                 if (part['text'] != null) {
                   botReply += part['text'];
-                  print('Text chunk: ${part['text']}');
                 }
               }
             }
@@ -133,6 +117,22 @@ class _ChatbotPageState extends State<ChatbotPage> {
     }
 
     _scrollToBottom();
+  }
+
+  // Build conversation history for API request
+  List<Map<String, dynamic>> _buildConversationHistory() {
+    List<Map<String, dynamic>> history = [];
+    
+    for (var message in _messages) {
+      history.add({
+        "role": message.isUser ? "user" : "model",
+        "parts": [
+          {"text": message.text}
+        ],
+      });
+    }
+    
+    return history;
   }
 
   void _handleError(String error) {
