@@ -110,7 +110,6 @@ class _HomePageState extends State<HomePage> {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(20.0),
                   child: Container(
-                    margin: const EdgeInsets.only(left: 16.0, right: 16.0),
                     padding: EdgeInsets.all(16.0),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12.0),
@@ -120,7 +119,6 @@ class _HomePageState extends State<HomePage> {
                         colors: [gradientTop, gradientBottom],
                       ),
                     ),
-                    width: double.infinity,
                     child: Column(
                       children: [
                         Container(
@@ -128,7 +126,6 @@ class _HomePageState extends State<HomePage> {
                             left: 16.0,
                             right: 16.0,
                           ),
-                          width: double.infinity,
                           child: Text(
                             "Continue sua streak!",
                             style: TextStyle(
@@ -138,7 +135,10 @@ class _HomePageState extends State<HomePage> {
                           ),
                         ),
                         SizedBox(height: 10.0),
-                        WeeklyDaySelector(),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: WeeklyDaySelector(),
+                        ),
                         SizedBox(height: 20.0),
                         Text(
                           "Calorias ingeridas:",
