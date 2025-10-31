@@ -208,95 +208,76 @@ class _TreinosPageState extends State<TreinosPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Progresso de hoje',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          stepText,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    // barra de progresso customizada:
-                    CustomProgressBar(
-                      value: progressValue,
-                      height: 6,
-                      backgroundColor: Colors.grey.shade700,
-                      fillColor: barColor,
-                      borderRadius: 6,
-                    ),
+                    // Row(
+                    //   children: [
+                    //     Expanded(
+                    //       child: Text(
+                    //         'Progresso de hoje',
+                    //         style: const TextStyle(
+                    //           fontSize: 14,
+                    //           fontWeight: FontWeight.w500,
+                    //         ),
+                    //       ),
+                    //     ),
+                    //     Text(
+                    //       stepText,
+                    //       style: const TextStyle(
+                    //         fontSize: 13,
+                    //         fontWeight: FontWeight.w500,
+                    //       ),
+                    //     ),
+                    //   ],
+                    // ),
+                    // const SizedBox(height: 8),
+                    // // barra de progresso customizada:
+                    // CustomProgressBar(
+                    //   value: progressValue,
+                    //   height: 6,
+                    //   backgroundColor: Colors.grey.shade700,
+                    //   fillColor: barColor,
+                    //   borderRadius: 6,
+                    // ),
 
-                    const SizedBox(height: 8),
+                    // const SizedBox(height: 8),
 
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '$duration min restantes',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          percentText,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
+                    // Row(
+                    //   children: [
+                    //     Expanded(
+                    //       child: Text(
+                    //         '$duration min restantes',
+                    //         style: const TextStyle(
+                    //           fontSize: 14,
+                    //           fontWeight: FontWeight.w500,
+                    //         ),
+                    //       ),
+                    //     ),
+                    //     Text(
+                    //       percentText,
+                    //       style: const TextStyle(
+                    //         fontSize: 13,
+                    //         fontWeight: FontWeight.w500,
+                    //       ),
+                    //     ),
+                    //   ],
+                    // ),
                   ],
                 ),
               ),
             ),
-            FilledButton(
-              onPressed: () {
-                workoutService.createWorkout(
-                  userId: userViewModel.user!.uid,
-                  creatorId: userViewModel.user!.uid,
-                  name: "Treino Exemplo",
-                );
-                print("Criado treino");
-              },
-              child: Text("Adicionar treino"),
-            ),
-            // FilledButton(
-            //   onPressed: () async {
-            //     var exercises = await workoutService.getExerciseById("0CXGHya");
-            //     print("Buscando exercícios");
-            //     print(exercises);
-            //   },
-            //   child: Text("buscar ex"),
-            // ),
-            FilledButton(
-              onPressed: () {
-                workoutService.addExerciseToWorkout(
-                  workoutId: workoutViewModel.selectedWorkout.id,
-                  exercise: WorkoutExerciseModel(
-                    exerciseId: "03lzqwk",
-                    sets: 3,
-                    reps: 12,
-                    weight: 50.0,
-                  ),
-                );
-                print("Adicionado exercício ao treino");
-              },
-              child: Text("Adicionar exercício ao treino"),
+            SizedBox(
+              width: double.infinity,
+              child: Padding(
+                padding: const EdgeInsets.only(
+                  left: 16.0,
+                  right: 16.0,
+                  top: 0.0,
+                  bottom: 16.0,
+                ),
+                child: Text(
+                  'Treino de Hoje',
+                  style: theme.textTheme.headlineSmall,
+                ),
+              ),
             ),
             SizedBox(height: 16.0),
             // Exercise List
@@ -317,6 +298,7 @@ class _TreinosPageState extends State<TreinosPage> {
               },
               onStatusChanged: _handleExerciseStatusChanged,
             ),
+            SizedBox(height: 128.0),
           ],
         ),
       ),

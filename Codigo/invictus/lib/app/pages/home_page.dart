@@ -134,8 +134,8 @@ class _HomePageState extends State<HomePage> {
                         ),
                         SizedBox(height: 10.0),
                         CalorieProgressCircle(
-                          objective: 1800.0,
-                          progress: 740.0,
+                          objective: 2100.0,
+                          progress: dietasViewModel.totalConsumedCalories,
                         ),
                       ],
                     ),

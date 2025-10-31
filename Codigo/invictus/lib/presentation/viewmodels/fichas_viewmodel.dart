@@ -28,7 +28,7 @@ class FichasViewModel with ChangeNotifier {
 
   List<WorkoutExerciseModel> _currentWorkoutExercises = [];
   List<WorkoutExerciseModel> get currentWorkoutExercises =>
-      _selectedWorkout.exercises;
+      _currentWorkoutExercises;
 
   void updateUserViewModel(UserViewModel newUserViewModel) {
     if (_userViewModel.user?.uid != newUserViewModel.user?.uid) {
@@ -47,6 +47,14 @@ class FichasViewModel with ChangeNotifier {
     );
     _userWorkouts = [WorkoutModel.defaultWorkout(), ...workouts];
     _selectedWorkout = _userWorkouts.first;
+    _isLoading = false;
+    notifyListeners();
+  }
+  
+  Future<void> fetchWorkoutExercises(String workoutId) async {
+    _currentWorkoutExercises = await _firestoreService.getWorkoutExercises(
+      workoutId,
+    );
     _isLoading = false;
     notifyListeners();
   }
@@ -182,6 +190,7 @@ class FichasViewModel with ChangeNotifier {
         workoutId: _selectedWorkout.id,
         exercise: workoutExerciseModel,
       );
+      await fetchWorkoutExercises(_selectedWorkout.id);
     } catch (e) {
       print("Erro ao salvar $e");
     }

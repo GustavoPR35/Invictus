@@ -87,6 +87,9 @@ class _ExerciseListState extends State<ExerciseList> {
                 IconButton(
                   onPressed: () async {
                     await fichasViewModel.openExerciseSelector(context);
+                    await fichasViewModel.fetchWorkoutExercises(
+                      fichasViewModel.selectedWorkout.id,
+                    );
                   },
                   icon: Icon(Icons.add, color: editButtonColor),
                 ),
@@ -140,13 +143,7 @@ class _ExerciseListItem extends StatelessWidget {
             // Left button - Click to toggle in progress
             GestureDetector(
               onTap: () {
-                print("tapped");
-                print(exercise.status);
-                print(exercise.status == ExerciseStatus.pending);
-                print(exercise.status == ExerciseStatus.inProgress);
-                print(exercise.status == ExerciseStatus.completed);
                 if (exercise.status == ExerciseStatus.pending) {
-                  print("entered");
                   onStatusChanged?.call(
                     exerciseIndex,
                     ExerciseStatus.inProgress,
