@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:invictus/presentation/views/add_exercise_page.dart';
+import 'package:invictus/core/models/selectable_item.dart';
+import 'package:invictus/core/models/workout_model.dart';
+import 'package:invictus/core/services/firestore_service.dart';
+import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:invictus/presentation/widgets/progress/custom_progress_bar.dart';
 import 'package:invictus/presentation/widgets/exercise_list.dart';
 import 'package:invictus/core/models/exercise.dart';
+import 'package:provider/provider.dart';
 
 class TreinosPage extends StatefulWidget {
   @override
@@ -14,6 +18,8 @@ class TreinosPage extends StatefulWidget {
 
 class _TreinosPageState extends State<TreinosPage> {
   late List<Exercise> exercises;
+
+  final workoutService = FirestoreService();
 
   @override
   void initState() {
@@ -55,6 +61,7 @@ class _TreinosPageState extends State<TreinosPage> {
 
   @override
   Widget build(BuildContext context) {
+    final userViewModel = Provider.of<UserViewModel>(context, listen: true);
     final treino = (
       title: 'Treino de Força',
       focus: 'Membros Superiores',
@@ -62,6 +69,8 @@ class _TreinosPageState extends State<TreinosPage> {
       calories: 320, // estimated calories burned
       streak: 2,
     );
+
+    List<SelectableItem> workouts = [];
 
     final int step = 3;
     final int totalSteps = 5;
@@ -153,18 +162,51 @@ class _TreinosPageState extends State<TreinosPage> {
                 ),
               ),
             ),
+            // FilledButton(
+            //   onPressed: () {
+            //     Navigator.push(
+            //       context,
+            //       MaterialPageRoute(
+            //         builder: (context) {
+            //           return AddExercisePage();
+            //         },
+            //       ),
+            //     );
+            //   },
+            //   child: Text("Adicionar exercícios"),
+            // ),
             FilledButton(
               onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) {
-                      return AddExercisePage();
-                    },
+                workoutService.createWorkout(
+                  userId: userViewModel.user!.uid,
+                  creatorId: userViewModel.user!.uid,
+                  name: "Treino Exemplo",
+                );
+                print("Criado treino");
+              },
+              child: Text("Adicionar treino"),
+            ),
+            FilledButton(
+              onPressed: () async {
+                workouts = await workoutService.getUserWorkouts(userViewModel.user!.uid);
+                print(workouts);
+              },
+              child: Text("Get treinos"),
+            ),
+            FilledButton(
+              onPressed: () {
+                workoutService.addExerciseToWorkout(
+                  workoutId: "lurZjTNs1hDxO9cgzElw",
+                  exercise: WorkoutExerciseModel(
+                    exerciseId: "03lzqwk",
+                    sets: 3,
+                    reps: 12,
+                    weight: 50.0,
                   ),
                 );
+                print("Adicionado exercício ao treino");
               },
-              child: Text("Adicionar exercícios"),
+              child: Text("Adicionar exercício ao treino"),
             ),
             SizedBox(height: 16.0),
             // Exercise List

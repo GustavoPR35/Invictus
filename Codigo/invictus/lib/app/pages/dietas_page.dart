@@ -182,9 +182,61 @@ class DietasPage extends StatelessWidget {
     );
     return Scaffold(
       appBar: AppBar(title: appBarTitle, centerTitle: true),
+<<<<<<< HEAD
       body: viewModel.isItemsLoading
           ? Center(child: CircularProgressIndicator())
           : SingleChildScrollView(
+=======
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            // Week Calendar
+            WeekCalendar(
+              onDaySelected: (DateTime selectedDate) {
+                // Handle day selection
+              },
+            ),
+            // Existing content
+            CalorieTracker(
+              consumedCals: consumedCals,
+              totalCals: totalCals,
+              carbs: carbs,
+              fats: fats,
+              protein: protein,
+            ),
+            FilledButton(
+              onPressed: () {
+                openFoodSelector(context);
+              },
+              child: Text("Adicionar comida"),
+            ),
+            FilledButton(
+              onPressed: () {
+                foodService.createDiet(
+                  userId: userViewModel.user!.uid,
+                  creatorId: userViewModel.user!.uid,
+                  name: "Dieta Exemplo",
+                );
+                print("Criado dieta");
+              },
+              child: Text("Adicionar dieta"),
+            ),
+            FilledButton(
+              onPressed: () async {
+                diets = await foodService.getUserDiets(userViewModel.user!.uid);
+                print(diets);
+              },
+              child: Text("Get dietas"),
+            ),
+            // FilledButton(
+            //   onPressed: () {
+            //     foodService.addMealItemToDiet(dietId: dietId, mealItem: mealItem)
+            //   }, 
+            //   child: Text("Adicionar refeição")
+            // ),
+            SizedBox(
+              width: double.infinity,
+>>>>>>> 61a9e277215d3d1693668c021fc59a32de0ead19
               child: Column(
                 children: [
                   // Week Calendar

@@ -6,6 +6,116 @@ import 'package:invictus/core/models/meal_log_item.dart';
 class FirestoreService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
+  //========================= INÍCIO FICHAS =========================//
+
+  Future<List<WorkoutModel>> getUserWorkouts(String userId) async {
+    try {
+      final userRef = _db.collection('users').doc(userId);
+
+      final snapshot = await _db
+          .collection('workouts')
+          .where('user_id', isEqualTo: userRef) // <-- string
+          .get();
+
+      print(
+        'getUserWorkouts: found ${snapshot.docs.length} workout(s) for user $userId',
+      );
+
+      // 2. Cria uma lista de Futures para buscar as subcoleções em paralelo
+      List<Future<WorkoutModel>> workoutFutures = snapshot.docs.map((
+        doc,
+      ) async {
+        // 2a. Busca a subcoleção 'exercises' PARA ESTE DOCUMENTO
+        // (Assumindo que sua subcoleção se chama 'exercises')
+        final exercisesSnapshot = await doc.reference
+            .collection('exercises')
+            .get();
+
+        // 2b. Mapeia os documentos da subcoleção para os seus models
+        final exercises = exercisesSnapshot.docs.map((exerciseDoc) {
+          return WorkoutExerciseModel.fromSnapshot(
+            exerciseDoc,
+          ); // Precisamos criar este factory
+        }).toList();
+
+        // 2c. Cria o WorkoutModel principal, passando os exercícios
+        return WorkoutModel.fromSnapshot(
+          doc,
+          exercises,
+        ); // Precisamos atualizar este factory
+      }).toList();
+
+      List<WorkoutModel> workouts = await Future.wait(workoutFutures);
+      print(workouts);
+      return workouts;
+    } catch (e) {
+      print('Erro ao buscar treinos: $e');
+      return [];
+    }
+  }
+
+  Future<WorkoutModel> createWorkout({
+    required String name,
+    required String userId,
+    required String creatorId,
+  }) async {
+    try {
+      final newWorkoutMap = {
+        'name': name,
+        'user_id': _db.collection('users').doc(userId),
+        'creator_id': _db.collection('users').doc(creatorId),
+        'created_at': FieldValue.serverTimestamp(),
+      };
+
+      final docRef = await _db.collection('workouts').add(newWorkoutMap);
+
+      return WorkoutModel(
+        id: docRef.id,
+        name: name,
+        userId: userId,
+        creatorId: creatorId,
+        createdAt: DateTime.now(),
+        exercises: [],
+      );
+    } catch (e) {
+      print('Erro ao criar treino: $e');
+      rethrow;
+    }
+  }
+
+  Future<WorkoutExerciseModel> addExerciseToWorkout({
+    required String workoutId,
+    required WorkoutExerciseModel exercise,
+  }) async {
+    try {
+      final workoutRef = _db.collection('workouts').doc(workoutId);
+      final exerciseRef = workoutRef.collection('exercises').doc(exercise.id);
+
+      final exerciseMap = exercise.toMap();
+
+      await exerciseRef.set(exerciseMap);
+
+      return exercise;
+    } catch (e) {
+      print('Erro ao adicionar exercício ao treino: $e');
+      rethrow;
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> getExercicios() async {
+    QuerySnapshot snapshot = await FirebaseFirestore.instance
+        .collection('exercises_en')
+        .limit(5)
+        .get();
+    return snapshot.docs
+        .map((doc) => doc.data() as Map<String, dynamic>)
+        .toList();
+  }
+
+  //========================= FIM FICHAS =========================//
+
+  //========================= INÍCIO DIETAS =========================//
+
   Future<List<MealLogItem>> getDailyLogItems(String userId, String date) async {
     try {
       final snapshot = await _db
@@ -151,6 +261,10 @@ class FirestoreService {
     }
   }
 
+  //========================= FIM DIETAS =========================//
+
+  //========================= INÍCIO ALIMENTOS =========================//
+
   Future<FoodModel> getFoodById(String id) async {
     try {
       final docSnapshot = await _db.collection('alimentos_pt').doc(id).get();
@@ -220,4 +334,5 @@ class FirestoreService {
       return [];
     }
   }
+  //========================= FIM ALIMENTOS =========================//
 }
