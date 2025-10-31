@@ -8,6 +8,7 @@ import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:invictus/presentation/views/loading_screen.dart';
 import 'package:invictus/presentation/widgets/navigation/custom_bottom_app_bar.dart';
 import 'package:provider/provider.dart';
+import 'package:invictus/app/pages/registrar_alimento_page.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -136,7 +137,56 @@ class _MainScreenState extends State<MainScreen> {
             backgroundColor: buttonColor,
             child: Icon(Icons.add, color: textColor),
             onPressed: () {
-              print(_selectedIndex);
+              showDialog(
+                context: context,
+                barrierDismissible: true, // Fecha ao tocar fora
+                builder: (BuildContext context) {
+                  final colorScheme = Theme.of(context).colorScheme;
+                  return Dialog(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    backgroundColor: colorScheme.surface,
+                    child: Padding(
+                      padding: const EdgeInsets.all(24.0),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Escolha uma opção',
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                          ),
+                          const SizedBox(height: 20),
+                          ElevatedButton.icon(
+                            icon: const Icon(Icons.restaurant, size: 24),
+                            label: const Text('Registrar alimentos'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: colorScheme.surface,
+                              foregroundColor: colorScheme.onSurface,
+                              padding:
+                                  const EdgeInsets.symmetric(vertical: 14, horizontal: 18),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            onPressed: () {
+                              Navigator.pop(context); // Fecha o popup
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const RegistrarAlimentoPage(),
+                                ),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              );
             },
           ),
           bottomNavigationBar: Container(
