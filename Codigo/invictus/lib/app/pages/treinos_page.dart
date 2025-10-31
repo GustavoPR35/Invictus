@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:invictus/core/theme/app_colors.dart';
-import 'package:invictus/presentation/viewmodels/onboarding_viewmodel.dart';
-import 'package:invictus/presentation/widgets/week_calendar.dart';
+import 'package:invictus/core/models/selectable_item.dart';
+import 'package:invictus/core/models/workout_model.dart';
+import 'package:invictus/core/services/firestore_service.dart';
+import 'package:invictus/presentation/viewmodels/fichas_viewmodel.dart';
+import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:invictus/presentation/widgets/progress/custom_progress_bar.dart';
 import 'package:invictus/presentation/widgets/exercise_list.dart';
 import 'package:invictus/core/models/exercise.dart';
@@ -16,36 +18,23 @@ class TreinosPage extends StatefulWidget {
 }
 
 class _TreinosPageState extends State<TreinosPage> {
+
+  final workoutService = FirestoreService();
+
   late List<Exercise> exercises;
+  List<SelectableItem> workouts = [];
 
   @override
   void initState() {
     super.initState();
     exercises = [
       Exercise(
+        exerciseId: 'ex1',
         name: 'Aquecimento',
-        details: '5 min • Esteira',
+        sets: 1,
+        reps: 1,
+        weight: 0.0,
         status: ExerciseStatus.completed,
-      ),
-      Exercise(
-        name: 'Supino Reto',
-        details: '3 x 12 • 60kg',
-        status: ExerciseStatus.completed,
-      ),
-      Exercise(
-        name: 'Supino Inclinado',
-        details: '3 x 10 • 50kg',
-        status: ExerciseStatus.completed,
-      ),
-      Exercise(
-        name: 'Flexão de Braço',
-        details: '3 x 15 • Peso corporal',
-        status: ExerciseStatus.inProgress,
-      ),
-      Exercise(
-        name: 'Tríceps Pulley',
-        details: '3 x 12 • 30kg',
-        status: ExerciseStatus.pending,
       ),
     ];
   }
@@ -56,152 +45,159 @@ class _TreinosPageState extends State<TreinosPage> {
     });
   }
 
+    void _showWorkoutSelectorSheet(BuildContext context, FichasViewModel viewModel, UserViewModel userViewModel) async{
+      final theme = Theme.of(context);
+      final colorScheme = theme.colorScheme;
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        builder: (ctx) {
+          return FractionallySizedBox(
+            heightFactor: 0.5,
+            child: Container(
+              padding: const EdgeInsets.only(top: 16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child: Center(
+                      child: Text(
+                        'Selecionar Ficha',
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: ListView(
+                      children: [
+                        ...viewModel.userWorkouts.map((workout) {
+                          return ListTile(
+                            title: Text(
+                              workout.name,
+                              style: TextStyle(
+                                fontWeight:
+                                    viewModel.selectedWorkout.id == workout.id
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                              ),
+                            ),
+                            trailing: viewModel.selectedWorkout.id == workout.id
+                                ? Icon(Icons.check, color: colorScheme.primary)
+                                : null,
+                            onTap: () async {
+                              viewModel.selectWorkout(workout);
+                              Navigator.of(context).pop();
+                            },
+                          );
+                        }),
+                        const Divider(),
+                        ListTile(
+                          leading: Icon(Icons.add, color: colorScheme.primary),
+                          title: Text(
+                            'Criar Nova Ficha',
+                            style: TextStyle(color: colorScheme.primary),
+                          ),
+                          onTap: () {
+                            Navigator.of(context).pop();
+                            _showCreateWorkoutDialog(context, viewModel);
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    }
+
+    void _showCreateWorkoutDialog(BuildContext context, FichasViewModel viewModel) {
+      final TextEditingController nameController = TextEditingController();
+      showDialog(
+        context: context,
+        builder: (context) {
+          return AlertDialog(
+            title: Text('Criar Nova Ficha'),
+            backgroundColor: Theme.of(context).colorScheme.surface,
+            content: TextField(
+              controller: nameController,
+              autofocus: true,
+              decoration: InputDecoration(hintText: 'Nome da ficha'),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text('Cancelar'),
+              ),
+              TextButton(
+                onPressed: () {
+                  if (nameController.text.isNotEmpty) {
+                    viewModel.createNewWorkout(nameController.text);
+                    Navigator.of(context).pop();
+                  }
+                },
+                child: Text('Salvar'),
+              ),
+            ],
+          );
+        },
+      );
+    }
+
   @override
   Widget build(BuildContext context) {
-    final treino = (
-      title: 'Treino de Força',
-      focus: 'Membros Superiores',
-      duration: 45, // in minutes
-      calories: 320, // estimated calories burned
-      streak: 2,
+    final workoutViewModel = context.watch<FichasViewModel>();
+    final userViewModel = Provider.of<UserViewModel>(context, listen: true);
+    final theme = Theme.of(context);
+
+    Widget appBarTitle = GestureDetector(
+      onTap: () {
+        _showWorkoutSelectorSheet(context, workoutViewModel, userViewModel);
+      },
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Text(
+              workoutViewModel.selectedWorkout.name,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: theme.colorScheme.onPrimary,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          Icon(Icons.arrow_drop_down, color: theme.colorScheme.onPrimary),
+        ],
+      ),
     );
 
     final int step = 3;
     final int totalSteps = 5;
     final double progressValue = step / totalSteps;
-    final int duration = treino.duration;
+    final int duration = 45;
 
     final String stepText = '$step/$totalSteps exercícios';
     final String percentText = '${(progressValue * 100).round()}% completo';
-    final onboardingViewModel = Provider.of<OnboardingViewModel>(context);
+
+    final barColor = Theme.of(context).colorScheme.surfaceDim;
 
     return Scaffold(
-      appBar: AppBar(centerTitle: true, title: const Text("Treinos")),
+      appBar: AppBar(title: appBarTitle, centerTitle: true),
       body: SingleChildScrollView(
         child: Column(
           children: [
             // Existing content
-            Container(
-              padding: const EdgeInsets.all(16.0),
-              margin: const EdgeInsets.all(16.0),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Color.fromRGBO(16, 96, 124, 1),
-                    Color.fromRGBO(181, 241, 98, 1),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(8.0),
-              ),
-              child: Column(
-                children: [
-                  // Total Calories
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Plano Atual',
-                            style: TextStyle(
-                              color: AppColors.textLight,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 20,
-                            ),
-                          ),
-                          Text(
-                            '${treino.title}',
-                            style: TextStyle(
-                              color: AppColors.textLight,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 16,
-                            ),
-                          ),
-                          Text(
-                            '${treino.focus}',
-                            style: TextStyle(
-                              color: AppColors.textLight,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 16,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(width: 8),
-
-                      // Streak
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Theme.of(
-                            context,
-                          ).disabledColor.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          "Semana ${treino.streak}/12",
-                          style: TextStyle(
-                            color: AppColors.textLight,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 16,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 16),
-                  // Macronutrient breakdown
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.timer,
-                            color: AppColors.textLight,
-                            size: 16,
-                          ),
-                          Text(
-                            '${treino.duration} min',
-                            style: const TextStyle(
-                              color: AppColors.textLight,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w300,
-                            ),
-                          ),
-                        ],
-                      ),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.local_fire_department,
-                            color: AppColors.textLight,
-                            size: 16,
-                          ),
-                          Text(
-                            '${treino.calories} kcal',
-                            style: const TextStyle(
-                              color: AppColors.textLight,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w300,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+            _TrainingTrackerState(
+              title: workoutViewModel.selectedWorkout.name,
+              duration: 45,
             ),
-
             PreferredSize(
               preferredSize: const Size.fromHeight(56.0),
               child: Padding(
@@ -212,74 +208,197 @@ class _TreinosPageState extends State<TreinosPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Progresso de hoje',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          stepText,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    // barra de progresso customizada:
-                    CustomProgressBar(
-                      value: progressValue,
-                      height: 6,
-                      backgroundColor: Colors.grey.shade700,
-                      fillColor: const Color(0xFFCCFF00),
-                      borderRadius: 6,
-                    ),
+                    // Row(
+                    //   children: [
+                    //     Expanded(
+                    //       child: Text(
+                    //         'Progresso de hoje',
+                    //         style: const TextStyle(
+                    //           fontSize: 14,
+                    //           fontWeight: FontWeight.w500,
+                    //         ),
+                    //       ),
+                    //     ),
+                    //     Text(
+                    //       stepText,
+                    //       style: const TextStyle(
+                    //         fontSize: 13,
+                    //         fontWeight: FontWeight.w500,
+                    //       ),
+                    //     ),
+                    //   ],
+                    // ),
+                    // const SizedBox(height: 8),
+                    // // barra de progresso customizada:
+                    // CustomProgressBar(
+                    //   value: progressValue,
+                    //   height: 6,
+                    //   backgroundColor: Colors.grey.shade700,
+                    //   fillColor: barColor,
+                    //   borderRadius: 6,
+                    // ),
 
-                    const SizedBox(height: 8),
+                    // const SizedBox(height: 8),
 
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '$duration min restantes',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          percentText,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
+                    // Row(
+                    //   children: [
+                    //     Expanded(
+                    //       child: Text(
+                    //         '$duration min restantes',
+                    //         style: const TextStyle(
+                    //           fontSize: 14,
+                    //           fontWeight: FontWeight.w500,
+                    //         ),
+                    //       ),
+                    //     ),
+                    //     Text(
+                    //       percentText,
+                    //       style: const TextStyle(
+                    //         fontSize: 13,
+                    //         fontWeight: FontWeight.w500,
+                    //       ),
+                    //     ),
+                    //   ],
+                    // ),
                   ],
                 ),
               ),
             ),
-
+            SizedBox(
+              width: double.infinity,
+              child: Padding(
+                padding: const EdgeInsets.only(
+                  left: 16.0,
+                  right: 16.0,
+                  top: 0.0,
+                  bottom: 16.0,
+                ),
+                child: Text(
+                  'Treino de Hoje',
+                  style: theme.textTheme.headlineSmall,
+                ),
+              ),
+            ),
+            SizedBox(height: 16.0),
             // Exercise List
             ExerciseList(
-              title: 'Lista de Exercícios',
-              exercises: exercises,
+              title: workoutViewModel.selectedWorkout.name,
+              exercises: workoutViewModel.currentWorkoutExercises
+                  .map((we) => Exercise(
+                        name: we.name ?? "Exercício",
+                        exerciseId: we.exerciseId,
+                        sets: we.sets,
+                        reps: we.reps,
+                        weight: we.weight,
+                        status: ExerciseStatus.pending,
+                      ))
+                  .toList(),
               onExerciseTap: (exercise) {
                 // Handle exercise tap
               },
               onStatusChanged: _handleExerciseStatusChanged,
             ),
+            SizedBox(height: 128.0),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _TrainingTrackerState extends StatefulWidget {
+  const _TrainingTrackerState({
+    required this.title,
+    this.duration,
+  });
+
+  final String title;
+  final int? duration;
+
+  @override
+  State<_TrainingTrackerState> createState() => __TrainingTrackerStateState();
+}
+
+class __TrainingTrackerStateState extends State<_TrainingTrackerState> {
+  
+  @override
+  Widget build(BuildContext context) {
+    final gradientTop = Theme.of(context).colorScheme.surfaceBright;
+    final gradientBottom = Theme.of(context).colorScheme.surfaceDim;
+    final textColor = Theme.of(context).colorScheme.surface;
+
+    return Container(
+      padding: const EdgeInsets.all(16.0),
+      margin: const EdgeInsets.all(16.0),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            gradientTop,
+            gradientBottom,
+          ],
+        ),
+        borderRadius: BorderRadius.circular(8.0),
+      ),
+      child: Column(
+        children: [
+          // Total Calories
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Plano Atual',
+                    style: TextStyle(
+                      color: textColor,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 20,
+                    ),
+                  ),
+                  Text(
+                    widget.title,
+                    style: TextStyle(
+                      color: textColor,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 32,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(width: 8),
+            ],
+          ),
+
+          const SizedBox(height: 16),
+          // Macronutrient breakdown
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  if (widget.duration != null) ...[
+                    Icon(Icons.timer, color: textColor, size: 16),
+                    const SizedBox(
+                      width: 4,
+                    ), // Um pequeno espaço entre o ícone e o texto
+                    Text(
+                      '${widget.duration} min',
+                      style: TextStyle(
+                        color: textColor,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w300,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

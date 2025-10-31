@@ -1,26 +1,41 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-
-const bool userCompletedOnboardingFlag = false;
+import 'package:invictus/core/models/user_model.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class UserViewModel extends ChangeNotifier {
-  bool _isLoggedIn = false;
-  bool get isLoggedIn => _isLoggedIn;
+  UserModel? _user;
+  UserModel? get user => _user;
 
-  bool _isOnboardingCompleted = userCompletedOnboardingFlag;
-  bool get isOnboardingCompleted => _isOnboardingCompleted;
+  Future<void> loadUserData() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return; // Não há usuário para carregar
 
-  void setLoggedIn(bool loggedIn) {
-    _isLoggedIn = loggedIn;
+    try {
+      final docSnap = await FirebaseFirestore.instance
+          .collection('usuarios')
+          .doc(user.uid)
+          .get();
 
-    if (loggedIn) {
-      _isOnboardingCompleted = false;
+      if (docSnap.exists) {
+        _user = UserModel.fromMap(docSnap.data() as Map<String, dynamic>);
+        notifyListeners();
+      }
+    } catch (e) {
+      print("Erro ao carregar dados do usuário: $e");
     }
-
-    notifyListeners();
   }
 
-  void completeOnboarding() {
-    _isOnboardingCompleted = true;
-    notifyListeners();
+  Future<void> signOut() async {
+    try {
+      await FirebaseAuth.instance.signOut();
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('rememberMe');
+      _user = null;
+      notifyListeners();
+    } catch (e) {
+      print("Erro ao fazer logout: $e");
+    }
   }
 }

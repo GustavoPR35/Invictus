@@ -14,6 +14,30 @@ class _MaisPageState extends State<MaisPage> {
   bool talkBack = false;
   bool gestosSimplificados = false;
 
+  String renderSexo(String sexo) {
+    switch (sexo) {
+      case 'm':
+        return "Masculino";
+      case 'f':
+        return "Feminino";
+      default:
+        return "Outro";
+    }
+  }
+
+  String renderPronome(String pronome) {
+    switch (pronome) {
+      case 'ele':
+        return "Ele/dele";
+      case 'ela':
+        return "Ela/dela";
+      case 'elu':
+        return "Elu/delu";
+      default:
+        return "Elu/delu";
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -55,24 +79,24 @@ class _MaisPageState extends State<MaisPage> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               children: [
-                const CircleAvatar(
+                CircleAvatar(
                   radius: 20,
                   backgroundImage: NetworkImage(
-                    'https://picsum.photos/seed/pic/200',
+                    userViewModel.user!.profilePicUrl!,
                   ),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Administrador',
+                        userViewModel.user!.nome,
                         style: TextStyle(fontWeight: FontWeight.w600),
                       ),
                       SizedBox(height: 2),
                       Text(
-                        'admin@admin.com',
+                        userViewModel.user!.email,
                         style: TextStyle(color: Colors.grey),
                       ),
                       SizedBox(height: 4),
@@ -102,8 +126,8 @@ class _MaisPageState extends State<MaisPage> {
           _NavTile(
             iconBg: Colors.grey.shade800,
             icon: Icons.badge_outlined,
-            title: 'Nome exibido',
-            subtitle: 'Administrador',
+            title: 'Nome',
+            subtitle: userViewModel.user!.nome,
             onTap: () {},
           ),
           _DividerLine(color: dividerColor),
@@ -111,15 +135,15 @@ class _MaisPageState extends State<MaisPage> {
             iconBg: Colors.grey.shade800,
             icon: Icons.email_outlined,
             title: 'Email',
-            subtitle: 'admin@admin.com',
+            subtitle: userViewModel.user!.email,
             onTap: () {},
           ),
           _DividerLine(color: dividerColor),
           _NavTile(
             iconBg: Colors.grey.shade800,
             icon: Icons.wc_outlined,
-            title: 'Gênero',
-            subtitle: 'Masculino',
+            title: 'Sexo',
+            subtitle: renderSexo(userViewModel.user!.sexo!),
             onTap: () {},
           ),
           _DividerLine(color: dividerColor),
@@ -127,7 +151,7 @@ class _MaisPageState extends State<MaisPage> {
             iconBg: Colors.grey.shade800,
             icon: Icons.record_voice_over_outlined,
             title: 'Pronomes',
-            subtitle: 'Ele/dele',
+            subtitle: renderPronome(userViewModel.user!.pronome!),
             onTap: () {},
           ),
           _DividerLine(color: dividerColor),
@@ -244,8 +268,8 @@ class _MaisPageState extends State<MaisPage> {
             icon: Icons.logout,
             title: 'Sair da conta',
             titleColor: Colors.red,
-            onTap: () {
-              userViewModel.setLoggedIn(false);
+            onTap: () async {
+              await userViewModel.signOut();
               Navigator.pop(context);
             },
           ),

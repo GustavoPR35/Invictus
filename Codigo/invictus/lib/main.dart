@@ -1,29 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:invictus/app_providers.dart';
 import 'package:invictus/auth_wrapper.dart';
 import 'package:invictus/core/theme/app_theme.dart';
-import 'package:invictus/presentation/viewmodels/login_viewmodel.dart';
 import 'package:invictus/presentation/managers/theme_manager.dart';
-import 'package:invictus/presentation/viewmodels/onboarding_viewmodel.dart';
-import 'package:invictus/presentation/viewmodels/register_viewmodel.dart';
-import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
-void main() async{
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-    await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await initializeDateFormatting('pt_BR', null);
+
   runApp(
     MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (context) => ThemeManager()),
-        ChangeNotifierProvider(create: (context) => LoginViewModel()),
-        ChangeNotifierProvider(create: (context) => RegisterViewModel()),
-        ChangeNotifierProvider(create: (context) => UserViewModel()),
-        ChangeNotifierProvider(create: (context) => OnboardingViewModel()),
-      ],
+      providers: [...servicesProviders, ...viewModelsProviders],
       child: const App(),
     ),
   );
@@ -37,9 +30,9 @@ class App extends StatelessWidget {
       builder: (context, themeManager, child) {
         return MaterialApp(
           title: "Invictus",
+          themeMode: themeManager.themeMode,
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
-          themeMode: themeManager.themeMode,
           home: const AuthWrapper(),
         );
       },

@@ -1,193 +1,178 @@
 import 'package:flutter/material.dart';
-import 'dart:math';
+import 'package:intl/intl.dart';
+import 'package:invictus/core/models/meal_log_item.dart';
+import 'package:invictus/presentation/viewmodels/dietas_viewmodel.dart';
+import 'package:invictus/presentation/viewmodels/fichas_viewmodel.dart';
+import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
+import 'package:provider/provider.dart';
+import 'package:invictus/presentation/widgets/food_list.dart';
+import 'package:invictus/core/models/food_item.dart';
+import 'package:invictus/presentation/widgets/exercise_list.dart';
+import 'package:invictus/core/models/exercise.dart';
 
-class HomePage extends StatelessWidget {
-  final Color card = Color(0xFF2F3640);
-  final Color cardAlt = Color(0xFF2A323A);
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
 
-  HomePage({super.key});
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  late List<Exercise> exercises;
+
+  @override
+  void initState() {
+    super.initState();
+    exercises = [
+      Exercise(
+        exerciseId: 'ex1',
+        name: 'Aquecimento',
+        sets: 1,
+        reps: 1,
+        weight: 0.0,
+        status: ExerciseStatus.completed,
+      ),
+    ];
+  }
+
+  void _handleExerciseStatusChanged(int index, ExerciseStatus newStatus) {
+    setState(() {
+      exercises[index].status = newStatus;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
-    final secondary = Theme.of(context).colorScheme.secondary;
-    final surfaceContainerColor = Theme.of(
+    final streakCardFontColor = Theme.of(
       context,
-    ).colorScheme.surfaceContainer;
-    final scrim = Theme.of(context).colorScheme.scrim;
-    final ringFontColor = Theme.of(context).colorScheme.tertiaryFixed;
-    final media = MediaQuery.of(context);
-    final w = media.size.width;
+    ).colorScheme.onTertiaryFixedVariant;
+    final gradientTop = Theme.of(context).colorScheme.surfaceBright;
+    final gradientBottom = Theme.of(context).colorScheme.surfaceDim;
+    final greetingsFontColor = Theme.of(context).colorScheme.onPrimary;
+    final userViewModel = context.watch<UserViewModel>();
+    final dietasViewModel = context.watch<DietasViewModel>();
+    final fichasViewModel = context.watch<FichasViewModel>();
+    final bool isDailyMode = dietasViewModel.isDailyLogMode;
+    final String currentMealTitle = dietasViewModel.currentMealDisplayName;
+    final List<MealLogItem> currentMealItems =
+        dietasViewModel.currentMealItemsForQuickAccess;
 
     return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header com saudação e avatar
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Olá, Administrador',
-                            style: TextStyle(
-                              color: primary,
-                              fontSize: 26,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          SizedBox(height: 6),
-                          Text(
-                            'Vamos ver a sua saúde hoje!',
-                            style: TextStyle(color: primary, fontSize: 14),
-                          ),
-                        ],
-                      ),
-                    ),
-                    // avatar com indicador vermelho (notificação)
-                    Stack(
+      body: SingleChildScrollView(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: Column(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(20.0),
+                  child: Container(
+                    padding: EdgeInsets.all(8.0),
+                    margin: const EdgeInsets.only(left: 16.0, right: 16.0),
+                    width: double.infinity,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        CircleAvatar(
-                          radius: 26,
-                          backgroundImage: NetworkImage(
-                            'https://picsum.photos/seed/pic/200',
-                          ), // placeholder
+                        Text(
+                          "Olá, ${userViewModel.user!.nome}.",
+                          style: TextStyle(
+                            fontSize: 24.0,
+                            color: greetingsFontColor,
+                            letterSpacing: 2.0,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                        Positioned(
-                          right: 0,
-                          top: 0,
-                          child: Container(
-                            width: 13,
-                            height: 13,
-                            decoration: BoxDecoration(
-                              color: Colors.redAccent,
-                              shape: BoxShape.circle,
-                            ),
+                        CircleAvatar(
+                          radius: 20,
+                          backgroundImage: NetworkImage(
+                            userViewModel.user!.profilePicUrl!,
                           ),
                         ),
                       ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
-              SizedBox(height: 18),
-
-              // Card principal (streaks + progress)
-              Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: surfaceContainerColor,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                padding: EdgeInsets.all(18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Continue sua streak!',
-                      style: TextStyle(
-                        color: scrim,
-                        fontWeight: FontWeight.bold,
+                SizedBox(height: 8.0),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(20.0),
+                  child: Container(
+                    padding: EdgeInsets.all(16.0),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12.0),
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [gradientTop, gradientBottom],
                       ),
                     ),
-                    SizedBox(height: 12),
-                    // Streak row (dias com círculos)
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          for (var i = 0; i < streakData.length; i++)
-                            Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 1),
-                              child: StreakCircle(
-                                dayNumber: streakData[i].dayNumber,
-                                shortLabel: streakData[i].label,
-                                active: streakData[i].active,
-                                highlighted: streakData[i].highlighted,
-                                primaryColor: Color(0xFFFF6E15),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-
-                    SizedBox(height: 18),
-                    // calorias (anel grande)
-                    Center(
-                      child: Column(
-                        children: [
-                          Text(
-                            'Calorias Ingeridas:',
-                            style: TextStyle(color: scrim),
+                    child: Column(
+                      children: [
+                        Container(
+                          margin: const EdgeInsets.only(
+                            left: 16.0,
+                            right: 16.0,
                           ),
-                          SizedBox(height: 12),
-                          SizedBox(
-                            width: w * 0.35,
-                            height: w * 0.35,
-                            child: ProgressRing(
-                              percentage: 0.74,
-                              strokeWidth: 12,
-                              ringBackground: Color(0xFF59606A),
-                              ringColor: secondary,
-                              insideText: '740\nkcal',
-                              insideTextStyle: TextStyle(
-                                color: ringFontColor,
-                                fontSize: 26,
-                                fontWeight: FontWeight.bold,
-                              ),
+                          child: Text(
+                            "Continue sua streak!",
+                            style: TextStyle(
+                              fontSize: 20.0,
+                              color: Colors.white,
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                        SizedBox(height: 10.0),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: WeeklyDaySelector(),
+                        ),
+                        SizedBox(height: 20.0),
+                        Text(
+                          "Calorias ingeridas:",
+                          style: TextStyle(
+                            fontSize: 16.0,
+                            color: streakCardFontColor,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        SizedBox(height: 10.0),
+                        CalorieProgressCircle(
+                          objective: 2100.0,
+                          progress: dietasViewModel.totalConsumedCalories,
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 22),
-
-              // Acesso Rápido (título)
-              Text(
-                'Acesso Rápido',
-                style: TextStyle(
-                  color: primary,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              SizedBox(height: 12),
-
-              // Grid de cards 2x2
-              GridView.count(
-                shrinkWrap: true,
-                crossAxisCount: 2,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                physics: NeverScrollableScrollPhysics(),
-                childAspectRatio: 1.6,
-                children: [
-                  QuickCard(
-                    title: 'Meus Treinos',
-                    subtitle: '5 rotinas salvas',
-                    icon: Icons.fitness_center,
-                    color: secondary,
                   ),
-                  QuickCard(
-                    title: 'Minhas Dietas',
-                    subtitle: '5 refeições salvas',
-                    icon: Icons.restaurant_menu,
-                    color: secondary,
+                ),
+                SizedBox(height: 6.0),
+                if (!isDailyMode) ...[
+                  FoodList(
+                    title: 'Próxima Refeição: $currentMealTitle',
+                    foods: currentMealItems, // Exemplo
                   ),
+                  SizedBox(height: 16.0),
                 ],
-              ),
-            ],
+                SizedBox(height: 16.0),
+                ExerciseList(
+                  title: 'Exercícios de Hoje',
+                  exercises: fichasViewModel.currentWorkoutExercises
+                      .map(
+                        (we) => Exercise(
+                          name: we.name ?? "Exercicio",
+                          exerciseId: we.exerciseId,
+                          sets: we.sets,
+                          reps: we.reps,
+                          weight: we.weight,
+                          status: ExerciseStatus.pending,
+                        ),
+                      )
+                      .toList(),
+                  onExerciseTap: (exercise) {
+                    // Handle exercise tap
+                  },
+                  onStatusChanged: _handleExerciseStatusChanged,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -195,55 +180,73 @@ class HomePage extends StatelessWidget {
   }
 }
 
-// ---------- Widgets & helpers ----------
-
-class QuickCard extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final Color color;
-  const QuickCard({
+class CalorieProgressCircle extends StatefulWidget {
+  const CalorieProgressCircle({
     super.key,
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.color,
+    required this.objective,
+    required this.progress,
   });
 
+  final double objective;
+  final double progress;
+
+  @override
+  State<CalorieProgressCircle> createState() => _CalorieProgressCircleState();
+}
+
+class _CalorieProgressCircleState extends State<CalorieProgressCircle> {
   @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
-    final bg = Theme.of(context).cardColor;
+    final ringFontColor = Theme.of(context).colorScheme.tertiaryFixed;
+    final ringLeftProgressColor = Theme.of(
+      context,
+    ).colorScheme.onInverseSurface;
+    final ringBackgroundColor = Theme.of(context).colorScheme.inversePrimary;
     return Container(
+      width: 150.0,
+      height: 150.0,
+      padding: EdgeInsets.all(8.0),
       decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(12),
+        color: ringBackgroundColor,
+        shape: BoxShape.circle,
       ),
-      padding: EdgeInsets.all(14),
-      child: Row(
+      child: Stack(
+        alignment: Alignment.center,
         children: [
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.03),
-              shape: BoxShape.circle,
+          Positioned.fill(
+            child: CircularProgressIndicator(
+              value: 1,
+              strokeWidth: 8.0,
+              valueColor: AlwaysStoppedAnimation<Color>(ringLeftProgressColor),
             ),
-            padding: EdgeInsets.all(8),
-            child: Icon(icon, color: color, size: 26),
           ),
-          SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(color: primary, fontWeight: FontWeight.bold),
-                ),
-                SizedBox(height: 6),
-                Text(subtitle, style: TextStyle(color: primary, fontSize: 12)),
-              ],
+          Positioned.fill(
+            child: CircularProgressIndicator(
+              value: widget.progress / widget.objective,
+              strokeWidth: 8.0,
+              valueColor: AlwaysStoppedAnimation<Color>(ringFontColor),
             ),
+          ),
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                "${widget.progress.toInt()}",
+                style: TextStyle(
+                  fontSize: 30.0,
+                  color: ringFontColor,
+                  fontWeight: FontWeight.w600,
+                ),
+              ), // Ajuste o valor conforme necessário
+              Text(
+                "kcal",
+                style: TextStyle(
+                  fontSize: 18.0,
+                  fontWeight: FontWeight.bold,
+                  color: ringFontColor,
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -251,184 +254,189 @@ class QuickCard extends StatelessWidget {
   }
 }
 
-class StreakCircle extends StatelessWidget {
-  final String dayNumber;
-  final String shortLabel;
-  final bool active;
-  final bool highlighted;
-  final Color primaryColor;
+// 2. Transformado em StatefulWidget
+class WeeklyDaySelector extends StatefulWidget {
+  const WeeklyDaySelector({super.key});
 
-  const StreakCircle({
-    Key? key,
-    required this.dayNumber,
-    required this.shortLabel,
-    this.active = false,
-    this.highlighted = false,
-    required this.primaryColor,
-  }) : super(key: key);
+  @override
+  State<WeeklyDaySelector> createState() => _WeeklyDaySelectorState();
+}
+
+class _WeeklyDaySelectorState extends State<WeeklyDaySelector> {
+  // 3. Variáveis de estado para guardar os dados da semana
+  late List<DateTime> _weekDays;
+  late DateTime _today;
+  // Armazena o "amanhã" (sem a hora) para a lógica do 'isActive'
+  late DateTime _tomorrowDateOnly;
+
+  @override
+  void initState() {
+    super.initState();
+    // 4. Calcula os dias da semana assim que o widget é criado
+    _calculateWeekDays();
+  }
+
+  void _calculateWeekDays() {
+    _today = DateTime.now();
+
+    // Remove a informação de hora/minuto/segundo para comparações
+    final todayDateOnly = DateTime(_today.year, _today.month, _today.day);
+    _tomorrowDateOnly = todayDateOnly.add(const Duration(days: 1));
+
+    // Lógica para encontrar o domingo da semana atual
+    // O 'weekday' do Dart vai de 1 (Segunda) a 7 (Domingo).
+    // Queremos que o dia 7 (Domingo) seja o 0, dia 1 (Segunda) seja 1, etc.
+    // Usamos 'todayDateOnly.weekday % 7'
+    // Ex: Domingo (7) -> 7 % 7 = 0. Subtrai 0 dias.
+    // Ex: Segunda (1) -> 1 % 7 = 1. Subtrai 1 dia.
+    // Ex: Sábado (6) -> 6 % 7 = 6. Subtrai 6 dias.
+    final int daysToSubtract = todayDateOnly.weekday % 7;
+    final DateTime startOfWeek = todayDateOnly.subtract(
+      Duration(days: daysToSubtract),
+    );
+
+    // 5. Gera a lista dos 7 dias da semana, começando pelo domingo
+    _weekDays = List.generate(
+      7,
+      (index) => startOfWeek.add(Duration(days: index)),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final bg = Theme.of(context).colorScheme.surface;
-    final borderColor = highlighted ? primaryColor : Colors.white24;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          // 6. Mapeia a lista de datas para a lista de widgets _DayItem
+          ..._weekDays.map((date) {
+            // 7. 'isActive' é verdadeiro se a data for ANTES de amanhã
+            // Isso cobre "hoje" e todos os dias passados.
+            final bool isActive = date.isBefore(_tomorrowDateOnly);
+
+            // 8. Pega a primeira letra do dia da semana (ex: 'D', 'S', 'T'...)
+            // Usamos 'pt_BR' para garantir que Domingo seja 'D'
+            final String dayLetter = DateFormat(
+              'E',
+              'pt_BR',
+            ).format(date)[0].toUpperCase();
+
+            // 9. Pega o número do dia
+            final String dayNumber = date.day.toString();
+
+            return _DayItem(
+              dayLetter: dayLetter,
+              dayNumber: dayNumber,
+              isActive: isActive,
+            );
+          }), // Converte o mapa em uma lista de widgets
+        ],
+      ),
+    );
+  }
+}
+
+// O widget _DayItem permanece exatamente o mesmo,
+// pois ele já estava pronto para receber dados dinâmicos.
+class _DayItem extends StatelessWidget {
+  final String dayLetter;
+  final String dayNumber;
+  final bool isActive;
+
+  const _DayItem({
+    required this.dayLetter,
+    required this.dayNumber,
+    required this.isActive,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final fontColor = Theme.of(context).colorScheme.surfaceTint;
+    final dayLetterStyle = TextStyle(
+      color: fontColor,
+      fontWeight: FontWeight.bold,
+      fontSize: 16,
+    );
+
+    final numberStyle = TextStyle(
+      color: isActive
+          ? Theme.of(context).textTheme.bodyLarge?.color
+          : Colors.grey.shade400,
+      fontWeight: FontWeight.bold,
+      fontSize: 16,
+    );
+
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        // círculo com borda colorida se highlight
-        Text(shortLabel, style: TextStyle(color: Colors.white70, fontSize: 12)),
-        SizedBox(height: 6),
-        Container(
-          width: 56,
-          height: 56,
-          decoration: BoxDecoration(
-            color: bg,
-            shape: BoxShape.circle,
-            border: Border.all(color: borderColor, width: highlighted ? 3 : 2),
-          ),
-          child: Center(
-            child: Text(
-              dayNumber,
-              style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold),
-            ),
-          ),
-        ),
+        Text(dayLetter, style: dayLetterStyle),
+        const SizedBox(height: 8),
+        isActive
+            ? _buildActiveCircle(numberStyle, context)
+            : _buildInactiveCircle(numberStyle),
       ],
     );
   }
-}
 
-class ProgressRing extends StatelessWidget {
-  final double percentage; // 0..1
-  final double strokeWidth;
-  final Color ringBackground;
-  final Color ringColor;
-  final String insideText;
-  final TextStyle? insideTextStyle;
-
-  const ProgressRing({
-    super.key,
-    required this.percentage,
-    this.strokeWidth = 10,
-    required this.ringBackground,
-    required this.ringColor,
-    required this.insideText,
-    this.insideTextStyle,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final surfaceColor = Theme.of(context).colorScheme.onInverseSurface;
-    return CustomPaint(
-      painter: _RingPainter(
-        progress: percentage,
-        stroke: strokeWidth,
-        bgColor: surfaceColor,
-        fgColor: ringColor,
-        fillColor: Theme.of(context).colorScheme.inversePrimary
-      ),
-      child: Center(
-        child: Container(
-          width: double.infinity,
-          height: double.infinity,
-          alignment: Alignment.center,
-          // inner circle spacing
-          padding: EdgeInsets.all(strokeWidth + 6),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                insideText,
-                textAlign: TextAlign.center,
-                style: insideTextStyle,
-              ),
-            ],
-          ),
+  Widget _buildActiveCircle(TextStyle style, BuildContext context) {
+    return Container(
+      width: 44,
+      height: 44,
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          colors: [
+            Color(0xFFE53935), // Vermelho
+            Color(0xFFFDD835), // Amarelo
+          ],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
         ),
       ),
+      padding: const EdgeInsets.all(2.5),
+      child: CircleAvatar(
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        child: Text(dayNumber, style: style),
+      ),
+    );
+  }
+
+  Widget _buildInactiveCircle(TextStyle style) {
+    return SizedBox(
+      width: 44,
+      height: 44,
+      child: CircleAvatar(
+        backgroundColor: Colors.grey.shade800,
+        child: Text(dayNumber, style: style),
+      ),
     );
   }
 }
 
-class _RingPainter extends CustomPainter {
-  final double progress;
-  final double stroke;
-  final Color bgColor;
-  final Color fgColor;
-  final Color fillColor;
-  _RingPainter({
-    required this.progress,
-    required this.stroke,
-    required this.bgColor,
-    required this.fgColor,
-    required this.fillColor,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = (min(size.width, size.height) / 2) - stroke / 2;
-
-    // círculo de fundo preenchido
-    final fillPaint = Paint()
-      ..color = fillColor// cor de fundo interno
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(center, radius, fillPaint);
-
-    final bgPaint = Paint()
-      ..color = bgColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.round;
-
-    final fgPaint = Paint()
-      ..shader = SweepGradient(
-        startAngle: -pi / 2,
-        endAngle: -pi / 2 + 2 * pi * progress,
-        tileMode: TileMode.clamp,
-        colors: [fgColor, fgColor.withOpacity(0.95)],
-      ).createShader(Rect.fromCircle(center: center, radius: radius))
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.round;
-
-    // background ring (full)
-    canvas.drawCircle(center, radius, bgPaint);
-
-    // foreground arc
-    final start = -pi / 2;
-    final sweep = 2 * pi * progress;
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
-      start,
-      sweep,
-      false,
-      fgPaint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _RingPainter oldDelegate) {
-    return oldDelegate.progress != progress ||
-        oldDelegate.bgColor != bgColor ||
-        oldDelegate.fgColor != fgColor;
-  }
-}
-
-// ---------- sample streak data ----------
-class _StreakItem {
-  final String dayNumber;
-  final String label;
-  final bool active;
-  final bool highlighted;
-  _StreakItem(this.dayNumber, this.label, this.active, this.highlighted);
-}
-
-// exemplo: D S T Q Q S S (abreviações)
-final List<_StreakItem> streakData = [
-  _StreakItem('28', 'D', false, false),
-  _StreakItem('29', 'S', true, true),
-  _StreakItem('30', 'T', true, true),
-  _StreakItem('1', 'Q', true, true),
-  _StreakItem('2', 'Q', true, true),
-  _StreakItem('3', 'S', true, false),
-  _StreakItem('4', 'S', false, false),
+final List<MealLogItem> nextMealList = [
+  // const FoodItem(
+  //   name: 'Café da Manhã',
+  //   quantity: 1,
+  //   quantityType: 'xícara',
+  //   kcalPerUnit: 5,
+  // ),
+  // const FoodItem(
+  //   name: 'Pão Integral',
+  //   quantity: 2,
+  //   quantityType: 'fatias',
+  //   kcalPerUnit: 69,
+  // ),
+  // const FoodItem(
+  //   name: 'Leite Desnatado',
+  //   quantity: 200,
+  //   quantityType: 'ml',
+  //   kcalPerUnit: 0.35,
+  // ),
+  // const FoodItem(
+  //   name: 'Banana',
+  //   quantity: 1,
+  //   quantityType: 'unidade',
+  //   kcalPerUnit: 105,
+  // ),
 ];

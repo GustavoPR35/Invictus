@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "94378969457",
+    "project_id": "invictus-app-ti4",
+    "storage_bucket": "invictus-app-ti4.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:94378969457:android:89f6dfb69f4f31e9214ed0",
+        "android_client_info": {
+          "package_name": "com.example.invictus"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAatPzUDNpobLzgtCdS-2uQTe1eEt_Ra-E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,40 @@
+import 'package:invictus/core/services/firestore_service.dart';
+import 'package:invictus/presentation/managers/theme_manager.dart';
+import 'package:invictus/presentation/viewmodels/dietas_viewmodel.dart';
+import 'package:invictus/presentation/viewmodels/fichas_viewmodel.dart';
+import 'package:invictus/presentation/viewmodels/login_viewmodel.dart';
+import 'package:invictus/presentation/viewmodels/onboarding_viewmodel.dart';
+import 'package:invictus/presentation/viewmodels/register_viewmodel.dart';
+import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
+import 'package:provider/provider.dart';
+import 'package:provider/single_child_widget.dart';
+
+final List<SingleChildWidget> servicesProviders = [
+  Provider<FirestoreService>(create: (_) => FirestoreService()),
+];
+
+final List<SingleChildWidget> viewModelsProviders = [
+  ChangeNotifierProvider<ThemeManager>(create: (_) => ThemeManager()),
+  ChangeNotifierProvider<UserViewModel>(create: (_) => UserViewModel()),
+  ChangeNotifierProvider<LoginViewModel>(create: (_) => LoginViewModel()),
+  ChangeNotifierProvider<OnboardingViewModel>(
+    create: (_) => OnboardingViewModel(),
+  ),
+  ChangeNotifierProvider<RegisterViewModel>(create: (_) => RegisterViewModel()),
+  ChangeNotifierProxyProvider<UserViewModel, DietasViewModel>(
+    create: (context) => DietasViewModel(
+      context.read<FirestoreService>(),
+      context.read<UserViewModel>(),
+    ),
+    update: (context, userViewModel, dietasViewModel) =>
+        dietasViewModel!..updateUserViewModel(userViewModel),
+  ),
+  ChangeNotifierProxyProvider<UserViewModel, FichasViewModel>(
+    create: (context) => FichasViewModel(
+      context.read<FirestoreService>(),
+      context.read<UserViewModel>(),
+    ),
+    update: (context, userViewModel, fichasViewModel) =>
+        fichasViewModel!..updateUserViewModel(userViewModel),
+  ),
+];

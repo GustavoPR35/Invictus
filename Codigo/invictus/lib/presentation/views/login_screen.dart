@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:invictus/presentation/viewmodels/login_viewmodel.dart';
-import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:invictus/presentation/views/register_screen.dart';
 import 'package:provider/provider.dart';
 
@@ -37,7 +36,6 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final viewModel = Provider.of<LoginViewModel>(context, listen: true);
-    final userViewModel = Provider.of<UserViewModel>(context, listen: false);
     final primaryColor = Theme.of(context).primaryColor;
     final onPrimaryColor = Theme.of(context).colorScheme.onPrimary;
     final textColor = Theme.of(context).textTheme.bodyLarge!.color;
@@ -160,7 +158,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         value: _rememberMe,
                         onChanged: (value) {
                           setState(() {
-                            _rememberMe = value ?? false;
+                            _rememberMe = value!;
                           });
                         },
                         controlAffinity: ListTileControlAffinity.leading,
@@ -185,11 +183,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: viewModel.isLoading
                         ? null
                         : () async {
-                            final success = await viewModel.login();
-                            if (!success) {
+                            final success = await viewModel.login(_rememberMe);
+                            if (success == LoginResult.failed) {
                               _showErrorDialog(context);
-                            } else {
-                              userViewModel.setLoggedIn(true);
                             }
                           },
                     child: viewModel.isLoading

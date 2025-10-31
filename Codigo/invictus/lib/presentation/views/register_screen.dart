@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:invictus/presentation/viewmodels/register_viewmodel.dart';
-import 'package:invictus/presentation/widgets/progress/custom_progress_bar.dart';
 
 class RegisterScreen extends StatefulWidget {
   @override
@@ -9,6 +8,23 @@ class RegisterScreen extends StatefulWidget {
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
+  final _formKey = GlobalKey<FormState>();
+  TextEditingController _dataController = TextEditingController();
+
+  Future<void> _selectData(RegisterViewModel viewModel) async {
+    DateTime? data = await showDatePicker(
+      context: context,
+      firstDate: DateTime(1900),
+      lastDate: DateTime.now(),
+    );
+    if (data != null) {
+      setState(() {
+        viewModel.setData(data);
+        _dataController.text = data.toString().split(" ")[0];
+      });
+    }
+  }
+
   void _showErrorDialog(BuildContext context, String message) {
     showDialog(
       context: context,
@@ -70,134 +86,193 @@ class _RegisterScreenState extends State<RegisterScreen> {
       body: SingleChildScrollView(
         child: Align(
           alignment: const Alignment(0, -0.6),
-          child: Container(
-            width: 500,
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    "Seja bem-vindo!",
-                    style: TextStyle(
-                      fontSize: 40,
-                      fontWeight: FontWeight.bold,
-                      color: primaryColor,
-                    ),
-                    textAlign: TextAlign.left,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    "Vamos criar a sua conta.",
-                    style: TextStyle(fontSize: 14, color: primaryColor),
-                    textAlign: TextAlign.left,
-                  ),
-                ),
-                const SizedBox(height: 70),
-                // NOME FIELD
-                TextField(
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
-                    labelText: "Nome",
-                  ),
-                  onChanged: viewModel.setNome,
-                ),
-                const SizedBox(height: 20),
-                TextField(
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
-                    labelText: "E-mail",
-                  ),
-                  onChanged: viewModel.setEmail,
-                ),
-                const SizedBox(height: 20),
-                TextField(
-                  decoration: InputDecoration(
-                    border: OutlineInputBorder(),
-                    labelText: "Senha",
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _obscurePassword
-                            ? Icons.visibility_off
-                            : Icons.visibility,
+          child: Form(
+            key: _formKey,
+            child: Container(
+              width: 500,
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      "Seja bem-vindo!",
+                      style: TextStyle(
+                        fontSize: 40,
+                        fontWeight: FontWeight.bold,
+                        color: primaryColor,
                       ),
-                      onPressed: () {
-                        setState(() {
-                          _obscurePassword = !_obscurePassword;
-                        });
-                      },
+                      textAlign: TextAlign.left,
                     ),
                   ),
-                  obscureText: _obscurePassword,
-                  onChanged: viewModel.setSenha,
-                ),
-                const SizedBox(height: 20),
-                TextField(
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
-                    labelText: "Data de Nascimento",
+                  const SizedBox(height: 5),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      "Vamos criar a sua conta.",
+                      style: TextStyle(fontSize: 14, color: primaryColor),
+                      textAlign: TextAlign.left,
+                    ),
                   ),
-                  onChanged: viewModel.setData,
-                ),
-                const SizedBox(height: 30),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: viewModel.isLoading
-                        ? null
-                        : () async {
-                            final success = await viewModel.register();
-                            if (!success) {
-                              _showErrorDialog(
-                                context,
-                                'Preencha todos os campos corretamente.',
-                              );
-                            } else {
-                              Navigator.pop(context);
-                            }
-                          },
-                    child: viewModel.isLoading
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Text("Registrar"),
+                  const SizedBox(height: 70),
+                  // NOME FIELD
+                  TextFormField(
+                    decoration: const InputDecoration(
+                      border: OutlineInputBorder(),
+                      labelText: "Nome",
+                    ),
+                    onChanged: viewModel.setNome,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'O nome é obrigatório';
+                      }
+                      return null;
+                    },
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
                   ),
-                ),
-                TextButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                  child: RichText(
-                    text: TextSpan(
-                      style: const TextStyle(
-                        fontSize: 16,
-                        color: Colors
-                            .white, // cor padrão herdada do tema/contraste
-                      ),
-                      children: [
-                        TextSpan(
-                          text: "Já possui uma conta? ",
-                          style: TextStyle(color: textColor),
+                  const SizedBox(height: 20),
+                  TextFormField(
+                    decoration: const InputDecoration(
+                      border: OutlineInputBorder(),
+                      labelText: "E-mail",
+                    ),
+                    onChanged: viewModel.setEmail,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'O e-mail é obrigatório';
+                      }
+                      return null;
+                    },
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
+                  ),
+                  const SizedBox(height: 20),
+                  TextFormField(
+                    decoration: InputDecoration(
+                      border: OutlineInputBorder(),
+                      labelText: "Senha",
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          _obscurePassword
+                              ? Icons.visibility_off
+                              : Icons.visibility,
                         ),
-                        TextSpan(
-                          text: "Entrar",
-                          style: TextStyle(
-                            color: onPrimaryColor, // apenas esta parte em verde
-                            fontWeight: FontWeight.w600,
+                        onPressed: () {
+                          setState(() {
+                            _obscurePassword = !_obscurePassword;
+                          });
+                        },
+                      ),
+                    ),
+                    obscureText: _obscurePassword,
+                    onChanged: viewModel.setSenha,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'A senha é obrigatória';
+                      }
+                      // Opcional: Adicionar regra de força da senha
+                      if (value.length < 8) {
+                        return 'A senha deve ter pelo menos 8 caracteres';
+                      }
+                      return null;
+                    },
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
+                  ),
+                  const SizedBox(height: 20),
+                  TextFormField(
+                    readOnly: true,
+                    decoration: InputDecoration(
+                      border: OutlineInputBorder(),
+                      labelText: "Data de Nascimento",
+                      errorBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: Colors.red, width: 1.5),
+                      ),
+                      focusedErrorBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: Colors.red, width: 2.0),
+                      ),
+                      labelStyle: TextStyle(
+                        color: WidgetStateColor.resolveWith((
+                          Set<WidgetState> states,
+                        ) {
+                          if (states.contains(WidgetState.error)) {
+                            return Colors.red.shade700;
+                          }
+                          return textColor!;
+                        }),
+                      ),
+                    ),
+                    onTap: () {
+                      _selectData(viewModel);
+                    },
+                    controller: _dataController,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'A data de nascimento é obrigatória';
+                      }
+                      return null;
+                    },
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
+                  ),
+                  const SizedBox(height: 30),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: viewModel.isLoading
+                          ? null
+                          : () async {
+                              if (_formKey.currentState!.validate()) {
+                                final success = await viewModel.register();
+                                if (!mounted) return;
+                                if (!success) {
+                                  _showErrorDialog(
+                                    context,
+                                    viewModel.errorMessage,
+                                  );
+                                } else {
+                                  Navigator.pop(context);
+                                }
+                              }
+                            },
+                      child: viewModel.isLoading
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Text("Registrar"),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    child: RichText(
+                      text: TextSpan(
+                        style: const TextStyle(
+                          fontSize: 16,
+                          color: Colors
+                              .white, // cor padrão herdada do tema/contraste
+                        ),
+                        children: [
+                          TextSpan(
+                            text: "Já possui uma conta? ",
+                            style: TextStyle(color: textColor),
                           ),
-                        ),
-                      ],
+                          TextSpan(
+                            text: "Entrar",
+                            style: TextStyle(
+                              color:
+                                  onPrimaryColor, // apenas esta parte em verde
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

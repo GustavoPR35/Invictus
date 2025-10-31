@@ -1,0 +1,139 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+class UserModel {
+  final String uid;
+  final String email;
+  final String nome;
+  final String? objetivo;
+  final double? peso;
+  final int? altura;
+  final String? pronome;
+  final String? sexo;
+  final Set<String>? diasAtividade;
+  final String? atividadeFavorita;
+  final bool onboardingComplete;
+  final DateTime? dataNasc;
+  final DateTime? dataCriacao;
+  final String? profilePicUrl;
+
+  UserModel({
+    required this.uid,
+    required this.email,
+    required this.nome,
+    required this.onboardingComplete,
+    this.objetivo,
+    this.peso,
+    this.altura,
+    this.pronome,
+    this.sexo,
+    this.diasAtividade,
+    this.atividadeFavorita,
+    this.dataNasc,
+    this.dataCriacao,
+    this.profilePicUrl,
+  });
+
+  Map<String, dynamic> toMap() {
+    return <String, dynamic>{
+      'uid': uid,
+      'email': email,
+      'nome': nome,
+      'objetivo': objetivo,
+      'peso': peso,
+      'altura': altura,
+      'pronome': pronome,
+      'sexo': sexo,
+      'diasAtividade': diasAtividade?.toList(),
+      'atividadeFavorita': atividadeFavorita,
+      'onboardingComplete': onboardingComplete,
+      'dataNasc': dataNasc,
+      'dataCriacao': dataCriacao,
+      'profilePicUrl': profilePicUrl,
+    };
+  }
+
+  factory UserModel.fromMap(Map<String, dynamic> map) {
+    Set<String>? dias;
+    if (map['diasAtividade'] != null) {
+      dias = Set<String>.from(map['diasAtividade'] as List<dynamic>);
+    }
+    DateTime? dataNasc;
+    if (map['dataNasc'] != null) {
+      dataNasc = (map['dataNasc'] as Timestamp).toDate();
+    }
+    DateTime? dataCriacao;
+    if (map['dataCriacao'] != null) {
+      dataCriacao = (map['dataCriacao'] as Timestamp).toDate();
+    }
+    return UserModel(
+      uid: map['uid'] as String,
+      email: map['email'] as String,
+      nome: map['nome'] as String,
+      objetivo: map['objetivo'] as String?,
+      peso: (map['peso'] as num?)?.toDouble(),
+      altura: (map['altura'] as num?)?.toInt(),
+      pronome: map['pronome'] as String?,
+      sexo: map['sexo'] as String?,
+      diasAtividade: dias,
+      atividadeFavorita: map['atividadeFavorita'] as String?,
+      onboardingComplete: map['onboardingComplete'] as bool? ?? false,
+      dataNasc: dataNasc,
+      dataCriacao: dataCriacao,
+      profilePicUrl: map['profilePicUrl'] as String?,
+    );
+  }
+
+  UserModel copyWith({
+    String? uid,
+    String? email,
+    String? nome,
+    String? objetivo,
+    double? peso,
+    int? altura,
+    String? pronome,
+    String? sexo,
+    Set<String>? diasAtividade,
+    String? atividadeFavorita,
+    bool? onboardingComplete,
+    DateTime? dataNasc,
+    DateTime? dataCriacao,
+    String? profilePicUrl,
+  }) {
+    return UserModel(
+      uid: uid ?? this.uid,
+      email: email ?? this.email,
+      nome: nome ?? this.nome,
+      objetivo: objetivo ?? this.objetivo,
+      peso: peso ?? this.peso,
+      altura: altura ?? this.altura,
+      pronome: pronome ?? this.pronome,
+      sexo: sexo ?? this.sexo,
+      diasAtividade: diasAtividade ?? this.diasAtividade,
+      atividadeFavorita: atividadeFavorita ?? this.atividadeFavorita,
+      onboardingComplete: onboardingComplete ?? this.onboardingComplete,
+      dataNasc: dataNasc ?? this.dataNasc,
+      dataCriacao: dataCriacao ?? this.dataCriacao,
+      profilePicUrl: profilePicUrl ?? this.profilePicUrl,
+    );
+  }
+
+  @override
+  String toString() {
+    return '''UserModel(
+      uid: $uid,
+      email: $email,
+      nome: $nome,
+      objetivo: $objetivo,
+      peso: $peso,
+      altura: $altura,
+      pronome: $pronome,
+      sexo: $sexo,
+      diasAtividade: $diasAtividade,
+      atividadeFavorita: $atividadeFavorita,
+      onboardingComplete: $onboardingComplete,
+      dataNasc: $dataNasc,
+      dataCriacao: $dataCriacao,
+      profilePicUrl: $profilePicUrl
+    )''';
+  }
+}
