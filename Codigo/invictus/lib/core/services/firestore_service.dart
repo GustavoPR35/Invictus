@@ -1,8 +1,51 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:invictus/core/models/diet_model.dart';
 import 'package:invictus/core/models/food_model.dart';
 
 class FirestoreService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
+
+  Future<List<DietModel>> getUserDiets(String userId) async {
+    try {
+      final userRef = _db.collection('usuarios').doc(userId);
+      final snapshot = await _db
+          .collection('diets')
+          .where('user_id', isEqualTo: userRef)
+          .orderBy('created_at', descending: true)
+          .get();
+      return snapshot.docs.map((doc) => DietModel.fromSnapshot(doc)).toList();
+    } catch (e) {
+      print('Erro ao buscar dietas: $e');
+      return [];
+    }
+  }
+
+  Future<DietModel> createDiet({
+    required String name,
+    required String userId,
+    required String creatorId,
+  }) async {
+    try {
+      final newDietMap = {
+        'name': name,
+        'user_id': _db.collection('users').doc(userId),
+        'creator_id': _db.collection('users').doc(creatorId),
+        'created_at': FieldValue.serverTimestamp(),
+      };
+
+      final docRef = await _db.collection('diets').add(newDietMap);
+
+      return DietModel(
+        id: docRef.id,
+        name: name,
+        userId: userId,
+        creatorId: creatorId,
+      );
+    } catch (e) {
+      print('Erro ao criar dieta: $e');
+      rethrow;
+    }
+  }
 
   Future<List<FoodModel>> getFoodsByIds(List<String> ids) async {
     if (ids.isEmpty) {

@@ -134,7 +134,9 @@ class _MainScreenState extends State<MainScreen> {
             ),
             backgroundColor: secondaryColor,
             child: Icon(Icons.add, color: textColor),
-            onPressed: () {},
+            onPressed: () {
+              print(_selectedIndex);
+            },
           ),
           bottomNavigationBar: Container(
             height: 48,
