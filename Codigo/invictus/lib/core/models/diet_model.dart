@@ -39,18 +39,23 @@ class DietModel extends SelectableItem {
     final data = doc.data() as Map<String, dynamic>;
     final mealItemsMap = data['meal_items'] as Map<String, dynamic>? ?? {};
 
+    final userRef = data['user_id'];
+    final creatorRef = data['creator_id'];
+
     DietModel model = DietModel(
       id: doc.id,
-      userId: data['user_id'] ?? '',
-      creatorId: data['creator_id'] ?? '',
+      userId: userRef is DocumentReference
+          ? userRef.id
+          : userRef?.toString() ?? '',
+      creatorId: creatorRef is DocumentReference
+          ? creatorRef.id
+          : creatorRef?.toString() ?? '',
       name: data['name'] ?? '',
       createdAt: (data['created_at'] as Timestamp?)?.toDate() ?? DateTime.now(),
       mealItems: mealItemsMap.entries.map((e) {
         return MealItemModel.fromMap(e.key, e.value);
       }).toList(),
     );
-    print("!!!!!!!!!!!!MODEL!!!!!!!!!!!!!!!!!!!!!");
-    print(model);
     return model;
   }
 
@@ -59,8 +64,8 @@ class DietModel extends SelectableItem {
 
     return DietModel(
       id: id,
-      userId: map['user_id'] ?? '',
-      creatorId: map['creator_id'] ?? '',
+      userId: map['user_id'].toString(),
+      creatorId: map['creator_id'].toString(),
       name: map['name'] ?? '',
       createdAt: (map['created_at'] as Timestamp?)?.toDate() ?? DateTime.now(),
       mealItems: mealItemsMap.entries.map((e) {

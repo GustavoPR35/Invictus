@@ -18,10 +18,7 @@ class FirestoreService {
         'getUserDiets: found ${snapshot.docs.length} diet(s) for user $userId',
       );
 
-      snapshot.docs.map((doc) => print(doc.data())).toList();
-
-      List<DietModel> diets = snapshot.docs.map((doc) => DietModel.fromSnapshot(doc)).toList();
-      print("!!!!!!!!!!!!DESGÇRA!!!!!!!!!!!!!!!!!!!!!");
+      List<DietModel> diets = [for (var doc in snapshot.docs) DietModel.fromSnapshot(doc)];
       print(diets);
       return diets;
     } catch (e) {
