@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:invictus/core/models/meal_log_item.dart';
 import 'package:invictus/presentation/viewmodels/dietas_viewmodel.dart';
+import 'package:invictus/presentation/viewmodels/fichas_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:provider/provider.dart';
 import 'package:invictus/presentation/widgets/food_list.dart';
@@ -50,6 +51,7 @@ class _HomePageState extends State<HomePage> {
     final greetingsFontColor = Theme.of(context).colorScheme.onPrimary;
     final userViewModel = context.watch<UserViewModel>();
     final dietasViewModel = context.watch<DietasViewModel>();
+    final fichasViewModel = context.watch<FichasViewModel>();
     final bool isDailyMode = dietasViewModel.isDailyLogMode;
     final String currentMealTitle = dietasViewModel.currentMealDisplayName;
     final List<MealLogItem> currentMealItems =
@@ -152,7 +154,18 @@ class _HomePageState extends State<HomePage> {
                 SizedBox(height: 16.0),
                 ExerciseList(
                   title: 'Exercícios de Hoje',
-                  exercises: exercises,
+                  exercises: fichasViewModel.currentWorkoutExercises
+                      .map(
+                        (we) => Exercise(
+                          name: we.name ?? "Exercicio",
+                          exerciseId: we.exerciseId,
+                          sets: we.sets,
+                          reps: we.reps,
+                          weight: we.weight,
+                          status: ExerciseStatus.pending,
+                        ),
+                      )
+                      .toList(),
                   onExerciseTap: (exercise) {
                     // Handle exercise tap
                   },
