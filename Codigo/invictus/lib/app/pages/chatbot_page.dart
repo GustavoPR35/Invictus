@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:flutter_markdown/flutter_markdown.dart';
 
 class ChatbotPage extends StatefulWidget {
   const ChatbotPage({super.key});
@@ -349,13 +350,70 @@ class _ChatbotPageState extends State<ChatbotPage> {
                     : onPrimaryColor.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(18),
               ),
-              child: Text(
-                message.text,
-                style: TextStyle(
-                  fontSize: 15,
-                  color: message.isUser ? Colors.black : onPrimaryColor,
-                ),
-              ),
+              child: message.isUser
+                  ? Text(
+                      message.text,
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: Colors.black,
+                      ),
+                    )
+                  : MarkdownBody(
+                      data: message.text,
+                      styleSheet: MarkdownStyleSheet(
+                        p: TextStyle(
+                          fontSize: 15,
+                          color: onPrimaryColor,
+                        ),
+                        strong: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: onPrimaryColor,
+                        ),
+                        em: TextStyle(
+                          fontSize: 15,
+                          fontStyle: FontStyle.italic,
+                          color: onPrimaryColor,
+                        ),
+                        code: TextStyle(
+                          fontSize: 14,
+                          color: onPrimaryColor,
+                          backgroundColor: backgroundColor.withOpacity(0.1),
+                        ),
+                        h1: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: onPrimaryColor,
+                        ),
+                        h2: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: onPrimaryColor,
+                        ),
+                        h3: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: onPrimaryColor,
+                        ),
+                        listBullet: TextStyle(
+                          fontSize: 15,
+                          color: onPrimaryColor,
+                        ),
+                        blockquote: TextStyle(
+                          fontSize: 15,
+                          color: onPrimaryColor.withOpacity(0.8),
+                          fontStyle: FontStyle.italic,
+                        ),
+                        horizontalRuleDecoration: BoxDecoration(
+                          border: Border(
+                            top: BorderSide(
+                              color: secondaryColor.withOpacity(0.5),
+                              width: 2,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
             ),
           ),
           if (message.isUser) ...[
