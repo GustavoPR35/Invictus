@@ -173,7 +173,6 @@ class _MainScreenState extends State<MainScreen> {
                             ),
                             onPressed: () {
                               Navigator.pop(context); // Fecha o popup
-                              DietasPage().openFoodSelector(context);
                             },
                           ),
                           const SizedBox(height: 20),

@@ -220,6 +220,38 @@ class FirestoreService {
 
   //========================= INÍCIO DIETAS =========================//
 
+  Future<void> updateDiet(String dietId, String newName) async {
+    try {
+      await _db.collection('diets').doc(dietId).update({'name': newName});
+    } catch (e) {
+      print('Erro ao atualizar nome da dieta: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> removeDiet(String dietId) async {
+    try {
+      await _db.collection('diets').doc(dietId).delete();
+      await _removeDietSubcollection(dietId);
+    } catch (e) {
+      print('Erro ao remover dieta: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> _removeDietSubcollection(String dietId) async {
+    final snapshot = await _db
+        .collection('diets')
+        .doc(dietId)
+        .collection('meal_items')
+        .get();
+    final WriteBatch batch = _db.batch();
+    for (final doc in snapshot.docs) {
+      batch.delete(doc.reference);
+    }
+    await batch.commit();
+  }
+
   Future<void> updateMealItem(String path, Map<String, dynamic> data) async {
     try {
       await _db.doc(path).update(data);

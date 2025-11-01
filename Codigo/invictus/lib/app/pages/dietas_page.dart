@@ -1,43 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:invictus/core/models/selectable_item.dart';
-import 'package:invictus/core/models/selection_type.dart';
 import 'package:invictus/core/services/firestore_service.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
-import 'package:invictus/presentation/views/searchselector_screen.dart';
 import 'package:invictus/presentation/viewmodels/dietas_viewmodel.dart';
 import 'package:invictus/presentation/widgets/week_calendar.dart';
 import 'package:invictus/presentation/widgets/food_list.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class DietasPage extends StatelessWidget {
   DietasPage({super.key});
 
   final foodService = FirestoreService();
-  void openFoodSelector(BuildContext context) async {
-    final prefs = await SharedPreferences.getInstance();
-    final List<String> recentIds = prefs.getStringList('recent_food_ids') ?? [];
-    List<SelectableItem> recentItems = [];
-    if (recentIds.isNotEmpty) {
-      recentItems = await foodService.getFoodsByIds(recentIds);
-    }
-
-    if (!context.mounted) return;
-
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => SearchSelectorPage(
-          type: SelectionType.food,
-          searchLogic: (query) => foodService.searchFoods(query),
-          onItemSelected: (selectedItem) {
-            print('Alimento selecionado: ${selectedItem.title}');
-          },
-          recentItems: recentItems,
-        ),
-      ),
-    );
-  }
 
   void _showDietSelectorSheet(
     BuildContext context,
@@ -73,6 +45,49 @@ class DietasPage extends StatelessWidget {
                   child: ListView(
                     children: [
                       ...viewModel.userDiets.map((diet) {
+                        Widget? trailingWidget;
+                        final bool isSelected =
+                            viewModel.selectedDiet.id == diet.id;
+                        final bool isDaily = diet.id == 'daily';
+                        final bool isOwner =
+                            diet.creatorId == userViewModel.user!.uid;
+                        if (isSelected) {
+                          // 1. É A DIETA ATUALMENTE SELECIONADA
+                          trailingWidget = Icon(
+                            Icons.check,
+                            color: colorScheme.primary,
+                          );
+                        } else if (!isDaily && isOwner) {
+                          // 2. NÃO É DIÁRIO E O USUÁRIO É O DONO
+                          trailingWidget = Row(
+                            mainAxisSize:
+                                MainAxisSize.min, // Importante para o ListTile
+                            children: [
+                              IconButton(
+                                icon: Icon(
+                                  Icons.edit_outlined,
+                                  size: 22,
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                                onPressed: () {
+                                  Navigator.of(ctx).pop(); // Fecha o sheet
+                                  viewModel.openEditDietDialog(context, diet);
+                                },
+                              ),
+                              IconButton(
+                                icon: Icon(
+                                  Icons.delete_outline,
+                                  size: 22,
+                                  color: colorScheme.error,
+                                ),
+                                onPressed: () {
+                                  Navigator.of(ctx).pop(); // Fecha o sheet
+                                  viewModel.openRemoveDietDialog(context, diet);
+                                },
+                              ),
+                            ],
+                          );
+                        }
                         return ListTile(
                           title: Text(
                             diet.name,
@@ -82,9 +97,7 @@ class DietasPage extends StatelessWidget {
                                   : FontWeight.normal,
                             ),
                           ),
-                          trailing: viewModel.selectedDiet.id == diet.id
-                              ? Icon(Icons.check, color: colorScheme.primary)
-                              : null,
+                          trailing: trailingWidget,
                           onTap: () {
                             viewModel.selectDiet(diet);
                             Navigator.of(context).pop();

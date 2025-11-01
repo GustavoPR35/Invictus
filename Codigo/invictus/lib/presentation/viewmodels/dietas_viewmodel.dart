@@ -255,6 +255,57 @@ class DietasViewModel with ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> updateDiet(String diet_id, String new_name) async {
+    if (diet_id.isEmpty || new_name.isEmpty) return;
+    _isLoading = true;
+    notifyListeners();
+    try {
+      await _firestoreService.updateDiet(diet_id, new_name);
+      final int index = _userDiets.indexWhere((d) => d.id == diet_id);
+      if (index != -1) {
+        final oldDiet = _userDiets[index];
+        final updatedDiet = DietModel(
+          id: oldDiet.id,
+          name: new_name,
+          userId: oldDiet.userId,
+          creatorId: oldDiet.creatorId,
+          createdAt: oldDiet.createdAt,
+          mealItems: oldDiet.mealItems,
+        );
+        _userDiets[index] = updatedDiet;
+        if (_selectedDiet.id == diet_id) {
+          _selectedDiet = updatedDiet;
+        }
+      }
+    } catch (e) {
+      print('Erro no ViewModel ao ATUALIZAR dieta: $e');
+    }
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  Future<void> removeDiet(String diet_id) async {
+    if (diet_id.isEmpty) return;
+    if (diet_id == 'daily') {
+      print("Erro: Não se pode deletar o Diário.");
+      return;
+    }
+    _isLoading = true;
+    notifyListeners();
+    try {
+      await _firestoreService.removeDiet(diet_id);
+      _userDiets.removeWhere((diet) => diet.id == diet_id);
+      if (_selectedDiet.id == diet_id) {
+        _selectedDiet = _userDiets.first;
+      }
+    } catch (e) {
+      print('Erro no ViewModel ao REMOVER dieta: $e');
+    }
+
+    _isLoading = false;
+    notifyListeners();
+  }
+
   Future<void> consumePlannedItem(MealLogItem itemFromPlan) async {
     try {
       bool alreadyConsumed = _currentMealItems.any(
@@ -416,6 +467,123 @@ class DietasViewModel with ChangeNotifier {
                   },
                   child: Text(
                     'Adicionar à ${_convertMealCategoryToName(mealCategory)}',
+                    style: TextStyle(color: theme.colorScheme.surface),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void openEditDietDialog(BuildContext context, DietModel diet) {
+    final TextEditingController nameController = TextEditingController(
+      text: diet.name,
+    );
+    final theme = Theme.of(context);
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final bottomPadding = MediaQuery.of(sheetContext).viewInsets.bottom;
+        return Padding(
+          padding: EdgeInsets.only(
+            top: 24,
+            left: 16,
+            right: 16,
+            bottom: bottomPadding + 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // --- 1. TÍTULO E DETALHES ---
+              Text(
+                "Nome da dieta",
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              SizedBox(height: 24),
+              TextField(
+                controller: nameController,
+                decoration: InputDecoration(
+                  labelText: 'Nome da dieta',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  prefixIcon: Icon(Icons.edit),
+                ),
+                autofocus: true,
+              ),
+              SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: theme.colorScheme.onPrimary,
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                  ),
+                  onPressed: () {
+                    if (nameController.text.isNotEmpty) {
+                      updateDiet(diet.id, nameController.text);
+                      Navigator.of(sheetContext).pop();
+                    }
+                  },
+                  child: Text(
+                    'Alterar nome',
+                    style: TextStyle(color: theme.colorScheme.surface),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void openRemoveDietDialog(BuildContext context, DietModel diet) {
+    final theme = Theme.of(context);
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final bottomPadding = MediaQuery.of(sheetContext).viewInsets.bottom;
+        return Padding(
+          padding: EdgeInsets.only(
+            top: 24,
+            left: 16,
+            right: 16,
+            bottom: bottomPadding + 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // --- 1. TÍTULO E DETALHES ---
+              Text(
+                "${diet.name}",
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: theme.colorScheme.onPrimary,
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                  ),
+                  onPressed: () {
+                    removeDiet(diet.id);
+                    Navigator.of(sheetContext).pop();
+                  },
+                  child: Text(
+                    'Deseja remover esse dieta?',
                     style: TextStyle(color: theme.colorScheme.surface),
                   ),
                 ),
