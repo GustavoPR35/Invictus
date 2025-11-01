@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:invictus/core/models/diet_model.dart';
+import 'package:invictus/core/models/exercise_model.dart';
 import 'package:invictus/core/models/food_model.dart';
 import 'package:invictus/core/models/meal_log_item.dart';
 import 'package:invictus/core/models/workout_model.dart';
@@ -210,6 +211,24 @@ class FirestoreService {
     } catch (e) {
       print('!!!!!!!!!!!!!! ERRO NO FIRESTORE SERVICE !!!!!!!!!!!!!!');
       print('Erro ao buscar exercício pelo ID: $id');
+      print(e.toString());
+      print('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!');
+      rethrow;
+    }
+  }
+
+  Future<ExerciseModel> getExerciseDetailsById(String id) async {
+    try {
+      final doc = await _db.collection('exercises_en').doc(id).get();
+
+      if (doc.exists) {
+        return ExerciseModel.fromSnapshot(doc);
+      } else {
+        throw Exception('Exercício com ID $id não encontrado.');
+      }
+    } catch (e) {
+      print('!!!!!!!!!!!!!! ERRO NO FIRESTORE SERVICE !!!!!!!!!!!!!!');
+      print('Erro ao buscar detalhes do exercício pelo ID: $id');
       print(e.toString());
       print('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!');
       rethrow;

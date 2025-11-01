@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:invictus/core/models/exercise_model.dart';
 import 'package:invictus/core/models/selection_type.dart';
 import 'package:invictus/core/models/workout_model.dart';
 import 'package:invictus/core/services/firestore_service.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
+import 'package:invictus/presentation/views/exercise_details.dart';
 import 'package:invictus/presentation/views/searchselector_screen.dart';
 
 class FichasViewModel with ChangeNotifier {
@@ -161,7 +163,12 @@ class FichasViewModel with ChangeNotifier {
             WorkoutExerciseModel exercise = await _firestoreService.getExerciseById(
               selectedItem.id,
             );
-            _showDetailsDialog(context, exercise);
+            Navigator.push(context, MaterialPageRoute(
+              builder: (context) => ExerciseDetails(
+                exerciseId: exercise.id,
+                workoutId: _selectedWorkout.id,
+              ),
+            ));
           },
         ),
       ),

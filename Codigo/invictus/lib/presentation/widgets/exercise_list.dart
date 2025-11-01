@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:invictus/core/models/workout_model.dart';
 import 'package:invictus/presentation/viewmodels/fichas_viewmodel.dart';
+import 'package:invictus/presentation/views/exercise_details.dart';
 import 'package:provider/provider.dart';
 
 class ExerciseList extends StatefulWidget {
@@ -134,6 +135,7 @@ class _ExerciseListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final fichasViewModel = context.watch<FichasViewModel>();
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -187,7 +189,14 @@ class _ExerciseListItem extends StatelessWidget {
             ),
             // Right button - Click to toggle completed
             IconButton(
-              onPressed: () {},
+              onPressed: () {
+                Navigator.push(context, MaterialPageRoute(
+              builder: (context) => ExerciseDetails(
+                exerciseId: exercise.exerciseId,
+                workoutId: fichasViewModel.selectedWorkout.id,
+              ),
+            ));
+              },
               icon: Icon(Icons.more_vert, color: Colors.grey[600]),
             ),
           ],
