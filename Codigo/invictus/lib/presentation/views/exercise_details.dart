@@ -59,41 +59,44 @@ class _ExerciseDetailsState extends State<ExerciseDetails> {
           return Scaffold(
             appBar: AppBar(title: Text(exerciseDetails.name)),
             body: Center(
-              child: Column(
-                children: [
-                  SizedBox(
-                    height: 300,
-                    child: _ExerciseGifWidget(
-                      // Passe o Future.value, como você estava fazendo
-                      gifUrlFuture: Future.value(exerciseDetails.gifUrl),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    "Instruções",
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 8),
-
-                  // 3. A MÁGICA ACONTECE AQUI
-                  // Usamos '...List.generate' para criar um widget
-                  // para cada item no array 'instructions'
-                  ...List.generate(exerciseDetails.instructions.length, (
-                    index,
-                  ) {
-                    final String step = exerciseDetails.instructions[index];
-
-                    // ListTile é ótimo para isso
-                    return ListTile(
-                      // 'leading' é o widget à esquerda
-                      leading: _ExerciseStep(
-                        step: (index + 1).toString(),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.vertical,
+                child: Expanded(
+                  child: Column(
+                    children: [
+                      SizedBox(
+                        height: 300,
+                        child: _ExerciseGifWidget(
+                          // Passe o Future.value, como você estava fazendo
+                          gifUrlFuture: Future.value(exerciseDetails.gifUrl),
+                        ),
                       ),
-                      // 'title' é o conteúdo principal
-                      title: Text(step),
-                    );
-                  }),
-                ],
+                      const SizedBox(height: 16),
+                      Text(
+                        "Instruções",
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 8),
+
+                      // 3. A MÁGICA ACONTECE AQUI
+                      // Usamos '...List.generate' para criar um widget
+                      // para cada item no array 'instructions'
+                      ...List.generate(exerciseDetails.instructions.length, (
+                        index,
+                      ) {
+                        final String step = exerciseDetails.instructions[index];
+
+                        // ListTile é ótimo para isso
+                        return ListTile(
+                          // 'leading' é o widget à esquerda
+                          leading: _ExerciseStep(step: (index + 1).toString()),
+                          // 'title' é o conteúdo principal
+                          title: Text(step),
+                        );
+                      }),
+                    ],
+                  ),
+                ),
               ),
             ),
           );
@@ -137,6 +140,7 @@ class _ExerciseGifWidget extends StatelessWidget {
         if (snapshot.hasData && snapshot.data!.isNotEmpty) {
           final gifUrl = snapshot.data!;
           return Image.network(
+            width: MediaQuery.of(context).size.width,
             gifUrl,
             fit: BoxFit.cover,
             loadingBuilder:
@@ -180,10 +184,7 @@ class _ExerciseStep extends StatelessWidget {
       height: 44,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: BoxBorder.all(
-          color: bgColor,
-          width: 1.5,
-        ),
+        border: BoxBorder.all(color: bgColor, width: 1.5),
         // gradient: LinearGradient(
         //   colors: [
         //     Color(0xFFE53935), // Vermelho
@@ -198,10 +199,7 @@ class _ExerciseStep extends StatelessWidget {
         backgroundColor: bgColor,
         child: Text(
           step,
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            color: fontColor,
-          ),
+          style: TextStyle(fontWeight: FontWeight.bold, color: fontColor),
         ),
       ),
     );
