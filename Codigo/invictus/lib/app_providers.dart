@@ -17,10 +17,14 @@ final List<SingleChildWidget> viewModelsProviders = [
   ChangeNotifierProvider<ThemeManager>(create: (_) => ThemeManager()),
   ChangeNotifierProvider<UserViewModel>(create: (_) => UserViewModel()),
   ChangeNotifierProvider<LoginViewModel>(create: (_) => LoginViewModel()),
-  ChangeNotifierProvider<OnboardingViewModel>(
-    create: (_) => OnboardingViewModel(),
-  ),
   ChangeNotifierProvider<RegisterViewModel>(create: (_) => RegisterViewModel()),
+  ChangeNotifierProxyProvider<UserViewModel, OnboardingViewModel>(
+    create: (context) => OnboardingViewModel(
+      context.read<UserViewModel>(), // Injeta o UserViewModel
+    ),
+    update: (context, userViewModel, onboardingViewModel) =>
+        onboardingViewModel!..updateUserViewModel(userViewModel),
+  ),
   ChangeNotifierProxyProvider<UserViewModel, DietasViewModel>(
     create: (context) => DietasViewModel(
       context.read<FirestoreService>(),
