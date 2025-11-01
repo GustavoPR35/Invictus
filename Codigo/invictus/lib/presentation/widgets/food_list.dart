@@ -7,6 +7,8 @@ class FoodList extends StatelessWidget {
   final VoidCallback? onAddFood;
   final bool isPlanMode;
   final Function(MealLogItem)? onItemConsumed;
+  final Function(MealLogItem)? onItemEdit;
+  final Function(MealLogItem)? onItemRemove;
   const FoodList({
     super.key,
     required this.foods,
@@ -14,6 +16,8 @@ class FoodList extends StatelessWidget {
     this.onAddFood,
     this.isPlanMode = false,
     this.onItemConsumed,
+    this.onItemEdit,
+    this.onItemRemove,
   });
 
   @override
@@ -115,9 +119,9 @@ class FoodList extends StatelessWidget {
                     return _FoodListItem(
                       food: food,
                       isPlanMode: isPlanMode,
-                      onConsume: () {
-                        onItemConsumed?.call(food);
-                      },
+                      onConsume: () => onItemConsumed?.call(food),
+                      onEdit: () => onItemEdit?.call(food),
+                      onRemove: () => onItemRemove?.call(food),
                     );
                   },
                 ),
@@ -131,10 +135,14 @@ class _FoodListItem extends StatelessWidget {
   final MealLogItem food;
   final bool isPlanMode;
   final VoidCallback? onConsume;
+  final VoidCallback? onEdit;
+  final VoidCallback? onRemove;
   const _FoodListItem({
     required this.food,
     this.isPlanMode = false,
     this.onConsume,
+    this.onEdit,
+    this.onRemove,
   });
 
   @override
@@ -169,7 +177,7 @@ class _FoodListItem extends StatelessWidget {
                 Row(
                   children: [
                     Text(
-                      "${food.grams}g - ${food.calories}kcal",
+                      "${food.grams}g - ${food.calories.toStringAsFixed(1)}kcal",
                       style: TextStyle(fontSize: 14, color: Colors.grey[600]),
                     ),
                   ],
@@ -181,13 +189,47 @@ class _FoodListItem extends StatelessWidget {
             IconButton(
               onPressed: onConsume,
               icon: Icon(Icons.check_circle_outline, color: Colors.green),
+            )
+          else
+            // 1. SUBSTITUA O IconButton POR ISTO:
+            PopupMenuButton<String>(
+              icon: Icon(Icons.more_vert, color: Colors.grey[600]),
+              color: Theme.of(context).colorScheme.surface,
+              elevation: 2,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12.0),
+              ),
+              onSelected: (value) {
+                if (value == 'edit') {
+                  onEdit?.call();
+                } else if (value == 'remove') {
+                  onRemove?.call();
+                }
+              },
+              // 3. 'itemBuilder' constrói o menu
+              itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+                PopupMenuItem<String>(
+                  value: 'edit',
+                  child: Row(
+                    children: [
+                      Icon(Icons.edit_outlined, size: 20),
+                      SizedBox(width: 10),
+                      Text('Editar'),
+                    ],
+                  ),
+                ),
+                PopupMenuItem<String>(
+                  value: 'remove',
+                  child: Row(
+                    children: [
+                      Icon(Icons.delete_outline, color: Colors.red, size: 20),
+                      SizedBox(width: 10),
+                      Text('Remover', style: TextStyle(color: Colors.red)),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          IconButton(
-            onPressed: () {
-              _showFoodOptions(context, food);
-            },
-            icon: Icon(Icons.more_vert, color: Colors.grey[600]),
-          ),
         ],
       ),
     );
@@ -207,8 +249,6 @@ class _FoodListItem extends StatelessWidget {
     ];
     return colors[foodName.hashCode % colors.length];
   }
-
-  void _showFoodOptions(BuildContext context, MealLogItem food) {}
 }
 
 Icon iconSwitch(String title) {

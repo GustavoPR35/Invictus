@@ -171,108 +171,59 @@ class DietasViewModel with ChangeNotifier {
     notifyListeners();
   }
 
-  void _showFoodDetailsSheet(
-    BuildContext context, // Contexto da SearchSelectorPage
-    FoodModel food,
-    String mealCategory,
-  ) {
-    final TextEditingController gramsController = TextEditingController();
-    final theme = Theme.of(context); // Pega o tema
+  Future<void> updateMealItemGrams(MealLogItem oldItem, double newGrams) async {
+    FoodModel? baseFood;
+    try {
+      baseFood = await _firestoreService.getFoodById(oldItem.foodRef.id);
+    } catch (e) {
+      print("Erro ao buscar FoodModel para editar: $e");
+      return;
+    }
 
-    showModalBottomSheet(
-      context: context,
-      // Garante que o BottomSheet suba acima do teclado
-      isScrollControlled: true,
-      builder: (sheetContext) {
-        final bottomPadding = MediaQuery.of(sheetContext).viewInsets.bottom;
-        return Padding(
-          padding: EdgeInsets.only(
-            top: 24,
-            left: 16,
-            right: 16,
-            bottom: bottomPadding + 16,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // --- 1. TÍTULO E DETALHES ---
-              Text(
-                food.title,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              SizedBox(height: 8),
-              Text('Informações por 100g', style: theme.textTheme.labelMedium),
-              SizedBox(height: 16),
-              // --- 2. LINHA DE MACROS ---
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  MacroInfo(
-                    label: 'Calorias',
-                    value: food.calorias?.toStringAsFixed(0) ?? '0',
-                    unit: 'kcal',
-                  ),
-                  MacroInfo(
-                    label: 'Proteínas',
-                    value: food.proteinas?.toStringAsFixed(1) ?? '0',
-                    unit: 'g',
-                  ),
-                  MacroInfo(
-                    label: 'Carbos',
-                    value: food.carboidratos?.toStringAsFixed(1) ?? '0',
-                    unit: 'g',
-                  ),
-                  MacroInfo(
-                    label: 'Gorduras',
-                    value: food.gorduras?.toStringAsFixed(1) ?? '0',
-                    unit: 'g',
-                  ),
-                ],
-              ),
-              SizedBox(height: 24),
+    final double calories = ((baseFood.calorias ?? 0) / 100) * newGrams;
+    final double protein = ((baseFood.proteinas ?? 0) / 100) * newGrams;
+    final double carbs = ((baseFood.carboidratos ?? 0) / 100) * newGrams;
+    final double fats = ((baseFood.gorduras ?? 0) / 100) * newGrams;
 
-              TextField(
-                controller: gramsController,
-                decoration: InputDecoration(
-                  labelText: 'Quantidade (g)',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  prefixIcon: Icon(Icons.scale),
-                ),
-                keyboardType: TextInputType.numberWithOptions(decimal: true),
-                autofocus: true,
-              ),
-              SizedBox(height: 16),
+    final Map<String, dynamic> updateData = {
+      'grams': newGrams,
+      'calories': calories,
+      'protein': protein,
+      'carbs': carbs,
+      'fats': fats,
+    };
 
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: theme.colorScheme.onPrimary,
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                  ),
-                  onPressed: () {
-                    final grams = double.tryParse(gramsController.text) ?? 0;
-                    if (grams > 0) {
-                      addFoodToCurrentSelection(food, grams, mealCategory);
-                      Navigator.of(sheetContext).pop();
-                    }
-                  },
-                  child: Text(
-                    'Adicionar à ${_convertMealCategoryToName(mealCategory)}',
-                    style: TextStyle(color: theme.colorScheme.surface),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
+    String path;
+    if (isDailyLogMode) {
+      path =
+          'usuarios/${_userViewModel.user!.uid}/daily_logs/$_todayDate/meal_items/${oldItem.id}';
+    } else {
+      path = 'diets/${_selectedDiet.id}/meal_items/${oldItem.id}';
+    }
+
+    try {
+      await _firestoreService.updateMealItem(path, updateData);
+      _updateMealItemInLocalState(oldItem.id, updateData);
+    } catch (e) {
+      print("Erro ao ATUALIZAR no ViewModel: $e");
+    }
+  }
+
+  Future<void> removeMealItem(MealLogItem itemToRemove) async {
+    String path;
+    if (isDailyLogMode) {
+      path =
+          'usuarios/${_userViewModel.user!.uid}/daily_logs/$_todayDate/meal_items/${itemToRemove.id}';
+    } else {
+      path = 'diets/${_selectedDiet.id}/meal_items/${itemToRemove.id}';
+    }
+
+    try {
+      await _firestoreService.removeMealItem(path);
+      _removeMealItemFromLocalState(itemToRemove);
+    } catch (e) {
+      print("Erro ao REMOVER no ViewModel: $e");
+    }
   }
 
   Future<void> createNewDiet(
@@ -373,6 +324,291 @@ class DietasViewModel with ChangeNotifier {
     );
   }
 
+  void _showFoodDetailsSheet(
+    BuildContext context,
+    FoodModel food,
+    String mealCategory,
+  ) {
+    final TextEditingController gramsController = TextEditingController();
+    final theme = Theme.of(context); // Pega o tema
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final bottomPadding = MediaQuery.of(sheetContext).viewInsets.bottom;
+        return Padding(
+          padding: EdgeInsets.only(
+            top: 24,
+            left: 16,
+            right: 16,
+            bottom: bottomPadding + 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // --- 1. TÍTULO E DETALHES ---
+              Text(
+                food.title,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              SizedBox(height: 8),
+              Text('Informações por 100g', style: theme.textTheme.labelMedium),
+              SizedBox(height: 16),
+              // --- 2. LINHA DE MACROS ---
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  MacroInfo(
+                    label: 'Calorias',
+                    value: food.calorias?.toStringAsFixed(0) ?? '0',
+                    unit: 'kcal',
+                  ),
+                  MacroInfo(
+                    label: 'Proteínas',
+                    value: food.proteinas?.toStringAsFixed(1) ?? '0',
+                    unit: 'g',
+                  ),
+                  MacroInfo(
+                    label: 'Carbos',
+                    value: food.carboidratos?.toStringAsFixed(1) ?? '0',
+                    unit: 'g',
+                  ),
+                  MacroInfo(
+                    label: 'Gorduras',
+                    value: food.gorduras?.toStringAsFixed(1) ?? '0',
+                    unit: 'g',
+                  ),
+                ],
+              ),
+              SizedBox(height: 24),
+
+              TextField(
+                controller: gramsController,
+                decoration: InputDecoration(
+                  labelText: 'Quantidade (g)',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  prefixIcon: Icon(Icons.scale),
+                ),
+                keyboardType: TextInputType.numberWithOptions(decimal: true),
+                autofocus: true,
+              ),
+              SizedBox(height: 16),
+
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: theme.colorScheme.onPrimary,
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                  ),
+                  onPressed: () {
+                    final grams = double.tryParse(gramsController.text) ?? 0;
+                    if (grams > 0) {
+                      addFoodToCurrentSelection(food, grams, mealCategory);
+                      Navigator.of(sheetContext).pop();
+                    }
+                  },
+                  child: Text(
+                    'Adicionar à ${_convertMealCategoryToName(mealCategory)}',
+                    style: TextStyle(color: theme.colorScheme.surface),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void openEditDialog(BuildContext context, MealLogItem item) {
+    final TextEditingController gramsController = TextEditingController();
+    gramsController.text = item.grams.toStringAsFixed(0);
+    final theme = Theme.of(context);
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final bottomPadding = MediaQuery.of(sheetContext).viewInsets.bottom;
+        return Padding(
+          padding: EdgeInsets.only(
+            top: 24,
+            left: 16,
+            right: 16,
+            bottom: bottomPadding + 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // --- 1. TÍTULO E DETALHES ---
+              Text(
+                item.foodName,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              SizedBox(height: 8),
+              Text(
+                'Informações por ${item.grams.toStringAsFixed(0)}g',
+                style: theme.textTheme.labelMedium,
+              ),
+              SizedBox(height: 16),
+              // --- 2. LINHA DE MACROS ---
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  MacroInfo(
+                    label: 'Calorias',
+                    value: item.calories.toStringAsFixed(0),
+                    unit: 'kcal',
+                  ),
+                  MacroInfo(
+                    label: 'Proteínas',
+                    value: item.protein.toStringAsFixed(1),
+                    unit: 'g',
+                  ),
+                  MacroInfo(
+                    label: 'Carbos',
+                    value: item.carbs.toStringAsFixed(1),
+                    unit: 'g',
+                  ),
+                  MacroInfo(
+                    label: 'Gorduras',
+                    value: item.fats.toStringAsFixed(1),
+                    unit: 'g',
+                  ),
+                ],
+              ),
+              SizedBox(height: 24),
+              TextField(
+                controller: gramsController,
+                decoration: InputDecoration(
+                  labelText: 'Quantidade (g)',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  prefixIcon: Icon(Icons.scale),
+                ),
+                keyboardType: TextInputType.numberWithOptions(decimal: true),
+                autofocus: true,
+              ),
+              SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: theme.colorScheme.onPrimary,
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                  ),
+                  onPressed: () {
+                    final grams = double.tryParse(gramsController.text) ?? 0;
+                    if (grams > 0) {
+                      updateMealItemGrams(item, grams);
+                      Navigator.of(sheetContext).pop();
+                    }
+                  },
+                  child: Text(
+                    'Alterar quantidade',
+                    style: TextStyle(color: theme.colorScheme.surface),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void openRemoveDialog(BuildContext context, MealLogItem item) {
+    final theme = Theme.of(context);
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final bottomPadding = MediaQuery.of(sheetContext).viewInsets.bottom;
+        return Padding(
+          padding: EdgeInsets.only(
+            top: 24,
+            left: 16,
+            right: 16,
+            bottom: bottomPadding + 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // --- 1. TÍTULO E DETALHES ---
+              Text(
+                item.foodName,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              SizedBox(height: 8),
+              Text(
+                'Informações por ${item.grams.toStringAsFixed(0)}g',
+                style: theme.textTheme.labelMedium,
+              ),
+              SizedBox(height: 16),
+              // --- 2. LINHA DE MACROS ---
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  MacroInfo(
+                    label: 'Calorias',
+                    value: item.calories.toStringAsFixed(0),
+                    unit: 'kcal',
+                  ),
+                  MacroInfo(
+                    label: 'Proteínas',
+                    value: item.protein.toStringAsFixed(1),
+                    unit: 'g',
+                  ),
+                  MacroInfo(
+                    label: 'Carbos',
+                    value: item.carbs.toStringAsFixed(1),
+                    unit: 'g',
+                  ),
+                  MacroInfo(
+                    label: 'Gorduras',
+                    value: item.fats.toStringAsFixed(1),
+                    unit: 'g',
+                  ),
+                ],
+              ),
+              SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: theme.colorScheme.onPrimary,
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                  ),
+                  onPressed: () {
+                    removeMealItem(item);
+                    Navigator.of(sheetContext).pop();
+                  },
+                  child: Text(
+                    'Deseja remover esse alimento?',
+                    style: TextStyle(color: theme.colorScheme.surface),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   Future<void> addFoodToCurrentSelection(
     FoodModel food,
     double grams,
@@ -411,6 +647,31 @@ class DietasViewModel with ChangeNotifier {
       print("Erro ao salvar $e");
     }
     selectDiet(_selectedDiet);
+  }
+
+  void _removeMealItemFromLocalState(MealLogItem itemToRemove) {
+    final listToUpdate = isDailyLogMode ? _currentMealItems : _plannedMealItems;
+    listToUpdate.removeWhere((item) => item.id == itemToRemove.id);
+    notifyListeners(); // ATUALIZA A UI
+  }
+
+  void _updateMealItemInLocalState(
+    String itemId,
+    Map<String, dynamic> updateData,
+  ) {
+    final listToUpdate = isDailyLogMode ? _currentMealItems : _plannedMealItems;
+    final int index = listToUpdate.indexWhere((item) => item.id == itemId);
+    if (index == -1) return; // Não achou
+    final MealLogItem oldItem = listToUpdate[index];
+    final MealLogItem updatedItem = oldItem.copyWith(
+      grams: updateData['grams'],
+      calories: updateData['calories'],
+      protein: updateData['protein'],
+      carbs: updateData['carbs'],
+      fats: updateData['fats'],
+    );
+    listToUpdate[index] = updatedItem; // Substitui o antigo pelo novo
+    notifyListeners(); // ATUALIZA A UI
   }
 
   String _convertMealCategoryToName(String mealCategory) {

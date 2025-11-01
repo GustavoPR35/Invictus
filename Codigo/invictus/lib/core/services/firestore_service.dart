@@ -137,7 +137,7 @@ class FirestoreService {
 
       // 3. PREPARAR AS REFERÊNCIAS
       final workoutRef = _db.collection('workouts').doc(workoutId);
-      
+
       // Se exercise.id for nulo, doc() gera um ID.
       // Se não for nulo, ele usa o ID existente (bom para atualizações).
       final exerciseRef = workoutRef.collection('exercises').doc(exercise.id);
@@ -150,7 +150,7 @@ class FirestoreService {
       await exerciseRef.set(exerciseMap);
 
       // 6. RETORNAR O OBJETO COMPLETO
-      // É uma boa prática retornar o objeto final, 
+      // É uma boa prática retornar o objeto final,
       // incluindo o 'id' que pode ter sido recém-gerado.
       return completeExercise.copyWith(id: exerciseRef.id);
     } catch (e) {
@@ -169,7 +169,7 @@ class FirestoreService {
         .toList();
   }
 
-   Future<List<WorkoutExerciseModel>> searchExercises(String query) async {
+  Future<List<WorkoutExerciseModel>> searchExercises(String query) async {
     try {
       Query querySnapshot;
       String searchQuery = query.toLowerCase();
@@ -199,27 +199,44 @@ class FirestoreService {
   }
 
   Future<WorkoutExerciseModel> getExerciseById(String id) async {
-  try {
-    final doc = await _db.collection('exercises_en').doc(id).get();
+    try {
+      final doc = await _db.collection('exercises_en').doc(id).get();
 
-    if (doc.exists) {
-      return WorkoutExerciseModel.fromSnapshot(doc);
-    } else {
-      throw Exception('Exercício com ID $id não encontrado.');
+      if (doc.exists) {
+        return WorkoutExerciseModel.fromSnapshot(doc);
+      } else {
+        throw Exception('Exercício com ID $id não encontrado.');
+      }
+    } catch (e) {
+      print('!!!!!!!!!!!!!! ERRO NO FIRESTORE SERVICE !!!!!!!!!!!!!!');
+      print('Erro ao buscar exercício pelo ID: $id');
+      print(e.toString());
+      print('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!');
+      rethrow;
     }
-  } catch (e) {
-    print('!!!!!!!!!!!!!! ERRO NO FIRESTORE SERVICE !!!!!!!!!!!!!!');
-    print('Erro ao buscar exercício pelo ID: $id');
-    print(e.toString());
-    print('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!');
-    rethrow;
   }
-}
-
 
   //========================= FIM FICHAS =========================//
 
   //========================= INÍCIO DIETAS =========================//
+
+  Future<void> updateMealItem(String path, Map<String, dynamic> data) async {
+    try {
+      await _db.doc(path).update(data);
+    } catch (e) {
+      print('Erro ao ATUALIZAR item: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> removeMealItem(String path) async {
+    try {
+      await _db.doc(path).delete();
+    } catch (e) {
+      print('Erro ao REMOVER item: $e');
+      rethrow;
+    }
+  }
 
   Future<List<MealLogItem>> getDailyLogItems(String userId, String date) async {
     try {

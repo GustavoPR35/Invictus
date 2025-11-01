@@ -418,6 +418,8 @@ class _MealSections extends StatelessWidget {
             foods: viewModel.getItemsForCategory('breakfast'),
             isPlanMode: false,
             onAddFood: () => viewModel.openFoodSelector(context, 'breakfast'),
+            onItemEdit: (item) => viewModel.openEditDialog(context, item),
+            onItemRemove: (item) => viewModel.openRemoveDialog(context, item),
           ),
           const SizedBox(height: 16.0),
           FoodList(
@@ -425,6 +427,8 @@ class _MealSections extends StatelessWidget {
             foods: viewModel.getItemsForCategory('lunch'),
             isPlanMode: false,
             onAddFood: () => viewModel.openFoodSelector(context, 'lunch'),
+            onItemEdit: (item) => viewModel.openEditDialog(context, item),
+            onItemRemove: (item) => viewModel.openRemoveDialog(context, item),
           ),
           const SizedBox(height: 16.0),
           FoodList(
@@ -432,6 +436,8 @@ class _MealSections extends StatelessWidget {
             foods: viewModel.getItemsForCategory('snack'),
             isPlanMode: false,
             onAddFood: () => viewModel.openFoodSelector(context, 'snack'),
+            onItemEdit: (item) => viewModel.openEditDialog(context, item),
+            onItemRemove: (item) => viewModel.openRemoveDialog(context, item),
           ),
           const SizedBox(height: 16.0),
           FoodList(
@@ -439,6 +445,8 @@ class _MealSections extends StatelessWidget {
             foods: viewModel.getItemsForCategory('dinner'),
             isPlanMode: false,
             onAddFood: () => viewModel.openFoodSelector(context, 'dinner'),
+            onItemEdit: (item) => viewModel.openEditDialog(context, item),
+            onItemRemove: (item) => viewModel.openRemoveDialog(context, item),
           ),
           const SizedBox(height: 128.0),
         ],
