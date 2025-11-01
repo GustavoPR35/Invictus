@@ -17,7 +17,6 @@ class TreinosPage extends StatefulWidget {
 }
 
 class _TreinosPageState extends State<TreinosPage> {
-
   final workoutService = FirestoreService();
 
   late List<Exercise> exercises;
@@ -44,7 +43,11 @@ class _TreinosPageState extends State<TreinosPage> {
     });
   }
 
-  void _showWorkoutSelectorSheet(BuildContext context, FichasViewModel viewModel, UserViewModel userViewModel) async{
+  void _showWorkoutSelectorSheet(
+    BuildContext context,
+    FichasViewModel viewModel,
+    UserViewModel userViewModel,
+  ) async {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     showModalBottomSheet(
@@ -116,7 +119,10 @@ class _TreinosPageState extends State<TreinosPage> {
     );
   }
 
-  void _showCreateWorkoutDialog(BuildContext context, FichasViewModel viewModel) {
+  void _showCreateWorkoutDialog(
+    BuildContext context,
+    FichasViewModel viewModel,
+  ) {
     final TextEditingController nameController = TextEditingController();
     showDialog(
       context: context,
@@ -152,7 +158,7 @@ class _TreinosPageState extends State<TreinosPage> {
   @override
   Widget build(BuildContext context) {
     final workoutViewModel = context.watch<FichasViewModel>();
-    final userViewModel = Provider.of<UserViewModel>(context, listen: true);
+    final userViewModel = context.watch<UserViewModel>();
     final theme = Theme.of(context);
 
     Widget appBarTitle = GestureDetector(
@@ -216,14 +222,16 @@ class _TreinosPageState extends State<TreinosPage> {
             ExerciseList(
               title: workoutViewModel.selectedWorkout.name,
               exercises: workoutViewModel.currentWorkoutExercises
-                  .map((we) => Exercise(
-                        name: we.name ?? "Exercício",
-                        exerciseId: we.exerciseId,
-                        sets: we.sets,
-                        reps: we.reps,
-                        weight: we.weight,
-                        status: ExerciseStatus.pending,
-                      ))
+                  .map(
+                    (we) => Exercise(
+                      name: we.name ?? "Exercício",
+                      exerciseId: we.exerciseId,
+                      sets: we.sets,
+                      reps: we.reps,
+                      weight: we.weight,
+                      status: ExerciseStatus.pending,
+                    ),
+                  )
                   .toList(),
               onExerciseTap: (exercise) {
                 // Handle exercise tap
@@ -241,10 +249,7 @@ class _TreinosPageState extends State<TreinosPage> {
 // =============================== WIDGETS ===============================
 
 class _TrainingTracker extends StatefulWidget {
-  const _TrainingTracker({
-    required this.title,
-    this.duration,
-  });
+  const _TrainingTracker({required this.title, this.duration});
 
   final String title;
   final int? duration;
@@ -254,7 +259,6 @@ class _TrainingTracker extends StatefulWidget {
 }
 
 class _TrainingTrackerState extends State<_TrainingTracker> {
-  
   @override
   Widget build(BuildContext context) {
     final gradientTop = Theme.of(context).colorScheme.surfaceBright;
@@ -268,10 +272,7 @@ class _TrainingTrackerState extends State<_TrainingTracker> {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            gradientTop,
-            gradientBottom,
-          ],
+          colors: [gradientTop, gradientBottom],
         ),
         borderRadius: BorderRadius.circular(8.0),
       ),
@@ -354,77 +355,73 @@ class _TrainingProgress extends StatefulWidget {
 }
 
 class _TrainingProgressState extends State<_TrainingProgress> {
-
   @override
   Widget build(BuildContext context) {
     final barColor = Theme.of(context).colorScheme.surfaceDim;
     final double progressValue = widget.currentStep / widget.totalSteps;
 
     return PreferredSize(
-              preferredSize: const Size.fromHeight(56.0),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16.0,
-                  vertical: 8.0,
+      preferredSize: const Size.fromHeight(56.0),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Progresso de hoje',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Progresso de hoje',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          "${widget.currentStep}/${widget.totalSteps} exercícios",
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    // barra de progresso customizada:
-                    CustomProgressBar(
-                      value: progressValue,
-                      height: 6,
-                      backgroundColor: Colors.grey.shade700,
-                      fillColor: barColor,
-                      borderRadius: 6,
-                    ),
-
-                    const SizedBox(height: 8),
-
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '${widget.duration} min restantes',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          "${(progressValue * 100).toStringAsFixed(0)}% completo",
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                Text(
+                  "${widget.currentStep}/${widget.totalSteps} exercícios",
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-              ),
-            );
+              ],
+            ),
+            const SizedBox(height: 8),
+            // barra de progresso customizada:
+            CustomProgressBar(
+              value: progressValue,
+              height: 6,
+              backgroundColor: Colors.grey.shade700,
+              fillColor: barColor,
+              borderRadius: 6,
+            ),
+
+            const SizedBox(height: 8),
+
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${widget.duration} min restantes',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                Text(
+                  "${(progressValue * 100).toStringAsFixed(0)}% completo",
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

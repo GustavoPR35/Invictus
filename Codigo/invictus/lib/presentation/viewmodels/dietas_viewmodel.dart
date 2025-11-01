@@ -170,17 +170,23 @@ class DietasViewModel with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> createNewDiet(String name) async {
-    if (name.isEmpty) return;
+  Future<void> createNewDiet(
+    String diet_name,
+    String user_uid,
+    String? creator_uid,
+  ) async {
+    if (diet_name.isEmpty) return;
+    if (user_uid.isEmpty) return;
+    creator_uid ??= user_uid;
 
     _isLoading = true;
     notifyListeners();
 
     try {
       final newDiet = await _firestoreService.createDiet(
-        name: name,
-        userId: _userViewModel.user!.uid,
-        creatorId: _userViewModel.user!.uid,
+        name: diet_name,
+        userId: user_uid,
+        creatorId: creator_uid,
       );
 
       _userDiets.insert(1, newDiet);
