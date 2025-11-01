@@ -8,6 +8,7 @@ import 'package:invictus/core/models/selection_type.dart';
 import 'package:invictus/core/services/firestore_service.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:invictus/presentation/views/searchselector_screen.dart';
+import 'package:invictus/presentation/widgets/macro_info.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class DietasViewModel with ChangeNotifier {
@@ -170,6 +171,110 @@ class DietasViewModel with ChangeNotifier {
     notifyListeners();
   }
 
+  void _showFoodDetailsSheet(
+    BuildContext context, // Contexto da SearchSelectorPage
+    FoodModel food,
+    String mealCategory,
+  ) {
+    final TextEditingController gramsController = TextEditingController();
+    final theme = Theme.of(context); // Pega o tema
+
+    showModalBottomSheet(
+      context: context,
+      // Garante que o BottomSheet suba acima do teclado
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final bottomPadding = MediaQuery.of(sheetContext).viewInsets.bottom;
+        return Padding(
+          padding: EdgeInsets.only(
+            top: 24,
+            left: 16,
+            right: 16,
+            bottom: bottomPadding + 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // --- 1. TÍTULO E DETALHES ---
+              Text(
+                food.title,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              SizedBox(height: 8),
+              Text('Informações por 100g', style: theme.textTheme.labelMedium),
+              SizedBox(height: 16),
+              // --- 2. LINHA DE MACROS ---
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  MacroInfo(
+                    label: 'Calorias',
+                    value: food.calorias?.toStringAsFixed(0) ?? '0',
+                    unit: 'kcal',
+                  ),
+                  MacroInfo(
+                    label: 'Proteínas',
+                    value: food.proteinas?.toStringAsFixed(1) ?? '0',
+                    unit: 'g',
+                  ),
+                  MacroInfo(
+                    label: 'Carbos',
+                    value: food.carboidratos?.toStringAsFixed(1) ?? '0',
+                    unit: 'g',
+                  ),
+                  MacroInfo(
+                    label: 'Gorduras',
+                    value: food.gorduras?.toStringAsFixed(1) ?? '0',
+                    unit: 'g',
+                  ),
+                ],
+              ),
+              SizedBox(height: 24),
+
+              TextField(
+                controller: gramsController,
+                decoration: InputDecoration(
+                  labelText: 'Quantidade (g)',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  prefixIcon: Icon(Icons.scale),
+                ),
+                keyboardType: TextInputType.numberWithOptions(decimal: true),
+                autofocus: true,
+              ),
+              SizedBox(height: 16),
+
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: theme.colorScheme.onPrimary,
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                  ),
+                  onPressed: () {
+                    final grams = double.tryParse(gramsController.text) ?? 0;
+                    if (grams > 0) {
+                      addFoodToCurrentSelection(food, grams, mealCategory);
+                      Navigator.of(sheetContext).pop();
+                    }
+                  },
+                  child: Text(
+                    'Adicionar à ${_convertMealCategoryToName(mealCategory)}',
+                    style: TextStyle(color: theme.colorScheme.surface),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   Future<void> createNewDiet(
     String diet_name,
     String user_uid,
@@ -259,48 +364,11 @@ class DietasViewModel with ChangeNotifier {
             FoodModel food = await _firestoreService.getFoodById(
               selectedItem.id,
             );
-            _showGramsDialog(context, food, mealCategory);
+            _showFoodDetailsSheet(context, food, mealCategory);
+            //_showGramsDialog(context, food, mealCategory);
           },
           recentItems: recentItems,
         ),
-      ),
-    );
-  }
-
-  void _showGramsDialog(
-    BuildContext context,
-    FoodModel item,
-    String mealCategory,
-  ) {
-    final TextEditingController gramsController = TextEditingController();
-
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('Adicionar ${item.title}'),
-        content: TextField(
-          controller: gramsController,
-          decoration: InputDecoration(labelText: 'Gramas (g)'),
-          keyboardType: TextInputType.numberWithOptions(decimal: true),
-          autofocus: true,
-        ),
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text('Cancelar'),
-          ),
-          TextButton(
-            onPressed: () {
-              final grams = double.tryParse(gramsController.text) ?? 0;
-              if (grams > 0) {
-                addFoodToCurrentSelection(item, grams, mealCategory);
-                Navigator.of(ctx).pop();
-              }
-            },
-            child: Text('Adicionar'),
-          ),
-        ],
       ),
     );
   }
@@ -343,5 +411,20 @@ class DietasViewModel with ChangeNotifier {
       print("Erro ao salvar $e");
     }
     selectDiet(_selectedDiet);
+  }
+
+  String _convertMealCategoryToName(String mealCategory) {
+    switch (mealCategory) {
+      case 'breakfast':
+        return 'Café da Manhã';
+      case 'lunch':
+        return 'Almoço';
+      case 'dinner':
+        return 'Janta';
+      case 'snack':
+        return 'Lanche';
+      default:
+        return 'Lanche';
+    }
   }
 }
