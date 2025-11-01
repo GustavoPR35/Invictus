@@ -186,7 +186,7 @@ class DietasPage extends StatelessWidget {
                       // Handle day selection
                     },
                   ),
-                  CalorieTracker(
+                  _CalorieTracker(
                     consumedCals: consumedCals,
                     totalCals: totalCals,
                     carbs: carbs,
@@ -246,7 +246,7 @@ class DietasPage extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 16.0),
-                  MealSections(viewModel: viewModel),
+                  _MealSections(viewModel: viewModel),
                 ],
               ),
             ),
@@ -254,9 +254,8 @@ class DietasPage extends StatelessWidget {
   }
 }
 
-class CalorieTracker extends StatefulWidget {
-  const CalorieTracker({
-    super.key,
+class _CalorieTracker extends StatefulWidget {
+  const _CalorieTracker({
     required this.consumedCals,
     required this.totalCals,
     required this.carbs,
@@ -271,10 +270,10 @@ class CalorieTracker extends StatefulWidget {
   final num protein;
 
   @override
-  State<CalorieTracker> createState() => _CalorieTrackerState();
+  State<_CalorieTracker> createState() => _CalorieTrackerState();
 }
 
-class _CalorieTrackerState extends State<CalorieTracker> {
+class _CalorieTrackerState extends State<_CalorieTracker> {
   @override
   Widget build(BuildContext context) {
     final textColor = Theme.of(context).colorScheme.surface;
@@ -424,11 +423,10 @@ class _CalorieTrackerState extends State<CalorieTracker> {
   }
 }
 
-class MealSections extends StatelessWidget {
+class _MealSections extends StatelessWidget {
   final DietasViewModel viewModel;
 
-  const MealSections({
-    super.key,
+  const _MealSections({
     required this.viewModel,
   });
 
