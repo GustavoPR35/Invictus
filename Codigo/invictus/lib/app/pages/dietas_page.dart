@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:invictus/core/models/diet_model.dart';
 import 'package:invictus/core/models/selectable_item.dart';
 import 'package:invictus/core/models/selection_type.dart';
 import 'package:invictus/core/services/firestore_service.dart';
-import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:invictus/presentation/views/searchselector_screen.dart';
 import 'package:invictus/presentation/viewmodels/dietas_viewmodel.dart';
 import 'package:invictus/presentation/widgets/week_calendar.dart';
@@ -12,7 +10,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class DietasPage extends StatelessWidget {
-  DietasPage({Key? key}) : super(key: key);
+  DietasPage({super.key});
 
   final foodService = FirestoreService();
 
@@ -88,7 +86,7 @@ class DietasPage extends StatelessWidget {
                             Navigator.of(context).pop();
                           },
                         );
-                      }).toList(),
+                      }),
                       const Divider(),
                       ListTile(
                         leading: Icon(Icons.add, color: colorScheme.primary),
@@ -148,13 +146,11 @@ class DietasPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<DietasViewModel>();
-    final userViewModel = Provider.of<UserViewModel>(context, listen: true);
     const totalCals = 2100;
     final consumedCals = viewModel.totalConsumedCalories.round();
     final protein = viewModel.totalConsumedProtein;
     final carbs = viewModel.totalConsumedCarbs;
     final fats = viewModel.totalConsumedFats;
-    List<SelectableItem> diets = [];
     final theme = Theme.of(context);
     Widget appBarTitle = GestureDetector(
       onTap: () {
@@ -250,85 +246,7 @@ class DietasPage extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 16.0),
-                  if (viewModel.isDailyLogMode) ...[
-                    FoodList(
-                      title: 'Café da Manhã',
-                      foods: viewModel.getItemsForCategory('breakfast'),
-                      isPlanMode: false,
-                      onAddFood: () =>
-                          viewModel.openFoodSelector(context, 'breakfast'),
-                    ),
-                    SizedBox(height: 16.0),
-                    FoodList(
-                      title: 'Almoço',
-                      foods: viewModel.getItemsForCategory('lunch'),
-                      isPlanMode: false,
-                      onAddFood: () =>
-                          viewModel.openFoodSelector(context, 'lunch'),
-                    ),
-                    SizedBox(height: 16.0),
-                    FoodList(
-                      title: 'Lanche',
-                      foods: viewModel.getItemsForCategory('snack'),
-                      isPlanMode: false,
-                      onAddFood: () =>
-                          viewModel.openFoodSelector(context, 'snack'),
-                    ),
-                    SizedBox(height: 16.0),
-                    FoodList(
-                      title: 'Jantar',
-                      foods: viewModel.getItemsForCategory('dinner'),
-                      isPlanMode: false,
-                      onAddFood: () =>
-                          viewModel.openFoodSelector(context, 'dinner'),
-                    ),
-                    SizedBox(height: 128.0),
-                  ] else ...[
-                    FoodList(
-                      title: 'Café da Manhã',
-                      foods: viewModel.getPlannedItemsForCategory('breakfast'),
-                      isPlanMode: true,
-                      onAddFood: () =>
-                          viewModel.openFoodSelector(context, 'breakfast'),
-                      onItemConsumed: (item) {
-                        viewModel.consumePlannedItem(item);
-                      },
-                    ),
-                    SizedBox(height: 16.0),
-                    FoodList(
-                      title: 'Almoço',
-                      foods: viewModel.getPlannedItemsForCategory('lunch'),
-                      isPlanMode: true,
-                      onAddFood: () =>
-                          viewModel.openFoodSelector(context, 'lunch'),
-                      onItemConsumed: (item) {
-                        viewModel.consumePlannedItem(item);
-                      },
-                    ),
-                    SizedBox(height: 16.0),
-                    FoodList(
-                      title: 'Lanche',
-                      foods: viewModel.getPlannedItemsForCategory('snack'),
-                      isPlanMode: true,
-                      onAddFood: () =>
-                          viewModel.openFoodSelector(context, 'snack'),
-                      onItemConsumed: (item) {
-                        viewModel.consumePlannedItem(item);
-                      },
-                    ),
-                    SizedBox(height: 16.0),
-                    FoodList(
-                      title: 'Jantar',
-                      foods: viewModel.getPlannedItemsForCategory('dinner'),
-                      isPlanMode: true,
-                      onAddFood: () =>
-                          viewModel.openFoodSelector(context, 'dinner'),
-                      onItemConsumed: (item) {
-                        viewModel.consumePlannedItem(item);
-                      },
-                    ),
-                    SizedBox(height: 128.0),
-                  ],
+                  MealSections(viewModel: viewModel),
                 ],
               ),
             ),
@@ -503,5 +421,99 @@ class _CalorieTrackerState extends State<CalorieTracker> {
         ],
       ),
     );
+  }
+}
+
+class MealSections extends StatelessWidget {
+  final DietasViewModel viewModel;
+
+  const MealSections({
+    super.key,
+    required this.viewModel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    // Keep exact structure/spacing from the original file so behavior
+    // and layout remain identical.
+    if (viewModel.isDailyLogMode) {
+      return Column(
+        children: [
+          FoodList(
+            title: 'Café da Manhã',
+            foods: viewModel.getItemsForCategory('breakfast'),
+            isPlanMode: false,
+            onAddFood: () => viewModel.openFoodSelector(context, 'breakfast'),
+          ),
+          const SizedBox(height: 16.0),
+          FoodList(
+            title: 'Almoço',
+            foods: viewModel.getItemsForCategory('lunch'),
+            isPlanMode: false,
+            onAddFood: () => viewModel.openFoodSelector(context, 'lunch'),
+          ),
+          const SizedBox(height: 16.0),
+          FoodList(
+            title: 'Lanche',
+            foods: viewModel.getItemsForCategory('snack'),
+            isPlanMode: false,
+            onAddFood: () => viewModel.openFoodSelector(context, 'snack'),
+          ),
+          const SizedBox(height: 16.0),
+          FoodList(
+            title: 'Jantar',
+            foods: viewModel.getItemsForCategory('dinner'),
+            isPlanMode: false,
+            onAddFood: () => viewModel.openFoodSelector(context, 'dinner'),
+          ),
+          const SizedBox(height: 128.0),
+        ],
+      );
+    } else {
+      return Column(
+        children: [
+          FoodList(
+            title: 'Café da Manhã',
+            foods: viewModel.getPlannedItemsForCategory('breakfast'),
+            isPlanMode: true,
+            onAddFood: () => viewModel.openFoodSelector(context, 'breakfast'),
+            onItemConsumed: (item) {
+              viewModel.consumePlannedItem(item);
+            },
+          ),
+          const SizedBox(height: 16.0),
+          FoodList(
+            title: 'Almoço',
+            foods: viewModel.getPlannedItemsForCategory('lunch'),
+            isPlanMode: true,
+            onAddFood: () => viewModel.openFoodSelector(context, 'lunch'),
+            onItemConsumed: (item) {
+              viewModel.consumePlannedItem(item);
+            },
+          ),
+          const SizedBox(height: 16.0),
+          FoodList(
+            title: 'Lanche',
+            foods: viewModel.getPlannedItemsForCategory('snack'),
+            isPlanMode: true,
+            onAddFood: () => viewModel.openFoodSelector(context, 'snack'),
+            onItemConsumed: (item) {
+              viewModel.consumePlannedItem(item);
+            },
+          ),
+          const SizedBox(height: 16.0),
+          FoodList(
+            title: 'Jantar',
+            foods: viewModel.getPlannedItemsForCategory('dinner'),
+            isPlanMode: true,
+            onAddFood: () => viewModel.openFoodSelector(context, 'dinner'),
+            onItemConsumed: (item) {
+              viewModel.consumePlannedItem(item);
+            },
+          ),
+          const SizedBox(height: 128.0),
+        ],
+      );
+    }
   }
 }

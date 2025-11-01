@@ -5,7 +5,6 @@ import 'package:invictus/presentation/viewmodels/dietas_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:provider/provider.dart';
 import 'package:invictus/presentation/widgets/food_list.dart';
-import 'package:invictus/core/models/food_item.dart';
 import 'package:invictus/presentation/widgets/exercise_list.dart';
 import 'package:invictus/core/models/exercise.dart';
 
