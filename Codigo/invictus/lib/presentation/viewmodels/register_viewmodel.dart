@@ -44,9 +44,9 @@ class RegisterViewModel extends ChangeNotifier {
 
   Future<bool> register() async {
     _isLoading = true;
+    _errorMessage = '';
     notifyListeners();
     try {
-      _isLoading = false;
       List<String> partes = _email.split("@");
       if (partes.length != 2) {
         throw FirebaseAuthException(code: 'invalid-email');
@@ -60,7 +60,6 @@ class RegisterViewModel extends ChangeNotifier {
             email: email.toString(),
             password: _senha,
           );
-      const bool registrationSuccessful = true;
       User? user = userCredential.user;
       if (user != null) {
         await FirebaseFirestore.instance
@@ -83,10 +82,8 @@ class RegisterViewModel extends ChangeNotifier {
               'profilePicUrl': DEFAULT_PROFILE_URL,
             });
       }
-      notifyListeners();
-      return registrationSuccessful;
+      return true;
     } on FirebaseAuthException catch (e) {
-      _isLoading = false;
       switch (e.code) {
         case 'weak-password':
           _errorMessage = "A senha é muito fraca. Tente uma mais forte.";
@@ -97,8 +94,10 @@ class RegisterViewModel extends ChangeNotifier {
         default:
           _errorMessage = "Ocorreu um erro. Tente novamente.";
       }
-      notifyListeners();
       return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
   }
 }

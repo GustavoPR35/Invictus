@@ -29,6 +29,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        backgroundColor: Theme.of(context).colorScheme.surface,
         title: const Text("Erro no Cadastro"),
         content: Text(message),
         actions: <Widget>[

@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 
 class OnboardingViewModel extends ChangeNotifier {
+  UserViewModel _userViewModel;
+  OnboardingViewModel(this._userViewModel);
+  void updateUserViewModel(UserViewModel newVM) {
+    _userViewModel = newVM;
+  }
+
   String _objetivoFitness = '';
   double _peso = 0.0;
   int _altura = 0;
@@ -66,6 +73,7 @@ class OnboardingViewModel extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
     try {
+      print("salvando onboarding");
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) {
         print("Erro: nao era pra acontecer");
@@ -87,6 +95,9 @@ class OnboardingViewModel extends ChangeNotifier {
         'onboardingComplete': true,
       };
       await userDocRef.update(dataToSave);
+      print("Dados salvos. Atualizando o UserViewModel...");
+      await _userViewModel.loadUserData();
+      print("UserViewModel atualizado.");
       _isLoading = false;
       notifyListeners();
       return true;
