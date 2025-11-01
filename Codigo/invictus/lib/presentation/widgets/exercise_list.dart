@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:invictus/core/models/exercise.dart';
+import 'package:invictus/core/models/workout_model.dart';
 import 'package:invictus/presentation/viewmodels/fichas_viewmodel.dart';
 import 'package:provider/provider.dart';
 
 class ExerciseList extends StatefulWidget {
-  final List<Exercise> exercises;
+  final List<WorkoutExerciseModel> exercises;
   final String title;
-  final Function(Exercise)? onExerciseTap;
+  final Function(WorkoutExerciseModel)? onExerciseTap;
   final Function(int, ExerciseStatus)? onStatusChanged;
 
   const ExerciseList({
@@ -120,7 +120,7 @@ class _ExerciseListState extends State<ExerciseList> {
 }
 
 class _ExerciseListItem extends StatelessWidget {
-  final Exercise exercise;
+  final WorkoutExerciseModel exercise;
   final int exerciseIndex;
   final VoidCallback? onTap;
   final Function(int, ExerciseStatus)? onStatusChanged;
@@ -174,7 +174,7 @@ class _ExerciseListItem extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    exercise.name,
+                    exercise.title,
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 2),

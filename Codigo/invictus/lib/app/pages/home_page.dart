@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:invictus/core/models/meal_log_item.dart';
+import 'package:invictus/core/models/workout_model.dart';
 import 'package:invictus/presentation/viewmodels/dietas_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/fichas_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:provider/provider.dart';
 import 'package:invictus/presentation/widgets/food_list.dart';
 import 'package:invictus/presentation/widgets/exercise_list.dart';
-import 'package:invictus/core/models/exercise.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -17,15 +17,16 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  late List<Exercise> exercises;
+  late List<WorkoutExerciseModel> exercises;
 
   @override
   void initState() {
     super.initState();
     exercises = [
-      Exercise(
+      WorkoutExerciseModel(
+        id: 'we1',
         exerciseId: 'ex1',
-        name: 'Aquecimento',
+        title: 'Aquecimento',
         sets: 1,
         reps: 1,
         weight: 0.0,
@@ -153,18 +154,7 @@ class _HomePageState extends State<HomePage> {
                 SizedBox(height: 16.0),
                 ExerciseList(
                   title: 'Exercícios de Hoje',
-                  exercises: fichasViewModel.currentWorkoutExercises
-                      .map(
-                        (we) => Exercise(
-                          name: we.name ?? "Exercicio",
-                          exerciseId: we.exerciseId,
-                          sets: we.sets,
-                          reps: we.reps,
-                          weight: we.weight,
-                          status: ExerciseStatus.pending,
-                        ),
-                      )
-                      .toList(),
+                  exercises: fichasViewModel.currentWorkoutExercises,
                   onExerciseTap: (exercise) {
                     // Handle exercise tap
                   },

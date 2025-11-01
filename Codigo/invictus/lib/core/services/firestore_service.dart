@@ -1,7 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:invictus/core/models/diet_model.dart';
-import 'package:invictus/core/models/exercise.dart';
-import 'package:invictus/core/models/exercise_model.dart';
 import 'package:invictus/core/models/food_model.dart';
 import 'package:invictus/core/models/meal_log_item.dart';
 import 'package:invictus/core/models/workout_model.dart';
@@ -135,7 +133,7 @@ class FirestoreService {
       // 2. CRIAR O OBJETO COMPLETO COM O NOME
       // Nós usamos o 'copyWith' corrigido para criar uma nova instância
       // com os dados originais + o nome que acabamos de buscar.
-      final completeExercise = exercise.copyWith(name: exerciseName);
+      final completeExercise = exercise.copyWith(title: exerciseName);
 
       // 3. PREPARAR AS REFERÊNCIAS
       final workoutRef = _db.collection('workouts').doc(workoutId);
@@ -171,7 +169,7 @@ class FirestoreService {
         .toList();
   }
 
-   Future<List<ExerciseModel>> searchExercises(String query) async {
+   Future<List<WorkoutExerciseModel>> searchExercises(String query) async {
     try {
       Query querySnapshot;
       String searchQuery = query.toLowerCase();
@@ -189,7 +187,7 @@ class FirestoreService {
       final snapshot = await querySnapshot.get();
 
       final list = snapshot.docs.map((doc) {
-        return ExerciseModel.fromSnapshot(doc);
+        return WorkoutExerciseModel.fromSnapshot(doc);
       }).toList();
       return list;
     } catch (e) {
@@ -200,12 +198,12 @@ class FirestoreService {
     }
   }
 
-  Future<ExerciseModel> getExerciseById(String id) async {
+  Future<WorkoutExerciseModel> getExerciseById(String id) async {
   try {
     final doc = await _db.collection('exercises_en').doc(id).get();
 
     if (doc.exists) {
-      return ExerciseModel.fromSnapshot(doc);
+      return WorkoutExerciseModel.fromSnapshot(doc);
     } else {
       throw Exception('Exercício com ID $id não encontrado.');
     }

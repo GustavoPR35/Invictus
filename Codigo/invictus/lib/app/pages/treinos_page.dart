@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:invictus/core/models/selectable_item.dart';
+import 'package:invictus/core/models/workout_model.dart';
 import 'package:invictus/core/services/firestore_service.dart';
 import 'package:invictus/presentation/viewmodels/fichas_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:invictus/presentation/widgets/progress/custom_progress_bar.dart';
 import 'package:invictus/presentation/widgets/exercise_list.dart';
-import 'package:invictus/core/models/exercise.dart';
 import 'package:provider/provider.dart';
 
 class TreinosPage extends StatefulWidget {
@@ -20,16 +20,17 @@ class _TreinosPageState extends State<TreinosPage> {
 
   final workoutService = FirestoreService();
 
-  late List<Exercise> exercises;
+  late List<WorkoutExerciseModel> exercises;
   List<SelectableItem> workouts = [];
 
   @override
   void initState() {
     super.initState();
     exercises = [
-      Exercise(
+      WorkoutExerciseModel(
+        id: 'we1',
         exerciseId: 'ex1',
-        name: 'Aquecimento',
+        title: 'Aquecimento',
         sets: 1,
         reps: 1,
         weight: 0.0,
@@ -215,16 +216,7 @@ class _TreinosPageState extends State<TreinosPage> {
             // Exercise List
             ExerciseList(
               title: workoutViewModel.selectedWorkout.name,
-              exercises: workoutViewModel.currentWorkoutExercises
-                  .map((we) => Exercise(
-                        name: we.name ?? "Exercício",
-                        exerciseId: we.exerciseId,
-                        sets: we.sets,
-                        reps: we.reps,
-                        weight: we.weight,
-                        status: ExerciseStatus.pending,
-                      ))
-                  .toList(),
+              exercises: workoutViewModel.currentWorkoutExercises,
               onExerciseTap: (exercise) {
                 // Handle exercise tap
               },

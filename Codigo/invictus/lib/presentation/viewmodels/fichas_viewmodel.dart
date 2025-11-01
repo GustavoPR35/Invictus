@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:invictus/core/models/exercise_model.dart';
 import 'package:invictus/core/models/selection_type.dart';
 import 'package:invictus/core/models/workout_model.dart';
 import 'package:invictus/core/services/firestore_service.dart';
@@ -96,7 +95,7 @@ class FichasViewModel with ChangeNotifier {
     }
   }
 
-  void _showDetailsDialog(BuildContext context, ExerciseModel item) {
+  void _showDetailsDialog(BuildContext context, WorkoutExerciseModel item) {
     final TextEditingController repsController = TextEditingController();
     final TextEditingController setsController = TextEditingController();
     final TextEditingController weightController = TextEditingController();
@@ -159,7 +158,7 @@ class FichasViewModel with ChangeNotifier {
           type: SelectionType.exercise,
           searchLogic: (query) => _firestoreService.searchExercises(query),
           onItemSelected: (selectedItem) async {
-            ExerciseModel exercise = await _firestoreService.getExerciseById(
+            WorkoutExerciseModel exercise = await _firestoreService.getExerciseById(
               selectedItem.id,
             );
             _showDetailsDialog(context, exercise);
@@ -172,15 +171,16 @@ class FichasViewModel with ChangeNotifier {
   }
 
   Future<void> addExerciseToCurrentWorkout(
-    ExerciseModel exercise,
+    WorkoutExerciseModel exercise,
     int reps,
     int sets,
     double weight,
   ) async {
     try {
       WorkoutExerciseModel workoutExerciseModel = WorkoutExerciseModel(
+        id: exercise.id,
         exerciseId: exercise.id,
-        name: exercise.name,
+        title: exercise.title,
         sets: sets,
         reps: reps,
         weight: weight,
