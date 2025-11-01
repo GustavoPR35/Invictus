@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:invictus/core/models/selectable_item.dart';
 import 'package:invictus/core/models/selection_type.dart';
 import 'package:invictus/core/services/firestore_service.dart';
+import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:invictus/presentation/views/searchselector_screen.dart';
 import 'package:invictus/presentation/viewmodels/dietas_viewmodel.dart';
 import 'package:invictus/presentation/widgets/week_calendar.dart';
@@ -13,7 +14,6 @@ class DietasPage extends StatelessWidget {
   DietasPage({super.key});
 
   final foodService = FirestoreService();
-
   void openFoodSelector(BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
     final List<String> recentIds = prefs.getStringList('recent_food_ids') ?? [];
@@ -39,7 +39,11 @@ class DietasPage extends StatelessWidget {
     );
   }
 
-  void _showDietSelectorSheet(BuildContext context, DietasViewModel viewModel) {
+  void _showDietSelectorSheet(
+    BuildContext context,
+    DietasViewModel viewModel,
+    UserViewModel userViewModel,
+  ) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     showModalBottomSheet(
@@ -96,7 +100,11 @@ class DietasPage extends StatelessWidget {
                         ),
                         onTap: () {
                           Navigator.of(context).pop();
-                          _showCreateDietDialog(context, viewModel);
+                          _showCreateDietDialog(
+                            context,
+                            viewModel,
+                            userViewModel,
+                          );
                         },
                       ),
                     ],
@@ -110,7 +118,11 @@ class DietasPage extends StatelessWidget {
     );
   }
 
-  void _showCreateDietDialog(BuildContext context, DietasViewModel viewModel) {
+  void _showCreateDietDialog(
+    BuildContext context,
+    DietasViewModel viewModel,
+    UserViewModel userViewModel,
+  ) {
     final TextEditingController nameController = TextEditingController();
     showDialog(
       context: context,
@@ -131,7 +143,11 @@ class DietasPage extends StatelessWidget {
             TextButton(
               onPressed: () {
                 if (nameController.text.isNotEmpty) {
-                  viewModel.createNewDiet(nameController.text);
+                  viewModel.createNewDiet(
+                    nameController.text,
+                    userViewModel.user!.uid,
+                    null,
+                  );
                   Navigator.of(context).pop();
                 }
               },
@@ -145,6 +161,7 @@ class DietasPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final userViewModel = context.watch<UserViewModel>();
     final viewModel = context.watch<DietasViewModel>();
     const totalCals = 2100;
     final consumedCals = viewModel.totalConsumedCalories.round();
@@ -154,7 +171,7 @@ class DietasPage extends StatelessWidget {
     final theme = Theme.of(context);
     Widget appBarTitle = GestureDetector(
       onTap: () {
-        _showDietSelectorSheet(context, viewModel);
+        _showDietSelectorSheet(context, viewModel, userViewModel);
       },
       child: Row(
         mainAxisSize: MainAxisSize.min,
