@@ -193,43 +193,6 @@ class DietasPage extends StatelessWidget {
                     fats: fats,
                     protein: protein,
                   ),
-                  // FilledButton(
-                  //   onPressed: () {
-                  //     print(viewModel.selectedDiet);
-                  //   },
-                  //   child: Text(
-                  //     "Adicionar comida",
-                  //     style: TextStyle(color: Colors.white),
-                  //   ),
-                  // ),
-                  // FilledButton(
-                  //   onPressed: () {
-                  //     foodService.createDiet(
-                  //       userId: userViewModel.user!.uid,
-                  //       creatorId: userViewModel.user!.uid,
-                  //       name: "Dieta Exemplo",
-                  //     );
-                  //     print("Criado dieta");
-                  //   },
-                  //   child: Text("Adicionar dieta"),
-                  // ),
-                  // FilledButton(
-                  //   onPressed: () async {
-                  //     diets =
-                  //         await foodService.getUserDiets(
-                  //               userViewModel.user!.uid,
-                  //             )
-                  //             as List<DietModel>;
-                  //     print(diets);
-                  //   },
-                  //   child: Text("Get dietas"),
-                  // ),
-                  // FilledButton(
-                  //   onPressed: () {
-                  //     foodService.addMealItemToDiet(dietId: dietId, mealItem: mealItem)
-                  //   },
-                  //   child: Text("Adicionar refeição")
-                  // ),
                   SizedBox(
                     width: double.infinity,
                     child: Column(
@@ -427,15 +390,10 @@ class _CalorieTrackerState extends State<CalorieTracker> {
 class MealSections extends StatelessWidget {
   final DietasViewModel viewModel;
 
-  const MealSections({
-    super.key,
-    required this.viewModel,
-  });
+  const MealSections({super.key, required this.viewModel});
 
   @override
   Widget build(BuildContext context) {
-    // Keep exact structure/spacing from the original file so behavior
-    // and layout remain identical.
     if (viewModel.isDailyLogMode) {
       return Column(
         children: [
