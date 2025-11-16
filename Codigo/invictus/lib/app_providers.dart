@@ -2,6 +2,7 @@ import 'package:invictus/core/services/firestore_service.dart';
 import 'package:invictus/presentation/managers/theme_manager.dart';
 import 'package:invictus/presentation/viewmodels/dietas_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/fichas_viewmodel.dart';
+import 'package:invictus/presentation/viewmodels/location_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/login_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/onboarding_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/register_viewmodel.dart';
@@ -18,6 +19,9 @@ final List<SingleChildWidget> viewModelsProviders = [
   ChangeNotifierProvider<UserViewModel>(create: (_) => UserViewModel()),
   ChangeNotifierProvider<LoginViewModel>(create: (_) => LoginViewModel()),
   ChangeNotifierProvider<RegisterViewModel>(create: (_) => RegisterViewModel()),
+  ChangeNotifierProvider<LocationViewModel>(
+    create: (context) => LocationViewModel(),
+  ),
   ChangeNotifierProxyProvider<UserViewModel, OnboardingViewModel>(
     create: (context) => OnboardingViewModel(
       context.read<UserViewModel>(), // Injeta o UserViewModel
