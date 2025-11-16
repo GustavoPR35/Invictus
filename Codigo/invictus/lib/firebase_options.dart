@@ -85,4 +85,5 @@ class DefaultFirebaseOptions {
     storageBucket: 'invictus-app-ti4.firebasestorage.app',
     measurementId: 'G-052NMVH79P',
   );
+
 }
