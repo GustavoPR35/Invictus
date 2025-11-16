@@ -1,4 +1,6 @@
 import 'package:invictus/core/services/firestore_service.dart';
+import 'package:invictus/core/services/location_service.dart';
+import 'package:invictus/core/services/places_service.dart';
 import 'package:invictus/presentation/managers/theme_manager.dart';
 import 'package:invictus/presentation/viewmodels/dietas_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/fichas_viewmodel.dart';
@@ -12,6 +14,8 @@ import 'package:provider/single_child_widget.dart';
 
 final List<SingleChildWidget> servicesProviders = [
   Provider<FirestoreService>(create: (_) => FirestoreService()),
+  Provider<PlacesService>(create: (_) => PlacesService()),
+  Provider<LocationService>(create: (_) => LocationService()),
 ];
 
 final List<SingleChildWidget> viewModelsProviders = [
@@ -20,7 +24,10 @@ final List<SingleChildWidget> viewModelsProviders = [
   ChangeNotifierProvider<LoginViewModel>(create: (_) => LoginViewModel()),
   ChangeNotifierProvider<RegisterViewModel>(create: (_) => RegisterViewModel()),
   ChangeNotifierProvider<LocationViewModel>(
-    create: (context) => LocationViewModel(),
+    create: (context) => LocationViewModel(
+      context.read<LocationService>(),
+      context.read<PlacesService>(),
+    ),
   ),
   ChangeNotifierProxyProvider<UserViewModel, OnboardingViewModel>(
     create: (context) => OnboardingViewModel(
