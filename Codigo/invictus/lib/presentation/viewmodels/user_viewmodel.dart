@@ -14,21 +14,17 @@ class UserViewModel extends ChangeNotifier {
     _isLoading = true;
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
-      print("achou nada");
       _isLoading = false;
       notifyListeners();
       return;
     } // Não há usuário para carregar
-
     try {
-      print("encontrei pegando");
       final docSnap = await FirebaseFirestore.instance
           .collection('usuarios')
           .doc(user.uid)
           .get();
 
       if (docSnap.exists) {
-        print("existe sim");
         _user = UserModel.fromMap(docSnap.data() as Map<String, dynamic>);
         notifyListeners();
       }

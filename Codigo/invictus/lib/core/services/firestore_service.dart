@@ -119,7 +119,7 @@ class FirestoreService {
       String exerciseName = 'Exercício'; // Nome padrão caso falhe
       try {
         final nameDoc = await _db
-            .collection('exercises_en')
+            .collection('exercises_pt')
             .doc(exercise.exerciseId)
             .get();
 
@@ -162,7 +162,7 @@ class FirestoreService {
 
   Future<List<Map<String, dynamic>>> getExercicios() async {
     QuerySnapshot snapshot = await FirebaseFirestore.instance
-        .collection('exercises_en')
+        .collection('exercises_pt')
         .limit(5)
         .get();
     return snapshot.docs
@@ -176,10 +176,10 @@ class FirestoreService {
       String searchQuery = query.toLowerCase();
 
       if (query.isEmpty) {
-        querySnapshot = _db.collection('exercises_en').limit(20);
+        querySnapshot = _db.collection('exercises_pt').limit(20);
       } else {
         querySnapshot = _db
-            .collection('exercises_en')
+            .collection('exercises_pt')
             .where('name', isGreaterThanOrEqualTo: searchQuery)
             .where('name', isLessThanOrEqualTo: searchQuery + '\uf8ff')
             .limit(20);
@@ -201,7 +201,7 @@ class FirestoreService {
 
   Future<WorkoutExerciseModel> getExerciseById(String id) async {
     try {
-      final doc = await _db.collection('exercises_en').doc(id).get();
+      final doc = await _db.collection('exercises_pt').doc(id).get();
 
       if (doc.exists) {
         return WorkoutExerciseModel.fromSnapshot(doc);
@@ -219,7 +219,7 @@ class FirestoreService {
 
   Future<ExerciseModel> getExerciseDetailsById(String id) async {
     try {
-      final doc = await _db.collection('exercises_en').doc(id).get();
+      final doc = await _db.collection('exercises_pt').doc(id).get();
 
       if (doc.exists) {
         return ExerciseModel.fromSnapshot(doc);
