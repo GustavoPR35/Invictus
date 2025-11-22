@@ -3,6 +3,7 @@ import 'package:invictus/core/models/meal_log_item.dart';
 
 class FoodList extends StatelessWidget {
   final List<MealLogItem> foods;
+  final List<MealLogItem> consumedItems;
   final String title;
   final VoidCallback? onAddFood;
   final bool isPlanMode;
@@ -12,6 +13,7 @@ class FoodList extends StatelessWidget {
   const FoodList({
     super.key,
     required this.foods,
+    this.consumedItems = const [],
     this.title = 'Alimentos',
     this.onAddFood,
     this.isPlanMode = false,
@@ -116,9 +118,15 @@ class FoodList extends StatelessWidget {
                   itemCount: foods.length,
                   itemBuilder: (context, index) {
                     final food = foods[index];
+                    final bool isConsumed = consumedItems.any(
+                      (loggedItem) =>
+                          loggedItem.foodRef.id == food.foodRef.id &&
+                          loggedItem.mealCategory == food.mealCategory,
+                    );
                     return _FoodListItem(
                       food: food,
                       isPlanMode: isPlanMode,
+                      isConsumed: isConsumed,
                       onConsume: () => onItemConsumed?.call(food),
                       onEdit: () => onItemEdit?.call(food),
                       onRemove: () => onItemRemove?.call(food),
@@ -134,12 +142,14 @@ class FoodList extends StatelessWidget {
 class _FoodListItem extends StatelessWidget {
   final MealLogItem food;
   final bool isPlanMode;
+  final bool isConsumed;
   final VoidCallback? onConsume;
   final VoidCallback? onEdit;
   final VoidCallback? onRemove;
   const _FoodListItem({
     required this.food,
     this.isPlanMode = false,
+    this.isConsumed = false,
     this.onConsume,
     this.onEdit,
     this.onRemove,
@@ -147,11 +157,45 @@ class _FoodListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Widget mealMenu = PopupMenuButton<String>(
+      icon: Icon(Icons.more_vert, color: Colors.grey[600]),
+      color: Theme.of(context).colorScheme.surface,
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+      onSelected: (value) {
+        if (value == 'edit') {
+          onEdit?.call();
+        } else if (value == 'remove') {
+          onRemove?.call();
+        }
+      },
+      itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+        PopupMenuItem<String>(
+          value: 'edit',
+          child: Row(
+            children: [
+              Icon(Icons.edit_outlined, size: 20),
+              SizedBox(width: 10),
+              Text('Editar'),
+            ],
+          ),
+        ),
+        PopupMenuItem<String>(
+          value: 'remove',
+          child: Row(
+            children: [
+              Icon(Icons.delete_outline, color: Colors.red, size: 20),
+              SizedBox(width: 10),
+              Text('Remover', style: TextStyle(color: Colors.red)),
+            ],
+          ),
+        ),
+      ],
+    );
     return Container(
       padding: const EdgeInsets.all(16.0),
       child: Row(
         children: [
-          // Food icon
           Container(
             padding: const EdgeInsets.all(10.0),
             decoration: BoxDecoration(
@@ -188,48 +232,14 @@ class _FoodListItem extends StatelessWidget {
           if (isPlanMode)
             IconButton(
               onPressed: onConsume,
-              icon: Icon(Icons.check_circle_outline, color: Colors.green),
-            )
-          else
-            // 1. SUBSTITUA O IconButton POR ISTO:
-            PopupMenuButton<String>(
-              icon: Icon(Icons.more_vert, color: Colors.grey[600]),
-              color: Theme.of(context).colorScheme.surface,
-              elevation: 2,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12.0),
-              ),
-              onSelected: (value) {
-                if (value == 'edit') {
-                  onEdit?.call();
-                } else if (value == 'remove') {
-                  onRemove?.call();
-                }
-              },
-              // 3. 'itemBuilder' constrói o menu
-              itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-                PopupMenuItem<String>(
-                  value: 'edit',
-                  child: Row(
-                    children: [
-                      Icon(Icons.edit_outlined, size: 20),
-                      SizedBox(width: 10),
-                      Text('Editar'),
-                    ],
-                  ),
-                ),
-                PopupMenuItem<String>(
-                  value: 'remove',
-                  child: Row(
-                    children: [
-                      Icon(Icons.delete_outline, color: Colors.red, size: 20),
-                      SizedBox(width: 10),
-                      Text('Remover', style: TextStyle(color: Colors.red)),
-                    ],
-                  ),
-                ),
-              ],
+              icon: isConsumed
+                  ? Icon(Icons.remove_circle, color: Colors.grey)
+                  : Icon(Icons.check_circle, color: Colors.green),
+              tooltip: isConsumed
+                  ? "Desmarcar consumo"
+                  : "Marcar como consumido",
             ),
+          mealMenu,
         ],
       ),
     );

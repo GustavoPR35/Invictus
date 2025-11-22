@@ -207,9 +207,12 @@ class DietasViewModel with ChangeNotifier {
     }
   }
 
-  Future<void> removeMealItem(MealLogItem itemToRemove) async {
+  Future<void> removeMealItem(
+    MealLogItem itemToRemove, {
+    bool toggle = false,
+  }) async {
     String path;
-    if (isDailyLogMode) {
+    if (isDailyLogMode || toggle) {
       path =
           'usuarios/${_userViewModel.user!.uid}/daily_logs/$_todayDate/meal_items/${itemToRemove.id}';
     } else {
@@ -222,6 +225,7 @@ class DietasViewModel with ChangeNotifier {
     } catch (e) {
       print("Erro ao REMOVER no ViewModel: $e");
     }
+    notifyListeners();
   }
 
   Future<void> createNewDiet(
@@ -305,35 +309,42 @@ class DietasViewModel with ChangeNotifier {
   }
 
   Future<void> consumePlannedItem(MealLogItem itemFromPlan) async {
+    for (MealLogItem meal in _currentMealItems) {
+      print(meal);
+    }
     try {
-      bool alreadyConsumed = _currentMealItems.any(
+      final int existingIndex = _currentMealItems.indexWhere(
         (loggedItem) =>
             loggedItem.foodRef.id == itemFromPlan.foodRef.id &&
             loggedItem.mealCategory == itemFromPlan.mealCategory,
       );
 
-      if (alreadyConsumed) {
-        print(
-          "JÁ FOI CONSUMIDO: ${itemFromPlan.foodName}. Não vai adicionar de novo.",
+      if (existingIndex != -1) {
+        final itemToRemove = _currentMealItems[existingIndex];
+        if (itemToRemove.id.isEmpty) {
+          print("Erro: Tentando deletar item sem ID");
+          return;
+        }
+        await removeMealItem(itemToRemove, toggle: true);
+        print("Item removido/desmarcado: ${itemFromPlan.foodName}");
+      } else {
+        final MealLogItem itemToLog = MealLogItem(
+          id: '',
+          mealCategory: itemFromPlan.mealCategory,
+          foodRef: itemFromPlan.foodRef,
+          foodName: itemFromPlan.foodName,
+          grams: itemFromPlan.grams,
+          calories: itemFromPlan.calories,
+          protein: itemFromPlan.protein,
+          carbs: itemFromPlan.carbs,
+          fats: itemFromPlan.fats,
         );
-        return;
+        await _dietasService.addMealItemToDailyLog(
+          userId: _userViewModel.user!.uid,
+          date: _todayDate,
+          mealItem: itemToLog,
+        );
       }
-      final MealLogItem itemToLog = MealLogItem(
-        id: '',
-        mealCategory: itemFromPlan.mealCategory,
-        foodRef: itemFromPlan.foodRef,
-        foodName: itemFromPlan.foodName,
-        grams: itemFromPlan.grams,
-        calories: itemFromPlan.calories,
-        protein: itemFromPlan.protein,
-        carbs: itemFromPlan.carbs,
-        fats: itemFromPlan.fats,
-      );
-      await _dietasService.addMealItemToDailyLog(
-        userId: _userViewModel.user!.uid,
-        date: _todayDate,
-        mealItem: itemToLog,
-      );
       await _fetchDailyLogItems();
       notifyListeners();
     } catch (e) {

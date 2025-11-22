@@ -429,6 +429,7 @@ class _MealSections extends StatelessWidget {
           FoodList(
             title: 'Café da Manhã',
             foods: viewModel.getItemsForCategory('breakfast'),
+            consumedItems: viewModel.currentMealItems,
             isPlanMode: false,
             onAddFood: () => viewModel.openFoodSelector(context, 'breakfast'),
             onItemEdit: (item) => viewModel.openEditDialog(context, item),
@@ -438,6 +439,7 @@ class _MealSections extends StatelessWidget {
           FoodList(
             title: 'Almoço',
             foods: viewModel.getItemsForCategory('lunch'),
+            consumedItems: viewModel.currentMealItems,
             isPlanMode: false,
             onAddFood: () => viewModel.openFoodSelector(context, 'lunch'),
             onItemEdit: (item) => viewModel.openEditDialog(context, item),
@@ -447,6 +449,7 @@ class _MealSections extends StatelessWidget {
           FoodList(
             title: 'Lanche',
             foods: viewModel.getItemsForCategory('snack'),
+            consumedItems: viewModel.currentMealItems,
             isPlanMode: false,
             onAddFood: () => viewModel.openFoodSelector(context, 'snack'),
             onItemEdit: (item) => viewModel.openEditDialog(context, item),
@@ -456,6 +459,7 @@ class _MealSections extends StatelessWidget {
           FoodList(
             title: 'Jantar',
             foods: viewModel.getItemsForCategory('dinner'),
+            consumedItems: viewModel.currentMealItems,
             isPlanMode: false,
             onAddFood: () => viewModel.openFoodSelector(context, 'dinner'),
             onItemEdit: (item) => viewModel.openEditDialog(context, item),
@@ -470,8 +474,11 @@ class _MealSections extends StatelessWidget {
           FoodList(
             title: 'Café da Manhã',
             foods: viewModel.getPlannedItemsForCategory('breakfast'),
+            consumedItems: viewModel.currentMealItems,
             isPlanMode: true,
             onAddFood: () => viewModel.openFoodSelector(context, 'breakfast'),
+            onItemEdit: (item) => viewModel.openEditDialog(context, item),
+            onItemRemove: (item) => viewModel.openRemoveDialog(context, item),
             onItemConsumed: (item) {
               viewModel.consumePlannedItem(item);
             },
@@ -480,8 +487,11 @@ class _MealSections extends StatelessWidget {
           FoodList(
             title: 'Almoço',
             foods: viewModel.getPlannedItemsForCategory('lunch'),
+            consumedItems: viewModel.currentMealItems,
             isPlanMode: true,
             onAddFood: () => viewModel.openFoodSelector(context, 'lunch'),
+            onItemEdit: (item) => viewModel.openEditDialog(context, item),
+            onItemRemove: (item) => viewModel.openRemoveDialog(context, item),
             onItemConsumed: (item) {
               viewModel.consumePlannedItem(item);
             },
@@ -490,8 +500,11 @@ class _MealSections extends StatelessWidget {
           FoodList(
             title: 'Lanche',
             foods: viewModel.getPlannedItemsForCategory('snack'),
+            consumedItems: viewModel.currentMealItems,
             isPlanMode: true,
             onAddFood: () => viewModel.openFoodSelector(context, 'snack'),
+            onItemEdit: (item) => viewModel.openEditDialog(context, item),
+            onItemRemove: (item) => viewModel.openRemoveDialog(context, item),
             onItemConsumed: (item) {
               viewModel.consumePlannedItem(item);
             },
@@ -500,8 +513,11 @@ class _MealSections extends StatelessWidget {
           FoodList(
             title: 'Jantar',
             foods: viewModel.getPlannedItemsForCategory('dinner'),
+            consumedItems: viewModel.currentMealItems,
             isPlanMode: true,
             onAddFood: () => viewModel.openFoodSelector(context, 'dinner'),
+            onItemEdit: (item) => viewModel.openEditDialog(context, item),
+            onItemRemove: (item) => viewModel.openRemoveDialog(context, item),
             onItemConsumed: (item) {
               viewModel.consumePlannedItem(item);
             },
