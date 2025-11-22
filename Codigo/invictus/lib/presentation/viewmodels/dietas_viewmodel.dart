@@ -5,17 +5,17 @@ import 'package:invictus/core/models/food_model.dart';
 import 'package:invictus/core/models/meal_log_item.dart';
 import 'package:invictus/core/models/selectable_item.dart';
 import 'package:invictus/core/models/selection_type.dart';
-import 'package:invictus/core/services/firestore_service.dart';
+import 'package:invictus/core/services/dietas_service.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:invictus/presentation/views/searchselector_screen.dart';
 import 'package:invictus/presentation/widgets/macro_info.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class DietasViewModel with ChangeNotifier {
-  final FirestoreService _firestoreService;
+  final DietasService _dietasService;
   UserViewModel _userViewModel;
 
-  DietasViewModel(this._firestoreService, this._userViewModel) {
+  DietasViewModel(this._dietasService, this._userViewModel) {
     final defaultDiet = DietModel.defaultDietFromUser(_userViewModel.user!);
     _selectedDiet = defaultDiet;
     _userDiets = [defaultDiet];
@@ -115,9 +115,7 @@ class DietasViewModel with ChangeNotifier {
   Future<void> fetchUserDiets() async {
     _isLoading = true;
     notifyListeners();
-    final diets = await _firestoreService.getUserDiets(
-      _userViewModel.user!.uid,
-    );
+    final diets = await _dietasService.getUserDiets(_userViewModel.user!.uid);
     _userDiets = [
       DietModel.defaultDietFromUser(_userViewModel.user!),
       ...diets,
@@ -157,7 +155,7 @@ class DietasViewModel with ChangeNotifier {
 
   Future<void> _fetchDailyLogItems() async {
     final userId = _userViewModel.user!.uid;
-    _currentMealItems = await _firestoreService.getDailyLogItems(
+    _currentMealItems = await _dietasService.getDailyLogItems(
       userId,
       _todayDate,
     );
@@ -166,7 +164,7 @@ class DietasViewModel with ChangeNotifier {
   }
 
   Future<void> _fetchDietPlanItems(String dietId) async {
-    _plannedMealItems = await _firestoreService.getDietPlanItems(dietId);
+    _plannedMealItems = await _dietasService.getDietPlanItems(dietId);
     _isItemsLoading = false;
     notifyListeners();
   }
@@ -174,7 +172,7 @@ class DietasViewModel with ChangeNotifier {
   Future<void> updateMealItemGrams(MealLogItem oldItem, double newGrams) async {
     FoodModel? baseFood;
     try {
-      baseFood = await _firestoreService.getFoodById(oldItem.foodRef.id);
+      baseFood = await _dietasService.getFoodById(oldItem.foodRef.id);
     } catch (e) {
       print("Erro ao buscar FoodModel para editar: $e");
       return;
@@ -202,7 +200,7 @@ class DietasViewModel with ChangeNotifier {
     }
 
     try {
-      await _firestoreService.updateMealItem(path, updateData);
+      await _dietasService.updateMealItem(path, updateData);
       _updateMealItemInLocalState(oldItem.id, updateData);
     } catch (e) {
       print("Erro ao ATUALIZAR no ViewModel: $e");
@@ -219,7 +217,7 @@ class DietasViewModel with ChangeNotifier {
     }
 
     try {
-      await _firestoreService.removeMealItem(path);
+      await _dietasService.removeMealItem(path);
       _removeMealItemFromLocalState(itemToRemove);
     } catch (e) {
       print("Erro ao REMOVER no ViewModel: $e");
@@ -239,7 +237,7 @@ class DietasViewModel with ChangeNotifier {
     notifyListeners();
 
     try {
-      final newDiet = await _firestoreService.createDiet(
+      final newDiet = await _dietasService.createDiet(
         name: diet_name,
         userId: user_uid,
         creatorId: creator_uid,
@@ -260,7 +258,7 @@ class DietasViewModel with ChangeNotifier {
     _isLoading = true;
     notifyListeners();
     try {
-      await _firestoreService.updateDiet(diet_id, new_name);
+      await _dietasService.updateDiet(diet_id, new_name);
       final int index = _userDiets.indexWhere((d) => d.id == diet_id);
       if (index != -1) {
         final oldDiet = _userDiets[index];
@@ -293,7 +291,7 @@ class DietasViewModel with ChangeNotifier {
     _isLoading = true;
     notifyListeners();
     try {
-      await _firestoreService.removeDiet(diet_id);
+      await _dietasService.removeDiet(diet_id);
       _userDiets.removeWhere((diet) => diet.id == diet_id);
       if (_selectedDiet.id == diet_id) {
         _selectedDiet = _userDiets.first;
@@ -331,7 +329,7 @@ class DietasViewModel with ChangeNotifier {
         carbs: itemFromPlan.carbs,
         fats: itemFromPlan.fats,
       );
-      await _firestoreService.addMealItemToDailyLog(
+      await _dietasService.addMealItemToDailyLog(
         userId: _userViewModel.user!.uid,
         date: _todayDate,
         mealItem: itemToLog,
@@ -351,7 +349,7 @@ class DietasViewModel with ChangeNotifier {
     final List<String> recentIds = prefs.getStringList('recent_food_ids') ?? [];
     List<SelectableItem> recentItems = [];
     if (recentIds.isNotEmpty) {
-      recentItems = await _firestoreService.getFoodsByIds(recentIds);
+      recentItems = await _dietasService.getFoodsByIds(recentIds);
     }
 
     if (!context.mounted) return;
@@ -361,11 +359,9 @@ class DietasViewModel with ChangeNotifier {
       MaterialPageRoute(
         builder: (context) => SearchSelectorPage(
           type: SelectionType.food,
-          searchLogic: (query) => _firestoreService.searchFoods(query),
+          searchLogic: (query) => _dietasService.searchFoods(query),
           onItemSelected: (selectedItem) async {
-            FoodModel food = await _firestoreService.getFoodById(
-              selectedItem.id,
-            );
+            FoodModel food = await _dietasService.getFoodById(selectedItem.id);
             _showFoodDetailsSheet(context, food, mealCategory);
             //_showGramsDialog(context, food, mealCategory);
           },
@@ -799,14 +795,14 @@ class DietasViewModel with ChangeNotifier {
     );
     try {
       if (_selectedDiet.id == 'daily') {
-        await _firestoreService.addMealItemToDailyLog(
+        await _dietasService.addMealItemToDailyLog(
           userId: _userViewModel.user!.uid,
           mealItem: newLogItem,
           date: _todayDate,
         );
       } else {
         print("!!!!!!!!!!!!! DIETA ATUAL: ${_selectedDiet.id}");
-        await _firestoreService.addMealItemToDiet(
+        await _dietasService.addMealItemToDiet(
           dietId: _selectedDiet.id,
           mealItem: newLogItem,
         );

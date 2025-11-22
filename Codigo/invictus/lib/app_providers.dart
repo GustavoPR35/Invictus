@@ -1,3 +1,5 @@
+import 'package:invictus/core/services/dietas_service.dart';
+import 'package:invictus/core/services/fichas_service.dart';
 import 'package:invictus/core/services/firestore_service.dart';
 import 'package:invictus/core/services/location_service.dart';
 import 'package:invictus/core/services/places_service.dart';
@@ -14,6 +16,8 @@ import 'package:provider/single_child_widget.dart';
 
 final List<SingleChildWidget> servicesProviders = [
   Provider<FirestoreService>(create: (_) => FirestoreService()),
+  Provider<FichasService>(create: (_) => FichasService()),
+  Provider<DietasService>(create: (_) => DietasService()),
   Provider<PlacesService>(create: (_) => PlacesService()),
   Provider<LocationService>(create: (_) => LocationService()),
 ];
@@ -38,7 +42,7 @@ final List<SingleChildWidget> viewModelsProviders = [
   ),
   ChangeNotifierProxyProvider<UserViewModel, DietasViewModel>(
     create: (context) => DietasViewModel(
-      context.read<FirestoreService>(),
+      context.read<DietasService>(),
       context.read<UserViewModel>(),
     ),
     update: (context, userViewModel, dietasViewModel) =>
@@ -46,7 +50,7 @@ final List<SingleChildWidget> viewModelsProviders = [
   ),
   ChangeNotifierProxyProvider<UserViewModel, FichasViewModel>(
     create: (context) => FichasViewModel(
-      context.read<FirestoreService>(),
+      context.read<FichasService>(),
       context.read<UserViewModel>(),
     ),
     update: (context, userViewModel, fichasViewModel) =>

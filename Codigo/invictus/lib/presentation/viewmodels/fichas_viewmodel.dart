@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:invictus/core/models/selection_type.dart';
 import 'package:invictus/core/models/workout_model.dart';
-import 'package:invictus/core/services/firestore_service.dart';
+import 'package:invictus/core/services/fichas_service.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:invictus/presentation/views/exercise_details.dart';
 import 'package:invictus/presentation/views/searchselector_screen.dart';
 
 class FichasViewModel with ChangeNotifier {
-  final FirestoreService _firestoreService;
+  final FichasService _fichasService;
   UserViewModel _userViewModel;
 
-  FichasViewModel(this._firestoreService, this._userViewModel) {
+  FichasViewModel(this._fichasService, this._userViewModel) {
     fetchUserWorkouts();
   }
 
@@ -45,7 +45,7 @@ class FichasViewModel with ChangeNotifier {
   Future<void> fetchUserWorkouts() async {
     _isLoading = true;
     notifyListeners();
-    final workouts = await _firestoreService.getUserWorkouts(
+    final workouts = await _fichasService.getUserWorkouts(
       _userViewModel.user!.uid,
     );
     _userWorkouts = [WorkoutModel.defaultWorkout(), ...workouts];
@@ -55,7 +55,7 @@ class FichasViewModel with ChangeNotifier {
   }
 
   Future<void> fetchWorkoutExercises(String workoutId) async {
-    _currentWorkoutExercises = await _firestoreService.getWorkoutExercises(
+    _currentWorkoutExercises = await _fichasService.getWorkoutExercises(
       workoutId,
     );
     _isLoading = false;
@@ -72,7 +72,7 @@ class FichasViewModel with ChangeNotifier {
   }
 
   Future<void> _fetchWorkoutPlanExercises(String workoutId) async {
-    _currentWorkoutExercises = await _firestoreService.getWorkoutExercises(
+    _currentWorkoutExercises = await _fichasService.getWorkoutExercises(
       workoutId,
     );
     _isItemsLoading = false;
@@ -84,7 +84,7 @@ class FichasViewModel with ChangeNotifier {
     _isLoading = true;
     notifyListeners();
     try {
-      await _firestoreService.updateWorkout(workout_id, new_name);
+      await _fichasService.updateWorkout(workout_id, new_name);
       final int index = _userWorkouts.indexWhere((d) => d.id == workout_id);
       if (index != -1) {
         final oldWorkout = _userWorkouts[index];
@@ -117,7 +117,7 @@ class FichasViewModel with ChangeNotifier {
     _isLoading = true;
     notifyListeners();
     try {
-      await _firestoreService.removeWorkout(workout_id);
+      await _fichasService.removeWorkout(workout_id);
       _userWorkouts.removeWhere((workout) => workout.id == workout_id);
       if (_selectedWorkout.id == workout_id) {
         _selectedWorkout = _userWorkouts.first;
@@ -137,7 +137,7 @@ class FichasViewModel with ChangeNotifier {
     notifyListeners();
 
     try {
-      final newWorkout = await _firestoreService.createWorkout(
+      final newWorkout = await _fichasService.createWorkout(
         name: name,
         userId: _userViewModel.user!.uid,
         creatorId: _userViewModel.user!.uid,
@@ -327,9 +327,9 @@ class FichasViewModel with ChangeNotifier {
       MaterialPageRoute(
         builder: (context) => SearchSelectorPage(
           type: SelectionType.exercise,
-          searchLogic: (query) => _firestoreService.searchExercises(query),
+          searchLogic: (query) => _fichasService.searchExercises(query),
           onItemSelected: (selectedItem) async {
-            WorkoutExerciseModel exercise = await _firestoreService
+            WorkoutExerciseModel exercise = await _fichasService
                 .getExerciseById(selectedItem.id);
             Navigator.push(
               context,
@@ -364,7 +364,7 @@ class FichasViewModel with ChangeNotifier {
         weight: weight,
       );
       print("!!!!!!!!!!!!! TREINO ATUAL: ${_selectedWorkout.id}");
-      await _firestoreService.addExerciseToWorkout(
+      await _fichasService.addExerciseToWorkout(
         workoutId: _selectedWorkout.id,
         exercise: workoutExerciseModel,
       );
