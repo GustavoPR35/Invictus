@@ -1,9 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:invictus/core/models/exercise_model.dart';
 import 'package:invictus/core/models/workout_model.dart';
+import 'package:invictus/core/services/daily_service.dart';
 
 class FichasService {
+  final DailyService _dailyService;
   final FirebaseFirestore _db = FirebaseFirestore.instance;
+  FichasService(this._dailyService);
 
   //========================= INÍCIO FICHAS =========================//
 

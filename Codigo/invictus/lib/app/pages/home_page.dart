@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
+import 'package:invictus/core/enums/streak_type.dart';
 import 'package:invictus/core/models/meal_log_item.dart';
 import 'package:invictus/core/models/place_model.dart';
 import 'package:invictus/core/models/workout_model.dart';
@@ -591,6 +592,7 @@ class _WeeklyDaySelectorState extends State<WeeklyDaySelector> {
 
   @override
   Widget build(BuildContext context) {
+    final userViewModel = Provider.of<UserViewModel>(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
       child: Row(
@@ -600,6 +602,7 @@ class _WeeklyDaySelectorState extends State<WeeklyDaySelector> {
             final bool isToday = DateUtils.isSameDay(date, _today);
             final bool isWorkoutDay = _isWorkoutDay(date);
             final bool hasStreak = _isStreakDay(date);
+            final StreakType type = userViewModel.getStreakForDate(date);
             final String dayLetter = DateFormat(
               'E',
               'pt_BR',
@@ -611,6 +614,7 @@ class _WeeklyDaySelectorState extends State<WeeklyDaySelector> {
               child: _DayItem(
                 dayLetter: dayLetter,
                 dayNumber: dayNumber,
+                streakType: type,
                 isToday: isToday,
                 isWorkoutDay: isWorkoutDay,
                 hasStreak: hasStreak,
@@ -624,6 +628,7 @@ class _WeeklyDaySelectorState extends State<WeeklyDaySelector> {
 }
 
 class _DayItem extends StatelessWidget {
+  final StreakType streakType;
   final String dayLetter;
   final String dayNumber;
   final bool isToday;
@@ -631,6 +636,7 @@ class _DayItem extends StatelessWidget {
   final bool hasStreak;
 
   const _DayItem({
+    required this.streakType,
     required this.dayLetter,
     required this.dayNumber,
     required this.isToday,
@@ -644,22 +650,54 @@ class _DayItem extends StatelessWidget {
     Color textColor;
     BoxDecoration? decoration;
     FontWeight numberWeight = FontWeight.normal;
-
-    if (hasStreak) {
-      textColor = Colors.white;
+    if (streakType != StreakType.none) {
+      Color streakColor;
+      switch (streakType) {
+        case StreakType.golden:
+          streakColor = const Color(0xFFFFD700);
+          break;
+        case StreakType.diet:
+          streakColor = Colors.green;
+          break;
+        case StreakType.workout:
+          streakColor = Colors.orange;
+          break;
+        case StreakType.none:
+          streakColor = Colors.transparent;
+      }
+      textColor = (streakType == StreakType.golden)
+          ? Colors.black
+          : Colors.white;
       decoration = BoxDecoration(
-        color: Colors.green,
+        color: streakColor,
         shape: BoxShape.circle,
         boxShadow: [
-          BoxShadow(
-            color: Colors.green.withAlpha(120),
-            blurRadius: 4,
-            offset: Offset(0, 2),
-          ),
+          if (streakType == StreakType.golden)
+            BoxShadow(
+              color: Colors.orange.withAlpha(127),
+              blurRadius: 6,
+              spreadRadius: 1,
+            ),
         ],
       );
       numberWeight = FontWeight.bold;
-    } else if (isToday) {
+    }
+    // } else if (hasStreak) {
+    //   textColor = Colors.white;
+    //   decoration = BoxDecoration(
+    //     color: Colors.green,
+    //     shape: BoxShape.circle,
+    //     boxShadow: [
+    //       BoxShadow(
+    //         color: Colors.green.withAlpha(120),
+    //         blurRadius: 4,
+    //         offset: Offset(0, 2),
+    //       ),
+    //     ],
+    //   );
+    //   numberWeight = FontWeight.bold;
+    // }
+    else if (isToday) {
       textColor = theme.colorScheme.onPrimary;
       decoration = BoxDecoration(
         color: theme.colorScheme.surface,

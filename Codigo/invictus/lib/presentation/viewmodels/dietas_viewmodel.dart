@@ -211,16 +211,17 @@ class DietasViewModel with ChangeNotifier {
     MealLogItem itemToRemove, {
     bool toggle = false,
   }) async {
-    String path;
-    if (isDailyLogMode || toggle) {
-      path =
-          'usuarios/${_userViewModel.user!.uid}/daily_logs/$_todayDate/meal_items/${itemToRemove.id}';
-    } else {
-      path = 'diets/${_selectedDiet.id}/meal_items/${itemToRemove.id}';
-    }
-
+    String path = 'diets/${_selectedDiet.id}/meal_items/${itemToRemove.id}';
     try {
-      await _dietasService.removeMealItem(path);
+      if (isDailyLogMode || toggle) {
+        await _dietasService.removeMealItemFromLog(
+          userId: _userViewModel.user!.uid,
+          date: _todayDate,
+          itemId: itemToRemove.id,
+        );
+      } else {
+        await _dietasService.removeMealItem(path);
+      }
       _removeMealItemFromLocalState(itemToRemove);
     } catch (e) {
       print("Erro ao REMOVER no ViewModel: $e");
@@ -342,6 +343,7 @@ class DietasViewModel with ChangeNotifier {
           mealItem: itemToLog,
         );
       }
+      await _userViewModel.fetchUserStreaks();
       await _fetchDailyLogItems();
       notifyListeners();
     } catch (e) {
@@ -815,6 +817,7 @@ class DietasViewModel with ChangeNotifier {
           mealItem: newLogItem,
         );
       }
+      await _userViewModel.fetchUserStreaks();
     } catch (e) {
       print("Erro ao salvar $e");
     }

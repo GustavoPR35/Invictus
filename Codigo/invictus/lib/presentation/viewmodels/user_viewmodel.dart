@@ -1,14 +1,48 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:invictus/core/enums/streak_type.dart';
 import 'package:invictus/core/models/user_model.dart';
+import 'package:invictus/core/services/daily_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class UserViewModel extends ChangeNotifier {
+  final DailyService _dailyService;
+  UserViewModel(this._dailyService) {
+    fetchUserStreaks();
+  }
+  Map<String, StreakType> _streakMap = {};
+  Map<String, StreakType> get streakMap => _streakMap;
   UserModel? _user;
   UserModel? get user => _user;
   bool _isLoading = false;
   bool get isLoading => _isLoading;
+
+  Future<void> fetchUserStreaks() async {
+    if (_user == null) return;
+    final rawStreaks = await _dailyService.getMonthStreaks(_user!.uid);
+    _streakMap.clear();
+    rawStreaks.forEach((date, status) {
+      bool diet = status['hasDiet'] == true;
+      bool workout = status['hasWorkout'] == true;
+      if (diet && workout) {
+        _streakMap[date] = StreakType.golden;
+      } else if (diet) {
+        _streakMap[date] = StreakType.diet;
+      } else if (workout) {
+        _streakMap[date] = StreakType.workout;
+      } else {
+        _streakMap[date] = StreakType.none;
+      }
+    });
+    notifyListeners();
+  }
+
+  StreakType getStreakForDate(DateTime date) {
+    String dateKey =
+        "${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}";
+    return _streakMap[dateKey] ?? StreakType.none;
+  }
 
   Future<void> loadUserData() async {
     _isLoading = true;
@@ -17,7 +51,7 @@ class UserViewModel extends ChangeNotifier {
       _isLoading = false;
       notifyListeners();
       return;
-    } // Não há usuário para carregar
+    }
     try {
       final docSnap = await FirebaseFirestore.instance
           .collection('usuarios')
@@ -26,6 +60,7 @@ class UserViewModel extends ChangeNotifier {
 
       if (docSnap.exists) {
         _user = UserModel.fromMap(docSnap.data() as Map<String, dynamic>);
+        await fetchUserStreaks();
         notifyListeners();
       }
     } catch (e) {

@@ -3,9 +3,12 @@ import 'package:diacritic/diacritic.dart';
 import 'package:invictus/core/models/diet_model.dart';
 import 'package:invictus/core/models/food_model.dart';
 import 'package:invictus/core/models/meal_log_item.dart';
+import 'package:invictus/core/services/daily_service.dart';
 
 class DietasService {
+  final DailyService _dailyService;
   final FirebaseFirestore _db = FirebaseFirestore.instance;
+  DietasService(this._dailyService);
 
   Future<void> updateDiet(String dietId, String newName) async {
     try {
@@ -91,6 +94,18 @@ class DietasService {
     }
   }
 
+  Future<void> removeMealItemFromLog({
+    required String userId,
+    required String date,
+    required String itemId,
+  }) async {
+    await _dailyService.removeMealItemFromLog(
+      userId: userId,
+      date: date,
+      itemId: itemId,
+    );
+  }
+
   Future<List<DietModel>> getUserDiets(String userId) async {
     try {
       final userRef = _db.collection('users').doc(userId);
@@ -152,21 +167,11 @@ class DietasService {
     required MealLogItem mealItem,
     required String date,
   }) async {
-    try {
-      final mealItemMap = mealItem.toMap();
-      final collectionRef = _db
-          .collection('usuarios')
-          .doc(userId)
-          .collection('daily_logs')
-          .doc(date)
-          .collection('meal_items');
-
-      final docRef = await collectionRef.add(mealItemMap);
-      return mealItem.copyWith(id: docRef.id);
-    } catch (e) {
-      print('Erro ao adicionar item de refeição: $e');
-      rethrow;
-    }
+    return await _dailyService.addMealItemToDailyLog(
+      userId: userId,
+      mealItem: mealItem,
+      date: date,
+    );
   }
 
   Future<MealLogItem> addMealItemToDiet({
