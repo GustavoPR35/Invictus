@@ -7,11 +7,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 class UserViewModel extends ChangeNotifier {
   UserModel? _user;
   UserModel? get user => _user;
+  bool _isLoading = false;
+  bool get isLoading => _isLoading;
 
   Future<void> loadUserData() async {
+    _isLoading = true;
     final user = FirebaseAuth.instance.currentUser;
-    if (user == null) return; // Não há usuário para carregar
-
+    if (user == null) {
+      _isLoading = false;
+      notifyListeners();
+      return;
+    } // Não há usuário para carregar
     try {
       final docSnap = await FirebaseFirestore.instance
           .collection('usuarios')
@@ -24,6 +30,18 @@ class UserViewModel extends ChangeNotifier {
       }
     } catch (e) {
       print("Erro ao carregar dados do usuário: $e");
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> clearUserData() async {
+    try {
+      _user = null;
+      notifyListeners();
+    } catch (e) {
+      print("Erro ao fazer logout: $e");
     }
   }
 

@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:invictus/presentation/views/add_exercise_page.dart';
+import 'package:invictus/core/models/selectable_item.dart';
+import 'package:invictus/core/models/workout_model.dart';
+import 'package:invictus/core/services/firestore_service.dart';
+import 'package:invictus/presentation/viewmodels/fichas_viewmodel.dart';
+import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:invictus/presentation/widgets/progress/custom_progress_bar.dart';
 import 'package:invictus/presentation/widgets/exercise_list.dart';
-import 'package:invictus/core/models/exercise.dart';
+import 'package:provider/provider.dart';
 
 class TreinosPage extends StatefulWidget {
   @override
@@ -13,36 +17,23 @@ class TreinosPage extends StatefulWidget {
 }
 
 class _TreinosPageState extends State<TreinosPage> {
-  late List<Exercise> exercises;
+  final workoutService = FirestoreService();
+
+  late List<WorkoutExerciseModel> exercises;
+  List<SelectableItem> workouts = [];
 
   @override
   void initState() {
     super.initState();
     exercises = [
-      Exercise(
-        name: 'Aquecimento',
-        details: '5 min - Esteira',
+      WorkoutExerciseModel(
+        id: 'we1',
+        exerciseId: 'ex1',
+        title: 'Aquecimento',
+        sets: 1,
+        reps: 1,
+        weight: 0.0,
         status: ExerciseStatus.completed,
-      ),
-      Exercise(
-        name: 'Supino Reto',
-        details: '3 x 12 - 60kg',
-        status: ExerciseStatus.completed,
-      ),
-      Exercise(
-        name: 'Supino Inclinado',
-        details: '3 x 10 - 50kg',
-        status: ExerciseStatus.completed,
-      ),
-      Exercise(
-        name: 'Flexão de Braço',
-        details: '3 x 15 - Peso corporal',
-        status: ExerciseStatus.inProgress,
-      ),
-      Exercise(
-        name: 'Tríceps Pulley',
-        details: '3 x 12 - 30kg',
-        status: ExerciseStatus.pending,
       ),
     ];
   }
@@ -53,129 +44,236 @@ class _TreinosPageState extends State<TreinosPage> {
     });
   }
 
+  void _showWorkoutSelectorSheet(
+    BuildContext context,
+    FichasViewModel viewModel,
+    UserViewModel userViewModel,
+  ) async {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) {
+        return FractionallySizedBox(
+          heightFactor: 0.5,
+          child: Container(
+            padding: const EdgeInsets.only(top: 16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Center(
+                    child: Text(
+                      'Selecionar Ficha',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: ListView(
+                    children: [
+                      ...viewModel.userWorkouts.map((workout) {
+                        Widget? trailingWidget;
+                        final bool isSelected =
+                            viewModel.selectedWorkout.id == workout.id;
+                        final bool isDaily = workout.id == 'daily';
+                        final bool isOwner =
+                            workout.creatorId == userViewModel.user!.uid;
+                        if (isSelected) {
+                          trailingWidget = Icon(
+                            Icons.check,
+                            color: colorScheme.primary,
+                          );
+                        } else if (!isDaily && isOwner) {
+                          trailingWidget = Row(
+                            mainAxisSize:
+                                MainAxisSize.min, // Importante para o ListTile
+                            children: [
+                              IconButton(
+                                icon: Icon(
+                                  Icons.edit_outlined,
+                                  size: 22,
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                                onPressed: () {
+                                  Navigator.of(ctx).pop(); // Fecha o sheet
+                                  viewModel.openEditWorkoutDialog(
+                                    context,
+                                    workout,
+                                  );
+                                },
+                              ),
+                              IconButton(
+                                icon: Icon(
+                                  Icons.delete_outline,
+                                  size: 22,
+                                  color: colorScheme.error,
+                                ),
+                                onPressed: () {
+                                  Navigator.of(ctx).pop(); // Fecha o sheet
+                                  viewModel.openRemoveWorkoutDialog(
+                                    context,
+                                    workout,
+                                  );
+                                },
+                              ),
+                            ],
+                          );
+                        }
+                        return ListTile(
+                          title: Text(
+                            workout.name,
+                            style: TextStyle(
+                              fontWeight:
+                                  viewModel.selectedWorkout.id == workout.id
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                            ),
+                          ),
+                          trailing: trailingWidget,
+                          onTap: () async {
+                            viewModel.selectWorkout(workout);
+                            Navigator.of(context).pop();
+                          },
+                        );
+                      }),
+                      const Divider(),
+                      ListTile(
+                        leading: Icon(Icons.add, color: colorScheme.primary),
+                        title: Text(
+                          'Criar Nova Ficha',
+                          style: TextStyle(color: colorScheme.primary),
+                        ),
+                        onTap: () {
+                          Navigator.of(context).pop();
+                          _showCreateWorkoutDialog(context, viewModel);
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _showCreateWorkoutDialog(
+    BuildContext context,
+    FichasViewModel viewModel,
+  ) {
+    final TextEditingController nameController = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text('Criar Nova Ficha'),
+          backgroundColor: Theme.of(context).colorScheme.surface,
+          content: TextField(
+            controller: nameController,
+            autofocus: true,
+            decoration: InputDecoration(hintText: 'Nome da ficha'),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text('Cancelar'),
+            ),
+            TextButton(
+              onPressed: () {
+                if (nameController.text.isNotEmpty) {
+                  viewModel.createNewWorkout(nameController.text);
+                  Navigator.of(context).pop();
+                }
+              },
+              child: Text('Salvar'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final treino = (
-      title: 'Treino de Força',
-      focus: 'Membros Superiores',
-      duration: 45, // in minutes
-      calories: 320, // estimated calories burned
-      streak: 2,
+    final workoutViewModel = context.watch<FichasViewModel>();
+    final userViewModel = context.watch<UserViewModel>();
+    final theme = Theme.of(context);
+
+    Widget appBarTitle = GestureDetector(
+      onTap: () {
+        _showWorkoutSelectorSheet(context, workoutViewModel, userViewModel);
+      },
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Text(
+              workoutViewModel.selectedWorkout.name,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: theme.colorScheme.onPrimary,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          Icon(Icons.arrow_drop_down, color: theme.colorScheme.onPrimary),
+        ],
+      ),
     );
 
-    final int step = 3;
+    final int currentStep = 3;
     final int totalSteps = 5;
-    final double progressValue = step / totalSteps;
-    final int duration = treino.duration;
-
-    final String stepText = '$step/$totalSteps exercícios';
-    final String percentText = '${(progressValue * 100).round()}% completo';
-
-    final barColor = Theme.of(context).colorScheme.surfaceDim;
-
+    final int duration = 45;
+    print(workoutViewModel.selectedWorkout.name);
     return Scaffold(
-      
-      appBar: AppBar(centerTitle: true, title: const Text("Treinos")),
+      appBar: AppBar(title: appBarTitle, centerTitle: true),
       body: SingleChildScrollView(
         child: Column(
           children: [
             // Existing content
-            _TrainingTrackerState(
-              title: treino.title,
-              focus: treino.focus,
-              duration: treino.duration,
-              calories: treino.calories,
-              streak: treino.streak,
+            _TrainingTracker(
+              title: workoutViewModel.selectedWorkout.name,
+              duration: 45,
             ),
-            PreferredSize(
-              preferredSize: const Size.fromHeight(56.0),
+            _TrainingProgress(
+              duration: duration,
+              currentStep: currentStep,
+              totalSteps: totalSteps,
+            ),
+            SizedBox(
+              width: double.infinity,
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16.0,
-                  vertical: 8.0,
+                padding: const EdgeInsets.only(
+                  left: 16.0,
+                  right: 16.0,
+                  top: 0.0,
+                  bottom: 16.0,
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Progresso de hoje',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          stepText,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    // barra de progresso customizada:
-                    CustomProgressBar(
-                      value: progressValue,
-                      height: 6,
-                      backgroundColor: Colors.grey.shade700,
-                      fillColor: barColor,
-                      borderRadius: 6,
-                    ),
-
-                    const SizedBox(height: 8),
-
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '$duration min restantes',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          percentText,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                child: Text(
+                  'Treino de Hoje',
+                  style: theme.textTheme.headlineSmall,
                 ),
               ),
-            ),
-            FilledButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) {
-                      return AddExercisePage();
-                    },
-                  ),
-                );
-              },
-              child: Text("Adicionar exercícios"),
             ),
             SizedBox(height: 16.0),
             // Exercise List
             ExerciseList(
-              title: 'Treino de Força',
-              exercises: exercises,
+              title: workoutViewModel.selectedWorkout.name,
+              exercises: workoutViewModel.currentWorkoutExercises,
               onExerciseTap: (exercise) {
                 // Handle exercise tap
               },
               onStatusChanged: _handleExerciseStatusChanged,
             ),
+            SizedBox(height: 128.0),
           ],
         ),
       ),
@@ -183,27 +281,19 @@ class _TreinosPageState extends State<TreinosPage> {
   }
 }
 
-class _TrainingTrackerState extends StatefulWidget {
-  const _TrainingTrackerState({
-    required this.title,
-    required this.focus,
-    this.duration,
-    this.calories,
-    this.streak,
-  });
+// =============================== WIDGETS ===============================
+
+class _TrainingTracker extends StatefulWidget {
+  const _TrainingTracker({required this.title, this.duration});
 
   final String title;
-  final String focus;
   final int? duration;
-  final int? calories;
-  final int? streak;
 
   @override
-  State<_TrainingTrackerState> createState() => __TrainingTrackerStateState();
+  State<_TrainingTracker> createState() => _TrainingTrackerState();
 }
 
-class __TrainingTrackerStateState extends State<_TrainingTrackerState> {
-  
+class _TrainingTrackerState extends State<_TrainingTracker> {
   @override
   Widget build(BuildContext context) {
     final gradientTop = Theme.of(context).colorScheme.surfaceBright;
@@ -217,10 +307,7 @@ class __TrainingTrackerStateState extends State<_TrainingTrackerState> {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            gradientTop,
-            gradientBottom,
-          ],
+          colors: [gradientTop, gradientBottom],
         ),
         borderRadius: BorderRadius.circular(8.0),
       ),
@@ -250,37 +337,9 @@ class __TrainingTrackerStateState extends State<_TrainingTrackerState> {
                       fontSize: 32,
                     ),
                   ),
-                  Text(
-                    "Foco em ${widget.focus}",
-                    style: TextStyle(
-                      color: textColor,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 16,
-                    ),
-                  ),
                 ],
               ),
               const SizedBox(width: 8),
-
-              // Streak
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).disabledColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  "Semana ${widget.streak ?? 0}/12",
-                  style: TextStyle(
-                    color: textColor,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 16,
-                  ),
-                ),
-              ),
             ],
           ),
 
@@ -307,28 +366,96 @@ class __TrainingTrackerStateState extends State<_TrainingTrackerState> {
                   ],
                 ],
               ),
-              Row(
-                children: [
-                  if (widget.calories != null) ...[
-                    Icon(
-                      Icons.local_fire_department,
-                      color: textColor,
-                      size: 16,
-                    ),
-                    Text(
-                      '${widget.calories} kcal',
-                      style: TextStyle(
-                        color: textColor,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w300,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _TrainingProgress extends StatefulWidget {
+  const _TrainingProgress({
+    this.duration = 0,
+    this.currentStep = 0,
+    this.totalSteps = 1,
+  });
+
+  final int duration;
+  final int currentStep;
+  final int totalSteps;
+
+  @override
+  State<_TrainingProgress> createState() => _TrainingProgressState();
+}
+
+class _TrainingProgressState extends State<_TrainingProgress> {
+  @override
+  Widget build(BuildContext context) {
+    final barColor = Theme.of(context).colorScheme.surfaceDim;
+    final double progressValue = widget.currentStep / widget.totalSteps;
+
+    return PreferredSize(
+      preferredSize: const Size.fromHeight(56.0),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Progresso de hoje',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                Text(
+                  "${widget.currentStep}/${widget.totalSteps} exercícios",
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            // barra de progresso customizada:
+            CustomProgressBar(
+              value: progressValue,
+              height: 6,
+              backgroundColor: Colors.grey.shade700,
+              fillColor: barColor,
+              borderRadius: 6,
+            ),
+
+            const SizedBox(height: 8),
+
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${widget.duration} min restantes',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                Text(
+                  "${(progressValue * 100).toStringAsFixed(0)}% completo",
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

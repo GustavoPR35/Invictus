@@ -1,11 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
+import 'package:invictus/core/models/meal_log_item.dart';
+import 'package:invictus/core/models/place_model.dart';
+import 'package:invictus/core/models/workout_model.dart';
+import 'package:invictus/presentation/viewmodels/dietas_viewmodel.dart';
+import 'package:invictus/presentation/viewmodels/fichas_viewmodel.dart';
+import 'package:invictus/presentation/viewmodels/location_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:provider/provider.dart';
+import 'package:shimmer/shimmer.dart';
 import 'package:invictus/presentation/widgets/food_list.dart';
-import 'package:invictus/core/models/food_item.dart';
 import 'package:invictus/presentation/widgets/exercise_list.dart';
-import 'package:invictus/core/models/exercise.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -15,38 +23,233 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  late List<Exercise> exercises;
+  late List<WorkoutExerciseModel> exercises;
 
   @override
   void initState() {
     super.initState();
-    exercises = [
-      Exercise(
-        name: 'Aquecimento',
-        details: '5 min • Esteira',
-        status: ExerciseStatus.completed,
+  }
+
+  Widget _buildGymListSkeleton(BuildContext context) {
+    final theme = Theme.of(context);
+    final shimmerBaseColor = theme.colorScheme.surfaceContainerLowest;
+    final shimmerHighlightColor = theme.colorScheme.surface;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20.0),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Shimmer.fromColors(
+            baseColor: shimmerBaseColor,
+            highlightColor: shimmerHighlightColor,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  height: 150,
+                  child: ListView.builder(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: 3,
+                    itemBuilder: (context, index) {
+                      return Card(
+                        clipBehavior: Clip.antiAlias,
+                        child: Container(
+                          width: 200,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(height: 80, color: Colors.white),
+                              Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Container(
+                                  width: 150,
+                                  height: 16,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8.0,
+                                ),
+                                child: Container(
+                                  width: 100,
+                                  height: 12,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Positioned.fill(child: Container(color: Colors.black.withAlpha(10))),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24.0),
+            child: DynamicLoadingText(),
+          ),
+        ],
       ),
-      Exercise(
-        name: 'Supino Reto',
-        details: '3 x 12 • 60kg',
-        status: ExerciseStatus.completed,
+    );
+  }
+
+  Widget _buildNearbyGymsSection(
+    BuildContext context,
+    LocationViewModel viewModel,
+  ) {
+    if (viewModel.isLoading) {
+      return _buildGymListSkeleton(context);
+    }
+    if (viewModel.permissionGranted) {
+      return _buildGymList(context, viewModel.nearbyGyms);
+    }
+    return _buildPermissionButton(context, viewModel);
+  }
+
+  Widget _buildPermissionButton(
+    BuildContext context,
+    LocationViewModel viewModel,
+  ) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(16.0),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(12.0),
       ),
-      Exercise(
-        name: 'Supino Inclinado',
-        details: '3 x 10 • 50kg',
-        status: ExerciseStatus.completed,
+      child: Column(
+        children: [
+          Icon(
+            Icons.location_on_outlined,
+            size: 48,
+            color: theme.colorScheme.primary,
+          ),
+          SizedBox(height: 12),
+          Text(
+            'Encontre locais fitness perto de você',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          SizedBox(height: 8),
+          Text(
+            'Conceda permissão para ver academias, centros de treino e mais.',
+            style: theme.textTheme.bodySmall,
+            textAlign: TextAlign.center,
+          ),
+          SizedBox(height: 16),
+          if (viewModel.errorMessage.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8.0),
+              child: Text(
+                viewModel.errorMessage,
+                style: TextStyle(color: theme.colorScheme.error),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          FilledButton(
+            style: ButtonStyle(
+              backgroundColor: WidgetStatePropertyAll(
+                theme.colorScheme.surface,
+              ),
+            ),
+            onPressed: () {
+              viewModel.findNearbyPlaces();
+            },
+            child: Text(
+              'Verificar academias próximas',
+              style: TextStyle(color: theme.colorScheme.secondary),
+            ),
+          ),
+
+          if (viewModel.showOpenAppSettingsButton)
+            TextButton(
+              onPressed: () {
+                Geolocator.openAppSettings();
+              },
+              child: Text(
+                'Abrir Configurações',
+                style: TextStyle(color: theme.colorScheme.secondary),
+              ),
+            ),
+        ],
       ),
-      Exercise(
-        name: 'Flexão de Braço',
-        details: '3 x 15 • Peso corporal',
-        status: ExerciseStatus.inProgress,
-      ),
-      Exercise(
-        name: 'Tríceps Pulley',
-        details: '3 x 12 • 30kg',
-        status: ExerciseStatus.pending,
-      ),
-    ];
+    );
+  }
+
+  Widget _buildGymList(BuildContext context, List<PlaceModel> gyms) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(height: 12),
+        Container(
+          height: 150,
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
+            itemCount: gyms.length,
+            itemBuilder: (context, index) {
+              final place = gyms[index];
+              Widget imageWidget;
+              if (place.photoUrl != null) {
+                imageWidget = Image.network(
+                  place.photoUrl!,
+                  height: 80,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                  loadingBuilder: (context, child, progress) {
+                    return progress == null
+                        ? child
+                        : Center(child: CircularProgressIndicator());
+                  },
+                );
+              } else {
+                imageWidget = Container(
+                  height: 80,
+                  color: Colors.grey[300],
+                  child: Center(child: Icon(Icons.fitness_center)),
+                );
+              }
+              return Card(
+                elevation: 3,
+                clipBehavior: Clip.antiAlias,
+                child: Container(
+                  width: 200,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      imageWidget,
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+                        child: Text(
+                          place.name,
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                        child: Text(
+                          '${place.distanceInKm} • ${place.vicinity}',
+                          style: Theme.of(context).textTheme.bodySmall,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
   }
 
   void _handleExerciseStatusChanged(int index, ExerciseStatus newStatus) {
@@ -62,27 +265,28 @@ class _HomePageState extends State<HomePage> {
     ).colorScheme.onTertiaryFixedVariant;
     final gradientTop = Theme.of(context).colorScheme.surfaceBright;
     final gradientBottom = Theme.of(context).colorScheme.surfaceDim;
-    final greetingsFontColor = Theme.of(
-      context,
-    ).colorScheme.surfaceContainerHigh;
-
-    final userViewModel = Provider.of<UserViewModel>(context, listen: true);
-
-    String nextMeal = 'Café da Manhã';
-
-    nextMeal = 'Próxima Refeição: $nextMeal';
+    final greetingsFontColor = Theme.of(context).colorScheme.onPrimary;
+    final userViewModel = context.watch<UserViewModel>();
+    final dietasViewModel = context.watch<DietasViewModel>();
+    final fichasViewModel = context.watch<FichasViewModel>();
+    final locationViewModel = context.watch<LocationViewModel>();
+    final bool isDailyMode = dietasViewModel.isDailyLogMode;
+    final String currentMealTitle = dietasViewModel.currentMealDisplayName;
+    final List<MealLogItem> currentMealItems =
+        dietasViewModel.currentMealItemsForQuickAccess;
 
     return Scaffold(
       body: SingleChildScrollView(
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(8.0),
+            padding: const EdgeInsets.all(20.0),
             child: Column(
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(20.0),
                   child: Container(
                     padding: EdgeInsets.all(8.0),
+                    margin: const EdgeInsets.only(left: 16.0, right: 16.0),
                     width: double.infinity,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -90,7 +294,7 @@ class _HomePageState extends State<HomePage> {
                         Text(
                           "Olá, ${userViewModel.user!.nome}.",
                           style: TextStyle(
-                            fontSize: 20.0,
+                            fontSize: 24.0,
                             color: greetingsFontColor,
                             letterSpacing: 2.0,
                             fontWeight: FontWeight.bold,
@@ -106,23 +310,26 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
                 ),
-                SizedBox(height: 20.0),
+                SizedBox(height: 8.0),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(20.0),
                   child: Container(
                     padding: EdgeInsets.all(16.0),
                     decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12.0),
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [gradientTop, gradientBottom],
                       ),
                     ),
-                    width: double.infinity,
                     child: Column(
                       children: [
-                        SizedBox(
-                          width: double.infinity,
+                        Container(
+                          margin: const EdgeInsets.only(
+                            left: 16.0,
+                            right: 16.0,
+                          ),
                           child: Text(
                             "Continue sua streak!",
                             style: TextStyle(
@@ -132,7 +339,10 @@ class _HomePageState extends State<HomePage> {
                           ),
                         ),
                         SizedBox(height: 10.0),
-                        WeeklyDaySelector(),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: WeeklyDaySelector(),
+                        ),
                         SizedBox(height: 20.0),
                         Text(
                           "Calorias ingeridas:",
@@ -144,27 +354,27 @@ class _HomePageState extends State<HomePage> {
                         ),
                         SizedBox(height: 10.0),
                         CalorieProgressCircle(
-                          objective: 1800.0,
-                          progress: 740.0,
+                          objective: 2100.0,
+                          progress: dietasViewModel.totalConsumedCalories,
                         ),
                       ],
                     ),
                   ),
                 ),
-                SizedBox(height: 20.0),
-                SizedBox(
-                  width: double.infinity,
-                  child: Text(
-                    "Acesso rápido",
-                    style: TextStyle(fontSize: 25.0),
+                SizedBox(height: 8.0),
+                _buildNearbyGymsSection(context, locationViewModel),
+                SizedBox(height: 16.0),
+                if (!isDailyMode) ...[
+                  FoodList(
+                    title: 'Próxima Refeição: $currentMealTitle',
+                    foods: currentMealItems, // Exemplo
                   ),
-                ),
-                SizedBox(height: 6.0),
-                FoodList(title: nextMeal, foods: nextMealList),
+                  SizedBox(height: 16.0),
+                ],
                 SizedBox(height: 16.0),
                 ExerciseList(
                   title: 'Exercícios de Hoje',
-                  exercises: exercises,
+                  exercises: fichasViewModel.currentWorkoutExercises,
                   onExerciseTap: (exercise) {
                     // Handle exercise tap
                   },
@@ -173,6 +383,67 @@ class _HomePageState extends State<HomePage> {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class DynamicLoadingText extends StatefulWidget {
+  final List<String> messages;
+  final Duration duration;
+
+  const DynamicLoadingText({
+    Key? key,
+    this.messages = const [
+      "Procurando centros de treinamento próximos...",
+      "Quase lá, campeão!",
+      "Calculando as melhores rotas...",
+    ],
+    this.duration = const Duration(seconds: 4),
+  }) : super(key: key);
+  @override
+  _DynamicLoadingTextState createState() => _DynamicLoadingTextState();
+}
+
+class _DynamicLoadingTextState extends State<DynamicLoadingText> {
+  Timer? _timer;
+  int _currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(widget.duration, (timer) {
+      if (mounted) {
+        setState(() {
+          _currentIndex = (_currentIndex + 1) % widget.messages.length;
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 500),
+      transitionBuilder: (child, animation) {
+        return FadeTransition(opacity: animation, child: child);
+      },
+      child: Text(
+        widget.messages[_currentIndex],
+        key: ValueKey<int>(_currentIndex),
+        textAlign: TextAlign.center,
+        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+          fontWeight: FontWeight.bold,
+          shadows: [
+            Shadow(blurRadius: 4.0, color: Colors.black.withAlpha(127)),
+          ],
         ),
       ),
     );
@@ -359,7 +630,9 @@ class _DayItem extends StatelessWidget {
     );
 
     final numberStyle = TextStyle(
-      color: isActive ? Colors.white : Colors.grey.shade400,
+      color: isActive
+          ? Theme.of(context).textTheme.bodyLarge?.color
+          : Colors.grey.shade400,
       fontWeight: FontWeight.bold,
       fontSize: 16,
     );
@@ -370,13 +643,13 @@ class _DayItem extends StatelessWidget {
         Text(dayLetter, style: dayLetterStyle),
         const SizedBox(height: 8),
         isActive
-            ? _buildActiveCircle(numberStyle)
+            ? _buildActiveCircle(numberStyle, context)
             : _buildInactiveCircle(numberStyle),
       ],
     );
   }
 
-  Widget _buildActiveCircle(TextStyle style) {
+  Widget _buildActiveCircle(TextStyle style, BuildContext context) {
     return Container(
       width: 44,
       height: 44,
@@ -393,7 +666,7 @@ class _DayItem extends StatelessWidget {
       ),
       padding: const EdgeInsets.all(2.5),
       child: CircleAvatar(
-        backgroundColor: const Color(0xFF3F51B5).withValues(alpha: 0.5),
+        backgroundColor: Theme.of(context).colorScheme.surface,
         child: Text(dayNumber, style: style),
       ),
     );
@@ -410,30 +683,3 @@ class _DayItem extends StatelessWidget {
     );
   }
 }
-
-final List<FoodItem> nextMealList = [
-  const FoodItem(
-    name: 'Café da Manhã',
-    quantity: 1,
-    quantityType: 'xícara',
-    kcalPerUnit: 5,
-  ),
-  const FoodItem(
-    name: 'Pão Integral',
-    quantity: 2,
-    quantityType: 'fatias',
-    kcalPerUnit: 69,
-  ),
-  const FoodItem(
-    name: 'Leite Desnatado',
-    quantity: 200,
-    quantityType: 'ml',
-    kcalPerUnit: 0.35,
-  ),
-  const FoodItem(
-    name: 'Banana',
-    quantity: 1,
-    quantityType: 'unidade',
-    kcalPerUnit: 105,
-  ),
-];

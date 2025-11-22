@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:invictus/core/models/exercise.dart';
+import 'package:invictus/core/models/workout_model.dart';
+import 'package:invictus/presentation/viewmodels/fichas_viewmodel.dart';
+import 'package:invictus/presentation/views/exercise_details.dart';
+import 'package:provider/provider.dart';
 
 class ExerciseList extends StatefulWidget {
-  final List<Exercise> exercises;
+  final List<WorkoutExerciseModel> exercises;
   final String title;
-  final Function(Exercise)? onExerciseTap;
+  final Function(WorkoutExerciseModel)? onExerciseTap;
   final Function(int, ExerciseStatus)? onStatusChanged;
 
   const ExerciseList({
@@ -29,8 +32,11 @@ class _ExerciseListState extends State<ExerciseList> {
 
   @override
   Widget build(BuildContext context) {
+    FichasViewModel fichasViewModel = Provider.of<FichasViewModel>(context);
     final editButtonColor = Theme.of(context).colorScheme.onPrimary;
-    final backgroundColor = Theme.of(context).colorScheme.surfaceContainerHighest;
+    final backgroundColor = Theme.of(
+      context,
+    ).colorScheme.surfaceContainerHighest;
     final borderColor = Theme.of(context).colorScheme.surfaceContainerLowest;
 
     return Container(
@@ -41,7 +47,7 @@ class _ExerciseListState extends State<ExerciseList> {
         border: BoxBorder.all(
           color: borderColor,
           style: BorderStyle.solid,
-          width: 2.0
+          width: 2.0,
         ),
         boxShadow: [
           BoxShadow(
@@ -69,7 +75,7 @@ class _ExerciseListState extends State<ExerciseList> {
                 Row(
                   children: [
                     Icon(Icons.fitness_center),
-                    SizedBox(width: 12.0,),
+                    SizedBox(width: 12.0),
                     Text(
                       widget.title,
                       style: const TextStyle(
@@ -80,16 +86,18 @@ class _ExerciseListState extends State<ExerciseList> {
                   ],
                 ),
                 IconButton(
-                  onPressed: () {},
-                  icon: Icon(Icons.edit, color: editButtonColor),
+                  onPressed: () async {
+                    await fichasViewModel.openExerciseSelector(context);
+                    await fichasViewModel.fetchWorkoutExercises(
+                      fichasViewModel.selectedWorkout.id,
+                    );
+                  },
+                  icon: Icon(Icons.add, color: editButtonColor),
                 ),
               ],
             ),
           ),
-          Divider(
-            height: 2.0,
-            color: Colors.grey.withValues(alpha: 0.5),
-          ),
+          Divider(height: 2.0, color: Colors.grey.withValues(alpha: 0.5)),
           // Exercise items
           ListView.builder(
             shrinkWrap: true,
@@ -113,7 +121,7 @@ class _ExerciseListState extends State<ExerciseList> {
 }
 
 class _ExerciseListItem extends StatelessWidget {
-  final Exercise exercise;
+  final WorkoutExerciseModel exercise;
   final int exerciseIndex;
   final VoidCallback? onTap;
   final Function(int, ExerciseStatus)? onStatusChanged;
@@ -127,72 +135,74 @@ class _ExerciseListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final fichasViewModel = context.watch<FichasViewModel>();
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(16.0),
         child: Row(
-            children: [
-              // Left button - Click to toggle in progress
-              GestureDetector(
-                onTap: () {
-                  if (exercise.status == ExerciseStatus.pending) {
-                    onStatusChanged?.call(
-                      exerciseIndex,
-                      ExerciseStatus.inProgress,
-                    );
-                  } else if (exercise.status == ExerciseStatus.inProgress) {
-                    // Cancel in progress - return to pending
-                    onStatusChanged?.call(
-                      exerciseIndex,
-                      ExerciseStatus.completed,
-                    );
-                  } else if (exercise.status == ExerciseStatus.completed) {
-                    onStatusChanged?.call(
-                      exerciseIndex,
-                      ExerciseStatus.pending,
-                    );
-                  }
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(10.0),
-                  decoration: BoxDecoration(
-                    color: _getStatusColor(exercise.status),
-                    shape: BoxShape.circle,
+          children: [
+            // Left button - Click to toggle in progress
+            GestureDetector(
+              onTap: () {
+                if (exercise.status == ExerciseStatus.pending) {
+                  onStatusChanged?.call(
+                    exerciseIndex,
+                    ExerciseStatus.inProgress,
+                  );
+                } else if (exercise.status == ExerciseStatus.inProgress) {
+                  // Cancel in progress - return to pending
+                  onStatusChanged?.call(
+                    exerciseIndex,
+                    ExerciseStatus.completed,
+                  );
+                } else if (exercise.status == ExerciseStatus.completed) {
+                  onStatusChanged?.call(exerciseIndex, ExerciseStatus.pending);
+                }
+              },
+              child: Container(
+                padding: const EdgeInsets.all(10.0),
+                decoration: BoxDecoration(
+                  color: _getStatusColor(exercise.status),
+                  shape: BoxShape.circle,
+                ),
+                child: Center(child: _getStatusIcon(exercise.status)),
+              ),
+            ),
+            const SizedBox(width: 12),
+            // Exercise details
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    exercise.title,
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
-                  child: Center(child: _getStatusIcon(exercise.status)),
-                ),
+                  const SizedBox(height: 2),
+                  Text(
+                    "${exercise.sets} x ${exercise.reps} - ${exercise.weight}kg",
+                    style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                  ),
+                ],
               ),
-              const SizedBox(width: 12),
-              // Exercise details
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      exercise.name,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      exercise.details,
-                      style: TextStyle(color: Colors.grey[600], fontSize: 14),
-                    ),
-                  ],
-                ),
+            ),
+            // Right button - Click to toggle completed
+            IconButton(
+              onPressed: () {
+                Navigator.push(context, MaterialPageRoute(
+              builder: (context) => ExerciseDetails(
+                exerciseId: exercise.exerciseId,
+                workoutId: fichasViewModel.selectedWorkout.id,
               ),
-              // Right button - Click to toggle completed
-              IconButton(
-                onPressed: () {},
-                icon: Icon(Icons.more_vert, color: Colors.grey[600]),
-              ),
-            ],
-          ),
+            ));
+              },
+              icon: Icon(Icons.more_vert, color: Colors.grey[600]),
+            ),
+          ],
         ),
-      );
+      ),
+    );
   }
 
   Color _getStatusColor(ExerciseStatus status) {

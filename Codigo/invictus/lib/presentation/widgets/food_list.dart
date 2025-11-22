@@ -1,15 +1,30 @@
 import 'package:flutter/material.dart';
-import 'package:invictus/core/models/food_item.dart';
+import 'package:invictus/core/models/meal_log_item.dart';
 
 class FoodList extends StatelessWidget {
-  final List<FoodItem> foods;
+  final List<MealLogItem> foods;
   final String title;
-
-  const FoodList({super.key, required this.foods, this.title = 'Alimentos'});
+  final VoidCallback? onAddFood;
+  final bool isPlanMode;
+  final Function(MealLogItem)? onItemConsumed;
+  final Function(MealLogItem)? onItemEdit;
+  final Function(MealLogItem)? onItemRemove;
+  const FoodList({
+    super.key,
+    required this.foods,
+    this.title = 'Alimentos',
+    this.onAddFood,
+    this.isPlanMode = false,
+    this.onItemConsumed,
+    this.onItemEdit,
+    this.onItemRemove,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final backgroundColor = Theme.of(context).colorScheme.surfaceContainerHighest;
+    final backgroundColor = Theme.of(
+      context,
+    ).colorScheme.surfaceContainerHighest;
     final addButtonColor = Theme.of(context).colorScheme.onPrimary;
     final borderColor = Theme.of(context).colorScheme.surfaceContainerLowest;
 
@@ -21,7 +36,7 @@ class FoodList extends StatelessWidget {
         border: BoxBorder.all(
           color: borderColor,
           style: BorderStyle.solid,
-          width: 2.0
+          width: 2.0,
         ),
         boxShadow: [
           BoxShadow(
@@ -46,30 +61,34 @@ class FoodList extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    iconSwitch(title),
-                    SizedBox(width: 12.0,),
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+                Flexible(
+                  child: Row(
+                    children: [
+                      iconSwitch(title),
+                      SizedBox(width: 12.0),
+                      Flexible(
+                        child: Text(
+                          title,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-                IconButton(
-                  onPressed: () {},
-                  icon: Icon(Icons.add, color: addButtonColor),
-                ),
+                if (onAddFood != null)
+                  IconButton(
+                    onPressed: onAddFood,
+                    icon: Icon(Icons.add, color: addButtonColor),
+                  ),
               ],
             ),
           ),
-          Divider(
-            height: 2.0,
-            color: Colors.grey.withValues(alpha: 0.5),
-          ),
+          Divider(height: 2.0, color: Colors.grey.withValues(alpha: 0.5)),
           // Food items list
           foods.isEmpty
               ? Container(
@@ -97,7 +116,13 @@ class FoodList extends StatelessWidget {
                   itemCount: foods.length,
                   itemBuilder: (context, index) {
                     final food = foods[index];
-                    return _FoodListItem(food: food);
+                    return _FoodListItem(
+                      food: food,
+                      isPlanMode: isPlanMode,
+                      onConsume: () => onItemConsumed?.call(food),
+                      onEdit: () => onItemEdit?.call(food),
+                      onRemove: () => onItemRemove?.call(food),
+                    );
                   },
                 ),
         ],
@@ -107,9 +132,18 @@ class FoodList extends StatelessWidget {
 }
 
 class _FoodListItem extends StatelessWidget {
-  final FoodItem food;
-
-  const _FoodListItem({required this.food});
+  final MealLogItem food;
+  final bool isPlanMode;
+  final VoidCallback? onConsume;
+  final VoidCallback? onEdit;
+  final VoidCallback? onRemove;
+  const _FoodListItem({
+    required this.food,
+    this.isPlanMode = false,
+    this.onConsume,
+    this.onEdit,
+    this.onRemove,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -121,7 +155,7 @@ class _FoodListItem extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(10.0),
             decoration: BoxDecoration(
-              color: _getFoodColor(food.name),
+              color: _getFoodColor(food.foodName),
               borderRadius: BorderRadius.circular(12.0),
             ),
             child: Icon(Icons.restaurant_menu, color: Colors.white, size: 20),
@@ -133,7 +167,7 @@ class _FoodListItem extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  food.name,
+                  food.foodName,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -143,7 +177,7 @@ class _FoodListItem extends StatelessWidget {
                 Row(
                   children: [
                     Text(
-                      "${food.quantityDisplay} - ${food.kcalDisplay}",
+                      "${food.grams}g - ${food.calories.toStringAsFixed(1)}kcal",
                       style: TextStyle(fontSize: 14, color: Colors.grey[600]),
                     ),
                   ],
@@ -151,13 +185,51 @@ class _FoodListItem extends StatelessWidget {
               ],
             ),
           ),
-          // Three dots menu button
-          IconButton(
-            onPressed: () {
-              _showFoodOptions(context, food);
-            },
-            icon: Icon(Icons.more_vert, color: Colors.grey[600]),
-          ),
+          if (isPlanMode)
+            IconButton(
+              onPressed: onConsume,
+              icon: Icon(Icons.check_circle_outline, color: Colors.green),
+            )
+          else
+            // 1. SUBSTITUA O IconButton POR ISTO:
+            PopupMenuButton<String>(
+              icon: Icon(Icons.more_vert, color: Colors.grey[600]),
+              color: Theme.of(context).colorScheme.surface,
+              elevation: 2,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12.0),
+              ),
+              onSelected: (value) {
+                if (value == 'edit') {
+                  onEdit?.call();
+                } else if (value == 'remove') {
+                  onRemove?.call();
+                }
+              },
+              // 3. 'itemBuilder' constrói o menu
+              itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+                PopupMenuItem<String>(
+                  value: 'edit',
+                  child: Row(
+                    children: [
+                      Icon(Icons.edit_outlined, size: 20),
+                      SizedBox(width: 10),
+                      Text('Editar'),
+                    ],
+                  ),
+                ),
+                PopupMenuItem<String>(
+                  value: 'remove',
+                  child: Row(
+                    children: [
+                      Icon(Icons.delete_outline, color: Colors.red, size: 20),
+                      SizedBox(width: 10),
+                      Text('Remover', style: TextStyle(color: Colors.red)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
         ],
       ),
     );
@@ -177,8 +249,6 @@ class _FoodListItem extends StatelessWidget {
     ];
     return colors[foodName.hashCode % colors.length];
   }
-
-  void _showFoodOptions(BuildContext context, FoodItem food) {}
 }
 
 Icon iconSwitch(String title) {
@@ -194,4 +264,3 @@ Icon iconSwitch(String title) {
     return Icon(Icons.question_mark);
   }
 }
-

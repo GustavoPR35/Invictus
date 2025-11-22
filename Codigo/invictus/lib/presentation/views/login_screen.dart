@@ -21,6 +21,7 @@ class _LoginScreenState extends State<LoginScreen> {
       builder: (context) {
         return AlertDialog(
           title: const Text("Dados inválidos"),
+          backgroundColor: Theme.of(context).colorScheme.surface,
           content: const Text("Usuário e/ou senha incorreto(a)"),
           actions: <Widget>[
             ElevatedButton(

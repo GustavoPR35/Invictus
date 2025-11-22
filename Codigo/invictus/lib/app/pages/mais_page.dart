@@ -42,7 +42,7 @@ class _MaisPageState extends State<MaisPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final dividerColor = theme.dividerColor.withValues(alpha: 0.3);
-    UserViewModel userViewModel = Provider.of<UserViewModel>(context);
+    UserViewModel userViewModel = context.watch<UserViewModel>();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Mais opções'), centerTitle: true),
