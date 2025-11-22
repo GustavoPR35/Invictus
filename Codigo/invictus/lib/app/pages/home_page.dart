@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
@@ -24,6 +23,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   late List<WorkoutExerciseModel> exercises;
+  DateTime _selectedDate = DateTime.now();
 
   @override
   void initState() {
@@ -274,6 +274,13 @@ class _HomePageState extends State<HomePage> {
     final String currentMealTitle = dietasViewModel.currentMealDisplayName;
     final List<MealLogItem> currentMealItems =
         dietasViewModel.currentMealItemsForQuickAccess;
+    final dynamic rawDias = userViewModel.user!.diasAtividade;
+    List<String> diasTreino = [];
+    if (rawDias is Set) {
+      diasTreino = rawDias.map((e) => e.toString()).toList();
+    } else if (rawDias is List) {
+      diasTreino = rawDias.map((e) => e.toString()).toList();
+    }
 
     return Scaffold(
       body: SingleChildScrollView(
@@ -341,7 +348,15 @@ class _HomePageState extends State<HomePage> {
                         SizedBox(height: 10.0),
                         SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
-                          child: WeeklyDaySelector(),
+                          child: WeeklyDaySelector(
+                            selectedDate: _selectedDate,
+                            userWorkoutDays: diasTreino,
+                            onDateSelected: (newDate) {
+                              setState(() {
+                                _selectedDate = newDate;
+                              });
+                            },
+                          ),
                         ),
                         SizedBox(height: 20.0),
                         Text(
@@ -524,52 +539,54 @@ class _CalorieProgressCircleState extends State<CalorieProgressCircle> {
   }
 }
 
-// 2. Transformado em StatefulWidget
 class WeeklyDaySelector extends StatefulWidget {
-  const WeeklyDaySelector({super.key});
-
+  final DateTime selectedDate;
+  final Function(DateTime) onDateSelected;
+  final List<String> userWorkoutDays;
+  const WeeklyDaySelector({
+    super.key,
+    required this.selectedDate,
+    required this.onDateSelected,
+    this.userWorkoutDays = const [],
+  });
   @override
   State<WeeklyDaySelector> createState() => _WeeklyDaySelectorState();
 }
 
 class _WeeklyDaySelectorState extends State<WeeklyDaySelector> {
-  // 3. Variáveis de estado para guardar os dados da semana
   late List<DateTime> _weekDays;
   late DateTime _today;
-  // Armazena o "amanhã" (sem a hora) para a lógica do 'isActive'
-  late DateTime _tomorrowDateOnly;
 
   @override
   void initState() {
     super.initState();
-    // 4. Calcula os dias da semana assim que o widget é criado
     _calculateWeekDays();
+  }
+
+  bool _isStreakDay(DateTime date) {
+    // TO-DO:
+    // dias de streak, ofensiva
+    return false;
   }
 
   void _calculateWeekDays() {
     _today = DateTime.now();
-
-    // Remove a informação de hora/minuto/segundo para comparações
     final todayDateOnly = DateTime(_today.year, _today.month, _today.day);
-    _tomorrowDateOnly = todayDateOnly.add(const Duration(days: 1));
-
-    // Lógica para encontrar o domingo da semana atual
-    // O 'weekday' do Dart vai de 1 (Segunda) a 7 (Domingo).
-    // Queremos que o dia 7 (Domingo) seja o 0, dia 1 (Segunda) seja 1, etc.
-    // Usamos 'todayDateOnly.weekday % 7'
-    // Ex: Domingo (7) -> 7 % 7 = 0. Subtrai 0 dias.
-    // Ex: Segunda (1) -> 1 % 7 = 1. Subtrai 1 dia.
-    // Ex: Sábado (6) -> 6 % 7 = 6. Subtrai 6 dias.
     final int daysToSubtract = todayDateOnly.weekday % 7;
     final DateTime startOfWeek = todayDateOnly.subtract(
       Duration(days: daysToSubtract),
     );
-
-    // 5. Gera a lista dos 7 dias da semana, começando pelo domingo
     _weekDays = List.generate(
       7,
       (index) => startOfWeek.add(Duration(days: index)),
     );
+  }
+
+  bool _isWorkoutDay(DateTime date) {
+    String weekDayName = DateFormat('E', 'pt_BR').format(date);
+    weekDayName = weekDayName.replaceAll('.', '').toUpperCase();
+    weekDayName = weekDayName.replaceAll('Á', 'A').replaceAll('ADO', '');
+    return widget.userWorkoutDays.contains(weekDayName);
   }
 
   @override
@@ -579,26 +596,25 @@ class _WeeklyDaySelectorState extends State<WeeklyDaySelector> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // 6. Mapeia a lista de datas para a lista de widgets _DayItem
           ..._weekDays.map((date) {
-            // 7. 'isActive' é verdadeiro se a data for ANTES de amanhã
-            // Isso cobre "hoje" e todos os dias passados.
-            final bool isActive = date.isBefore(_tomorrowDateOnly);
-
-            // 8. Pega a primeira letra do dia da semana (ex: 'D', 'S', 'T'...)
-            // Usamos 'pt_BR' para garantir que Domingo seja 'D'
+            final bool isToday = DateUtils.isSameDay(date, _today);
+            final bool isWorkoutDay = _isWorkoutDay(date);
+            final bool hasStreak = _isStreakDay(date);
             final String dayLetter = DateFormat(
               'E',
               'pt_BR',
             ).format(date)[0].toUpperCase();
-
-            // 9. Pega o número do dia
             final String dayNumber = date.day.toString();
 
-            return _DayItem(
-              dayLetter: dayLetter,
-              dayNumber: dayNumber,
-              isActive: isActive,
+            return GestureDetector(
+              onTap: () => widget.onDateSelected(date),
+              child: _DayItem(
+                dayLetter: dayLetter,
+                dayNumber: dayNumber,
+                isToday: isToday,
+                isWorkoutDay: isWorkoutDay,
+                hasStreak: hasStreak,
+              ),
             );
           }), // Converte o mapa em uma lista de widgets
         ],
@@ -607,79 +623,137 @@ class _WeeklyDaySelectorState extends State<WeeklyDaySelector> {
   }
 }
 
-// O widget _DayItem permanece exatamente o mesmo,
-// pois ele já estava pronto para receber dados dinâmicos.
 class _DayItem extends StatelessWidget {
   final String dayLetter;
   final String dayNumber;
-  final bool isActive;
+  final bool isToday;
+  final bool isWorkoutDay;
+  final bool hasStreak;
 
   const _DayItem({
     required this.dayLetter,
     required this.dayNumber,
-    required this.isActive,
+    required this.isToday,
+    required this.isWorkoutDay,
+    required this.hasStreak,
   });
 
   @override
   Widget build(BuildContext context) {
-    final fontColor = Theme.of(context).colorScheme.surfaceTint;
-    final dayLetterStyle = TextStyle(
-      color: fontColor,
-      fontWeight: FontWeight.bold,
-      fontSize: 16,
-    );
+    final theme = Theme.of(context);
+    Color textColor;
+    BoxDecoration? decoration;
+    FontWeight numberWeight = FontWeight.normal;
 
-    final numberStyle = TextStyle(
-      color: isActive
-          ? Theme.of(context).textTheme.bodyLarge?.color
-          : Colors.grey.shade400,
-      fontWeight: FontWeight.bold,
-      fontSize: 16,
-    );
+    if (hasStreak) {
+      textColor = Colors.white;
+      decoration = BoxDecoration(
+        color: Colors.green,
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.green.withAlpha(120),
+            blurRadius: 4,
+            offset: Offset(0, 2),
+          ),
+        ],
+      );
+      numberWeight = FontWeight.bold;
+    } else if (isToday) {
+      textColor = theme.colorScheme.onPrimary;
+      decoration = BoxDecoration(
+        color: theme.colorScheme.surface,
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: theme.colorScheme.primary.withAlpha(80),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      );
+      numberWeight = FontWeight.bold;
+    } else {
+      textColor = theme.colorScheme.onSurface;
+      decoration = null;
+    }
+    final Color letterColor = isWorkoutDay
+        ? theme.colorScheme.primary
+        : theme.colorScheme.onSurface.withAlpha(127);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(dayLetter, style: dayLetterStyle),
-        const SizedBox(height: 8),
-        isActive
-            ? _buildActiveCircle(numberStyle, context)
-            : _buildInactiveCircle(numberStyle),
+        Text(
+          dayLetter,
+          style: TextStyle(
+            color: letterColor,
+            fontWeight: FontWeight.bold,
+            fontSize: 12,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Container(
+          width: 40,
+          height: 40,
+          decoration: decoration,
+          alignment: Alignment.center,
+          child: Text(
+            dayNumber,
+            style: TextStyle(
+              color: textColor,
+              fontWeight: numberWeight,
+              fontSize: 16,
+            ),
+          ),
+        ),
+        const SizedBox(height: 4),
+        if (isWorkoutDay && !hasStreak)
+          Container(
+            width: 5,
+            height: 5,
+            decoration: BoxDecoration(
+              color: theme.colorScheme.onPrimary,
+              shape: BoxShape.circle,
+            ),
+          )
+        else
+          const SizedBox(height: 5),
       ],
     );
   }
 
-  Widget _buildActiveCircle(TextStyle style, BuildContext context) {
-    return Container(
-      width: 44,
-      height: 44,
-      decoration: const BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: LinearGradient(
-          colors: [
-            Color(0xFFE53935), // Vermelho
-            Color(0xFFFDD835), // Amarelo
-          ],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ),
-      ),
-      padding: const EdgeInsets.all(2.5),
-      child: CircleAvatar(
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        child: Text(dayNumber, style: style),
-      ),
-    );
-  }
+  // Widget _buildActiveCircle(TextStyle style, BuildContext context) {
+  //   return Container(
+  //     width: 44,
+  //     height: 44,
+  //     decoration: const BoxDecoration(
+  //       shape: BoxShape.circle,
+  //       gradient: LinearGradient(
+  //         colors: [
+  //           Color(0xFFE53935), // Vermelho
+  //           Color(0xFFFDD835), // Amarelo
+  //         ],
+  //         begin: Alignment.topCenter,
+  //         end: Alignment.bottomCenter,
+  //       ),
+  //     ),
+  //     padding: const EdgeInsets.all(2.5),
+  //     child: CircleAvatar(
+  //       backgroundColor: Theme.of(context).colorScheme.surface,
+  //       child: Text(dayNumber, style: style),
+  //     ),
+  //   );
+  // }
 
-  Widget _buildInactiveCircle(TextStyle style) {
-    return SizedBox(
-      width: 44,
-      height: 44,
-      child: CircleAvatar(
-        backgroundColor: Colors.grey.shade800,
-        child: Text(dayNumber, style: style),
-      ),
-    );
-  }
+  // Widget _buildInactiveCircle(TextStyle style) {
+  //   return SizedBox(
+  //     width: 44,
+  //     height: 44,
+  //     child: CircleAvatar(
+  //       backgroundColor: Colors.grey.shade800,
+  //       child: Text(dayNumber, style: style),
+  //     ),
+  //   );
+  // }
 }
