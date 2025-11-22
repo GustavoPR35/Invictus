@@ -13,6 +13,8 @@ class UserModel {
   final String? atividadeFavorita;
   final bool onboardingComplete;
   final DateTime? dataNasc;
+  final double? tmb;
+  final int? metaCalorica;
   final DateTime? dataCriacao;
   final String? profilePicUrl;
 
@@ -29,6 +31,8 @@ class UserModel {
     this.diasAtividade,
     this.atividadeFavorita,
     this.dataNasc,
+    this.tmb,
+    this.metaCalorica,
     this.dataCriacao,
     this.profilePicUrl,
   });
@@ -47,6 +51,8 @@ class UserModel {
       'atividadeFavorita': atividadeFavorita,
       'onboardingComplete': onboardingComplete,
       'dataNasc': dataNasc,
+      'tmb': tmb,
+      'metaCalorica': metaCalorica,
       'dataCriacao': dataCriacao,
       'profilePicUrl': profilePicUrl,
     };
@@ -78,6 +84,8 @@ class UserModel {
       atividadeFavorita: map['atividadeFavorita'] as String?,
       onboardingComplete: map['onboardingComplete'] as bool? ?? false,
       dataNasc: dataNasc,
+      tmb: map['tmb'] as double?,
+      metaCalorica: map['metaCalorica'] as int?,
       dataCriacao: dataCriacao,
       profilePicUrl: map['profilePicUrl'] as String?,
     );
@@ -112,6 +120,8 @@ class UserModel {
       atividadeFavorita: atividadeFavorita ?? this.atividadeFavorita,
       onboardingComplete: onboardingComplete ?? this.onboardingComplete,
       dataNasc: dataNasc ?? this.dataNasc,
+      tmb: tmb ?? this.tmb,
+      metaCalorica: metaCalorica ?? this.metaCalorica,
       dataCriacao: dataCriacao ?? this.dataCriacao,
       profilePicUrl: profilePicUrl ?? this.profilePicUrl,
     );

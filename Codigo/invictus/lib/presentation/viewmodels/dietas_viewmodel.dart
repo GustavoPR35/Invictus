@@ -309,9 +309,6 @@ class DietasViewModel with ChangeNotifier {
   }
 
   Future<void> consumePlannedItem(MealLogItem itemFromPlan) async {
-    for (MealLogItem meal in _currentMealItems) {
-      print(meal);
-    }
     try {
       final int existingIndex = _currentMealItems.indexWhere(
         (loggedItem) =>

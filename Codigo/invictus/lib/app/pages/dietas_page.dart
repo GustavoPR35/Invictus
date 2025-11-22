@@ -176,7 +176,7 @@ class DietasPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final userViewModel = context.watch<UserViewModel>();
     final viewModel = context.watch<DietasViewModel>();
-    const totalCals = 2100;
+    final totalCals = userViewModel.user!.metaCalorica ?? 2100;
     final consumedCals = viewModel.totalConsumedCalories.round();
     final protein = viewModel.totalConsumedProtein;
     final carbs = viewModel.totalConsumedCarbs;

@@ -69,11 +69,57 @@ class OnboardingViewModel extends ChangeNotifier {
     }
   }
 
+  int calcularIdade(DateTime dataNascimento) {
+    final hoje = DateTime.now();
+    int idade = hoje.year - dataNascimento.year;
+    if (hoje.month < dataNascimento.month ||
+        (hoje.month == dataNascimento.month && hoje.day < dataNascimento.day)) {
+      idade--;
+    }
+    return idade;
+  }
+
+  double _calcularTMB() {
+    if (_userViewModel.user!.dataNasc == null) return 0.0;
+    int idadeAtual = calcularIdade(_userViewModel.user!.dataNasc!);
+    double tmb =
+        (10 * _peso) +
+        (6.25 * _altura) -
+        (5 * idadeAtual); // Fórmula Mifflin-St Jeor
+    if (_sexo.toLowerCase().startsWith('m')) {
+      tmb += 5;
+    } else {
+      tmb -= 161;
+    }
+    return tmb;
+  }
+
+  int _calcularMetaCalorica(double tmb) {
+    double fatorAtividade = 1.2; // Sedentário base
+    int diasTreino = _diasAtividade.length;
+    if (diasTreino >= 6) {
+      fatorAtividade = 1.725; // Muito ativo
+    } else if (diasTreino >= 4) {
+      fatorAtividade = 1.55; // Moderadamente ativo
+    } else if (diasTreino >= 2) {
+      fatorAtividade = 1.375; // Levemente ativo
+    } else {
+      fatorAtividade = 1.2; // Sedentário
+    }
+    double gastoTotalDiario = tmb * fatorAtividade;
+    if (_objetivoFitness.contains("lose_weight")) {
+      return (gastoTotalDiario - 500).round(); // Déficit calórico
+    } else if (_objetivoFitness.contains("hypertrophy")) {
+      return (gastoTotalDiario + 300).round(); // Superávit calórico
+    } else {
+      return gastoTotalDiario.round(); // Manutenção
+    }
+  }
+
   Future<bool> saveOnboardingData() async {
     _isLoading = true;
     notifyListeners();
     try {
-      print("salvando onboarding");
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) {
         print("Erro: nao era pra acontecer");
@@ -81,6 +127,8 @@ class OnboardingViewModel extends ChangeNotifier {
         notifyListeners();
         return false;
       }
+      final double tmb = _calcularTMB();
+      final int metaCalorica = _calcularMetaCalorica(tmb);
       final userDocRef = FirebaseFirestore.instance
           .collection('usuarios')
           .doc(user.uid);
@@ -92,6 +140,8 @@ class OnboardingViewModel extends ChangeNotifier {
         'sexo': sexo,
         'diasAtividade': diasAtividade.toList(),
         'atividadeFavorita': atividadeFavorita,
+        'tmb': tmb,
+        'metaCalorica': metaCalorica,
         'onboardingComplete': true,
       };
       await userDocRef.update(dataToSave);
