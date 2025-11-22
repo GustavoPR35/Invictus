@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:diacritic/diacritic.dart';
 import 'package:invictus/core/models/diet_model.dart';
 import 'package:invictus/core/models/food_model.dart';
 import 'package:invictus/core/models/meal_log_item.dart';
@@ -244,15 +245,15 @@ class DietasService {
   Future<List<FoodModel>> searchFoods(String query) async {
     try {
       Query querySnapshot;
-      String searchQuery = query.toLowerCase();
+      String searchQuery = _normalizeText(query);
 
       if (query.isEmpty) {
         querySnapshot = _db.collection('alimentos_pt').limit(20);
       } else {
+        String firstWord = searchQuery.split(' ')[0];
         querySnapshot = _db
             .collection('alimentos_pt')
-            .where('nome_lower', isGreaterThanOrEqualTo: searchQuery)
-            .where('nome_lower', isLessThanOrEqualTo: searchQuery + '\uf8ff')
+            .where('keywords', arrayContains: firstWord)
             .limit(20);
       }
 
@@ -263,10 +264,17 @@ class DietasService {
       }).toList();
       return list;
     } catch (e) {
-      print('!!!!!!!!!!!!!! ERRO NO FIRESTORE SERVICE !!!!!!!!!!!!!!');
+      print('!!!!!!!!!!!!!! ERRO NO DIETAS SERVICE !!!!!!!!!!!!!!');
       print(e.toString());
       print('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!');
       return [];
     }
+  }
+
+  String _normalizeText(String text) {
+    String textWithoutDiacritics = removeDiacritics(text);
+    String lowerText = textWithoutDiacritics.toLowerCase();
+    String cleanedText = lowerText.replaceAll(RegExp(r'[^a-z\s-]'), '');
+    return cleanedText.trim();
   }
 }

@@ -233,7 +233,10 @@ class _FoodListItem extends StatelessWidget {
             IconButton(
               onPressed: onConsume,
               icon: isConsumed
-                  ? Icon(Icons.remove_circle, color: Colors.grey)
+                  ? Icon(
+                      Icons.remove_circle,
+                      color: const Color.fromARGB(255, 212, 40, 28),
+                    )
                   : Icon(Icons.check_circle, color: Colors.green),
               tooltip: isConsumed
                   ? "Desmarcar consumo"
@@ -246,7 +249,6 @@ class _FoodListItem extends StatelessWidget {
   }
 
   Color _getFoodColor(String foodName) {
-    // Simple color assignment based on food name
     final colors = [
       Colors.orange,
       Colors.green,
