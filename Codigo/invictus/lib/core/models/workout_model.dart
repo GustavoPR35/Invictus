@@ -15,11 +15,7 @@ class WorkoutModel extends SelectableItem {
     required this.createdAt,
     required this.name,
     required this.exercises,
-  }) : super(
-          id: id,
-          title: name,
-          subtitle: "Treino",
-        );
+  }) : super(id: id, title: name, subtitle: "Treino");
 
   Map<String, dynamic> toMap() {
     return {
@@ -32,17 +28,24 @@ class WorkoutModel extends SelectableItem {
     };
   }
 
-
-  factory WorkoutModel.fromSnapshot(DocumentSnapshot doc, List<WorkoutExerciseModel> exercises) { // <-- Parâmetro adicionado
+  factory WorkoutModel.fromSnapshot(
+    DocumentSnapshot doc,
+    List<WorkoutExerciseModel> exercises,
+  ) {
+    // <-- Parâmetro adicionado
     final data = doc.data() as Map<String, dynamic>;
-  
+
     final userRef = data['user_id'];
     final creatorRef = data['creator_id'];
-  
+
     return WorkoutModel(
       id: doc.id,
-      userId: userRef is DocumentReference ? userRef.id : userRef?.toString() ?? '',
-      creatorId: creatorRef is DocumentReference ? creatorRef.id : creatorRef?.toString() ?? '',
+      userId: userRef is DocumentReference
+          ? userRef.id
+          : userRef?.toString() ?? '',
+      creatorId: creatorRef is DocumentReference
+          ? creatorRef.id
+          : creatorRef?.toString() ?? '',
       name: data['name'] ?? '',
       createdAt: (data['created_at'] as Timestamp?)?.toDate() ?? DateTime.now(),
       exercises: exercises, // <-- Usa a lista de exercícios carregada
@@ -63,11 +66,11 @@ class WorkoutModel extends SelectableItem {
 
   factory WorkoutModel.defaultWorkout() {
     return WorkoutModel(
-      id: 'default_workout',
+      id: 'daily',
       userId: 'default_user',
       creatorId: 'default_creator',
       createdAt: DateTime.now(),
-      name: 'Treino Padrão',
+      name: 'Diário',
       exercises: [],
     );
   }

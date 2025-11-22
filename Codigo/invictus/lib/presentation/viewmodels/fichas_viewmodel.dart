@@ -26,6 +26,9 @@ class FichasViewModel with ChangeNotifier {
   List<WorkoutModel> _userWorkouts = [WorkoutModel.defaultWorkout()];
   List<WorkoutModel> get userWorkouts => _userWorkouts;
 
+  bool get isDailyLogMode => _selectedWorkout.id == 'daily';
+  bool get isPlanMode => !isDailyLogMode;
+
   List<WorkoutExerciseModel> _currentWorkoutExercises = [];
   List<WorkoutExerciseModel> get currentWorkoutExercises =>
       _currentWorkoutExercises;
@@ -76,6 +79,57 @@ class FichasViewModel with ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> updateWorkout(String workout_id, String new_name) async {
+    if (workout_id.isEmpty || new_name.isEmpty) return;
+    _isLoading = true;
+    notifyListeners();
+    try {
+      await _firestoreService.updateWorkout(workout_id, new_name);
+      final int index = _userWorkouts.indexWhere((d) => d.id == workout_id);
+      if (index != -1) {
+        final oldWorkout = _userWorkouts[index];
+        final updatedWorkout = WorkoutModel(
+          id: oldWorkout.id,
+          name: new_name,
+          userId: oldWorkout.userId,
+          creatorId: oldWorkout.creatorId,
+          createdAt: oldWorkout.createdAt,
+          exercises: oldWorkout.exercises,
+        );
+        _userWorkouts[index] = updatedWorkout;
+        if (_selectedWorkout.id == workout_id) {
+          _selectedWorkout = updatedWorkout;
+        }
+      }
+    } catch (e) {
+      print('Erro no ViewModel ao ATUALIZAR ficha: $e');
+    }
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  Future<void> removeWorkout(String workout_id) async {
+    if (workout_id.isEmpty) return;
+    if (workout_id == 'daily') {
+      print("Erro: Não se pode deletar o Diário.");
+      return;
+    }
+    _isLoading = true;
+    notifyListeners();
+    try {
+      await _firestoreService.removeWorkout(workout_id);
+      _userWorkouts.removeWhere((workout) => workout.id == workout_id);
+      if (_selectedWorkout.id == workout_id) {
+        _selectedWorkout = _userWorkouts.first;
+      }
+    } catch (e) {
+      print('Erro no ViewModel ao REMOVER ficha: $e');
+    }
+
+    _isLoading = false;
+    notifyListeners();
+  }
+
   Future<void> createNewWorkout(String name) async {
     if (name.isEmpty) return;
 
@@ -94,6 +148,122 @@ class FichasViewModel with ChangeNotifier {
     } catch (e) {
       print('Erro no ViewModel ao criar treino: $e');
     }
+  }
+
+  void openEditWorkoutDialog(BuildContext context, WorkoutModel workout) {
+    final TextEditingController nameController = TextEditingController(
+      text: workout.name,
+    );
+    final theme = Theme.of(context);
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final bottomPadding = MediaQuery.of(sheetContext).viewInsets.bottom;
+        return Padding(
+          padding: EdgeInsets.only(
+            top: 24,
+            left: 16,
+            right: 16,
+            bottom: bottomPadding + 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "Nome da ficha",
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              SizedBox(height: 24),
+              TextField(
+                controller: nameController,
+                decoration: InputDecoration(
+                  labelText: 'Nome da ficha',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  prefixIcon: Icon(Icons.edit),
+                ),
+                autofocus: true,
+              ),
+              SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: theme.colorScheme.onPrimary,
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                  ),
+                  onPressed: () {
+                    if (nameController.text.isNotEmpty) {
+                      updateWorkout(workout.id, nameController.text);
+                      Navigator.of(sheetContext).pop();
+                    }
+                  },
+                  child: Text(
+                    'Alterar nome',
+                    style: TextStyle(color: theme.colorScheme.surface),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void openRemoveWorkoutDialog(BuildContext context, WorkoutModel workout) {
+    final theme = Theme.of(context);
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final bottomPadding = MediaQuery.of(sheetContext).viewInsets.bottom;
+        return Padding(
+          padding: EdgeInsets.only(
+            top: 24,
+            left: 16,
+            right: 16,
+            bottom: bottomPadding + 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // --- 1. TÍTULO E DETALHES ---
+              Text(
+                "${workout.name}",
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: theme.colorScheme.onPrimary,
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                  ),
+                  onPressed: () {
+                    removeWorkout(workout.id);
+                    Navigator.of(sheetContext).pop();
+                  },
+                  child: Text(
+                    'Deseja remover essa ficha?',
+                    style: TextStyle(color: theme.colorScheme.surface),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   void _showDetailsDialog(BuildContext context, WorkoutExerciseModel item) {

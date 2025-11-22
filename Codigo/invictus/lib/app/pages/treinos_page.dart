@@ -78,6 +78,53 @@ class _TreinosPageState extends State<TreinosPage> {
                   child: ListView(
                     children: [
                       ...viewModel.userWorkouts.map((workout) {
+                        Widget? trailingWidget;
+                        final bool isSelected =
+                            viewModel.selectedWorkout.id == workout.id;
+                        final bool isDaily = workout.id == 'daily';
+                        final bool isOwner =
+                            workout.creatorId == userViewModel.user!.uid;
+                        if (isSelected) {
+                          trailingWidget = Icon(
+                            Icons.check,
+                            color: colorScheme.primary,
+                          );
+                        } else if (!isDaily && isOwner) {
+                          trailingWidget = Row(
+                            mainAxisSize:
+                                MainAxisSize.min, // Importante para o ListTile
+                            children: [
+                              IconButton(
+                                icon: Icon(
+                                  Icons.edit_outlined,
+                                  size: 22,
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                                onPressed: () {
+                                  Navigator.of(ctx).pop(); // Fecha o sheet
+                                  viewModel.openEditWorkoutDialog(
+                                    context,
+                                    workout,
+                                  );
+                                },
+                              ),
+                              IconButton(
+                                icon: Icon(
+                                  Icons.delete_outline,
+                                  size: 22,
+                                  color: colorScheme.error,
+                                ),
+                                onPressed: () {
+                                  Navigator.of(ctx).pop(); // Fecha o sheet
+                                  viewModel.openRemoveWorkoutDialog(
+                                    context,
+                                    workout,
+                                  );
+                                },
+                              ),
+                            ],
+                          );
+                        }
                         return ListTile(
                           title: Text(
                             workout.name,
@@ -88,9 +135,7 @@ class _TreinosPageState extends State<TreinosPage> {
                                   : FontWeight.normal,
                             ),
                           ),
-                          trailing: viewModel.selectedWorkout.id == workout.id
-                              ? Icon(Icons.check, color: colorScheme.primary)
-                              : null,
+                          trailing: trailingWidget,
                           onTap: () async {
                             viewModel.selectWorkout(workout);
                             Navigator.of(context).pop();
@@ -187,7 +232,7 @@ class _TreinosPageState extends State<TreinosPage> {
     final int currentStep = 3;
     final int totalSteps = 5;
     final int duration = 45;
-
+    print(workoutViewModel.selectedWorkout.name);
     return Scaffold(
       appBar: AppBar(title: appBarTitle, centerTitle: true),
       body: SingleChildScrollView(

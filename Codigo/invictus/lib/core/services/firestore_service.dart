@@ -81,6 +81,25 @@ class FirestoreService {
     }
   }
 
+  Future<void> updateWorkout(String workoutId, String newName) async {
+    try {
+      await _db.collection('workouts').doc(workoutId).update({'name': newName});
+    } catch (e) {
+      print('Erro ao atualizar nome da ficha: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> removeWorkout(String workoutId) async {
+    try {
+      await _db.collection('workouts').doc(workoutId).delete();
+      await _removeDietSubcollection(workoutId);
+    } catch (e) {
+      print('Erro ao remover ficha: $e');
+      rethrow;
+    }
+  }
+
   Future<WorkoutModel> createWorkout({
     required String name,
     required String userId,
