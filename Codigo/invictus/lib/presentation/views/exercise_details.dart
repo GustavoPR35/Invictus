@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:invictus/core/models/exercise_model.dart';
 import 'package:invictus/core/services/firestore_service.dart';
+import 'package:invictus/presentation/viewmodels/fichas_viewmodel.dart';
 
 class ExerciseDetails extends StatefulWidget {
   const ExerciseDetails({
     super.key,
     required this.workoutId,
     required this.exerciseId,
+    required this.fichasViewModel,
   });
 
   final String workoutId;
   final String exerciseId;
-
+  final FichasViewModel fichasViewModel;
   @override
   State<ExerciseDetails> createState() => _ExerciseDetailsState();
 }
@@ -32,9 +34,8 @@ class _ExerciseDetailsState extends State<ExerciseDetails> {
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<ExerciseModel>(
-      future: _exerciseDetailsFuture, // O Future que estamos observando
+      future: _exerciseDetailsFuture,
       builder: (context, snapshot) {
-        // 4. ESTADO DE CARREGAMENTO (Loading)
         if (snapshot.connectionState == ConnectionState.waiting) {
           return Scaffold(
             appBar: AppBar(title: Text("Carregando...")),
@@ -42,7 +43,6 @@ class _ExerciseDetailsState extends State<ExerciseDetails> {
           );
         }
 
-        // 5. ESTADO DE ERRO (Error)
         if (snapshot.hasError) {
           return Scaffold(
             appBar: AppBar(title: Text("Erro")),
@@ -50,12 +50,9 @@ class _ExerciseDetailsState extends State<ExerciseDetails> {
           );
         }
 
-        // 6. ESTADO DE SUCESSO (snapshot.hasData)
         if (snapshot.hasData) {
-          // AGORA SIM! Temos os dados reais.
           final ExerciseModel exerciseDetails = snapshot.data!;
 
-          // Construa sua tela normal
           return Scaffold(
             appBar: AppBar(title: Text(exerciseDetails.name)),
             body: Center(
@@ -67,7 +64,6 @@ class _ExerciseDetailsState extends State<ExerciseDetails> {
                       SizedBox(
                         height: 300,
                         child: _ExerciseGifWidget(
-                          // Passe o Future.value, como você estava fazendo
                           gifUrlFuture: Future.value(exerciseDetails.gifUrl),
                         ),
                       ),
@@ -77,23 +73,26 @@ class _ExerciseDetailsState extends State<ExerciseDetails> {
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
                       const SizedBox(height: 8),
-
-                      // 3. A MÁGICA ACONTECE AQUI
-                      // Usamos '...List.generate' para criar um widget
-                      // para cada item no array 'instructions'
                       ...List.generate(exerciseDetails.instructions.length, (
                         index,
                       ) {
                         final String step = exerciseDetails.instructions[index];
 
-                        // ListTile é ótimo para isso
                         return ListTile(
-                          // 'leading' é o widget à esquerda
                           leading: _ExerciseStep(step: (index + 1).toString()),
-                          // 'title' é o conteúdo principal
                           title: Text(step),
                         );
                       }),
+                      ElevatedButton(
+                        onPressed: () {
+                          widget.fichasViewModel.showExerciseDetailsSheet(
+                            context,
+                            exerciseDetails,
+                            widget.workoutId,
+                          );
+                          // Navigator.pop(context);
+                        },
+                        child: Text("Adicionar à ficha")),
                     ],
                   ),
                 ),
@@ -102,7 +101,6 @@ class _ExerciseDetailsState extends State<ExerciseDetails> {
           );
         }
 
-        // Caso não tenha dados, nem erro, nem loading (raro)
         return Scaffold(
           appBar: AppBar(title: Text("Vazio")),
           body: const Center(child: Text("Nenhum dado encontrado.")),
@@ -113,30 +111,25 @@ class _ExerciseDetailsState extends State<ExerciseDetails> {
 }
 
 class _ExerciseGifWidget extends StatelessWidget {
-  // O widget recebe o Future, não a URL direta
   final Future<String> gifUrlFuture;
 
   const _ExerciseGifWidget({required this.gifUrlFuture});
 
   @override
   Widget build(BuildContext context) {
-    // FutureBuilder gerencia o estado (loading, error, data) para você
     return FutureBuilder<String>(
-      future: gifUrlFuture, // 1. O Future que estamos observando
+      future: gifUrlFuture,
       builder: (context, snapshot) {
-        // 2. Estado: Carregando
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         }
 
-        // 3. Estado: Erro
         if (snapshot.hasError) {
           return const Center(
             child: Icon(Icons.error_outline, color: Colors.red, size: 50),
           );
         }
 
-        // 4. Estado: Sucesso (temos dados)
         if (snapshot.hasData && snapshot.data!.isNotEmpty) {
           final gifUrl = snapshot.data!;
           return Image.network(
@@ -163,7 +156,6 @@ class _ExerciseGifWidget extends StatelessWidget {
                 },
           );
         }
-        // Caso não tenha dados ou a URL esteja vazia
         return const Center(child: Text("GIF não encontrado"));
       },
     );

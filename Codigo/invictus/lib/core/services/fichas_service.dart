@@ -210,10 +210,11 @@ class FichasService {
       if (query.isEmpty) {
         querySnapshot = _db.collection('exercises_pt').limit(20);
       } else {
+        print('!!!!!!!!!!!!!! SEARCH QUERY: $searchQuery !!!!!!!!!!!!!!');
         querySnapshot = _db
             .collection('exercises_pt')
             .where('name', isGreaterThanOrEqualTo: searchQuery)
-            .where('name', isLessThanOrEqualTo: searchQuery + '\uf8ff')
+            .where('name', isLessThanOrEqualTo: '$searchQuery\uf8ff')
             .limit(20);
       }
 

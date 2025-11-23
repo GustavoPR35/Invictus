@@ -97,7 +97,7 @@ class _ExerciseListState extends State<ExerciseList> {
               ],
             ),
           ),
-          Divider(height: 2.0, color: Colors.grey.withValues(alpha: 0.5)),
+          widget.exercises.length > 0 ? Divider(height: 2.0, color: Colors.grey.withValues(alpha: 0.5)) : SizedBox.shrink(),
           // Exercise items
           ListView.builder(
             shrinkWrap: true,
@@ -190,12 +190,16 @@ class _ExerciseListItem extends StatelessWidget {
             // Right button - Click to toggle completed
             IconButton(
               onPressed: () {
-                Navigator.push(context, MaterialPageRoute(
-              builder: (context) => ExerciseDetails(
-                exerciseId: exercise.exerciseId,
-                workoutId: fichasViewModel.selectedWorkout.id,
-              ),
-            ));
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => ExerciseDetails(
+                      fichasViewModel: fichasViewModel,
+                      exerciseId: exercise.exerciseId,
+                      workoutId: fichasViewModel.selectedWorkout.id,
+                    ),
+                  ),
+                );
               },
               icon: Icon(Icons.more_vert, color: Colors.grey[600]),
             ),

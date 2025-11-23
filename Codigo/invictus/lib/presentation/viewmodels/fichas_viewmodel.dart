@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:invictus/core/models/exercise_model.dart';
 import 'package:invictus/core/models/selection_type.dart';
 import 'package:invictus/core/models/workout_model.dart';
 import 'package:invictus/core/services/fichas_service.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:invictus/presentation/views/exercise_details.dart';
 import 'package:invictus/presentation/views/searchselector_screen.dart';
+import 'package:invictus/presentation/widgets/exercise_info.dart';
 
 class FichasViewModel with ChangeNotifier {
   final FichasService _fichasService;
@@ -335,8 +337,9 @@ class FichasViewModel with ChangeNotifier {
               context,
               MaterialPageRoute(
                 builder: (context) => ExerciseDetails(
-                  exerciseId: exercise.id,
                   workoutId: _selectedWorkout.id,
+                  exerciseId: exercise.id,
+                  fichasViewModel: this,
                 ),
               ),
             );
@@ -346,6 +349,118 @@ class FichasViewModel with ChangeNotifier {
     );
     _isLoading = false;
     notifyListeners();
+  }
+
+  void showExerciseDetailsSheet(
+    BuildContext context,
+    ExerciseModel exercise,
+    String fichaId,
+  ) {
+    final TextEditingController setsController = TextEditingController();
+    final TextEditingController repsController = TextEditingController();
+    final TextEditingController weightController = TextEditingController();
+    final theme = Theme.of(context); // Pega o tema
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final bottomPadding = MediaQuery.of(sheetContext).viewInsets.bottom;
+        return Padding(
+          padding: EdgeInsets.only(
+            top: 24,
+            left: 16,
+            right: 16,
+            bottom: bottomPadding + 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                exercise.name,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              SizedBox(height: 8),
+              Text('Ajustes', style: theme.textTheme.labelMedium),
+              SizedBox(height: 16),
+              TextField(
+                controller: setsController,
+                decoration: InputDecoration(
+                  labelText: 'Séries',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  prefixIcon: Icon(Icons.format_list_numbered),
+                ),
+                keyboardType: TextInputType.numberWithOptions(decimal: true),
+                autofocus: true,
+              ),
+              SizedBox(height: 16),
+              TextField(
+                controller: repsController,
+                decoration: InputDecoration(
+                  labelText: 'Repetições',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  prefixIcon: Icon(Icons.repeat),
+                ),
+                keyboardType: TextInputType.numberWithOptions(decimal: true),
+                autofocus: true,
+              ),
+              SizedBox(height: 16),
+              TextField(
+                controller: weightController,
+                decoration: InputDecoration(
+                  labelText: 'Peso (kg)',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  prefixIcon: Icon(Icons.scale),
+                ),
+                keyboardType: TextInputType.numberWithOptions(decimal: true),
+                autofocus: true,
+              ),
+              SizedBox(height: 16),
+
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: theme.colorScheme.onPrimary,
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                  ),
+                  onPressed: () {
+                    final sets = int.tryParse(setsController.text) ?? 0;
+                    final reps = int.tryParse(repsController.text) ?? 0;
+                    final weight = double.tryParse(weightController.text) ?? 0;
+                    if (sets > 0 && reps > 0 && weight > 0) {
+                      WorkoutExerciseModel workoutExercise = WorkoutExerciseModel(
+                        id: exercise.id,
+                        exerciseId: exercise.id,
+                        title: exercise.name,
+                        sets: sets,
+                        reps: reps,
+                        weight: weight,
+                      );
+                      addExerciseToCurrentWorkout(workoutExercise, reps, sets, weight);
+                      Navigator.of(sheetContext).pop();
+                    }
+                  },
+                  child: Text(
+                    'Adicionar à ${selectedWorkout.name}',
+                    style: TextStyle(color: theme.colorScheme.surface),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   Future<void> addExerciseToCurrentWorkout(
