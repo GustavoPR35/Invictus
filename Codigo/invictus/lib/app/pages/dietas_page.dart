@@ -45,23 +45,16 @@ class DietasPage extends StatelessWidget {
                   child: ListView(
                     children: [
                       ...viewModel.userDiets.map((diet) {
-                        Widget? trailingWidget;
+                        Widget trailingWidget;
+                        Widget actionButtons = const SizedBox.shrink();
                         final bool isSelected =
                             viewModel.selectedDiet.id == diet.id;
                         final bool isDaily = diet.id == 'daily';
                         final bool isOwner =
                             diet.creatorId == userViewModel.user!.uid;
-                        if (isSelected) {
-                          // 1. É A DIETA ATUALMENTE SELECIONADA
-                          trailingWidget = Icon(
-                            Icons.check,
-                            color: colorScheme.primary,
-                          );
-                        } else if (!isDaily && isOwner) {
-                          // 2. NÃO É DIÁRIO E O USUÁRIO É O DONO
-                          trailingWidget = Row(
-                            mainAxisSize:
-                                MainAxisSize.min, // Importante para o ListTile
+                        if (!isDaily && isOwner) {
+                          actionButtons = Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
                               IconButton(
                                 icon: Icon(
@@ -70,7 +63,7 @@ class DietasPage extends StatelessWidget {
                                   color: colorScheme.onSurfaceVariant,
                                 ),
                                 onPressed: () {
-                                  Navigator.of(ctx).pop(); // Fecha o sheet
+                                  Navigator.of(ctx).pop();
                                   viewModel.openEditDietDialog(context, diet);
                                 },
                               ),
@@ -81,12 +74,25 @@ class DietasPage extends StatelessWidget {
                                   color: colorScheme.error,
                                 ),
                                 onPressed: () {
-                                  Navigator.of(ctx).pop(); // Fecha o sheet
+                                  Navigator.of(ctx).pop();
                                   viewModel.openRemoveDietDialog(context, diet);
                                 },
                               ),
                             ],
                           );
+                        }
+                        if (isSelected) {
+                          trailingWidget = Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              actionButtons,
+                              Icon(Icons.check, color: colorScheme.primary),
+                            ],
+                          );
+                        } else if (!isDaily && isOwner) {
+                          trailingWidget = actionButtons;
+                        } else {
+                          trailingWidget = const SizedBox.shrink();
                         }
                         return ListTile(
                           title: Text(

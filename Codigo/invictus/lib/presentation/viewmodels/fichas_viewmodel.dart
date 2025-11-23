@@ -83,7 +83,7 @@ class FichasViewModel with ChangeNotifier {
       _fetchDailyLogItems();
       _plannedWorkoutExercises = [];
     } else {
-    _fetchWorkoutPlanExercises(workout.id);
+      _fetchWorkoutPlanExercises(workout.id);
     }
     notifyListeners();
   }
@@ -175,6 +175,7 @@ class FichasViewModel with ChangeNotifier {
     } catch (e) {
       print('Erro no ViewModel ao criar treino: $e');
     }
+    notifyListeners();
   }
 
   void openEditWorkoutDialog(BuildContext context, WorkoutModel workout) {
@@ -410,15 +411,21 @@ class FichasViewModel with ChangeNotifier {
                     final reps = int.tryParse(repsController.text) ?? 0;
                     final weight = double.tryParse(weightController.text) ?? 0;
                     if (sets > 0 && reps > 0 && weight > 0) {
-                      WorkoutExerciseModel workoutExercise = WorkoutExerciseModel(
-                        id: exercise.id,
-                        exerciseId: exercise.id,
-                        title: exercise.name,
-                        sets: sets,
-                        reps: reps,
-                        weight: weight,
+                      WorkoutExerciseModel workoutExercise =
+                          WorkoutExerciseModel(
+                            id: exercise.id,
+                            exerciseId: exercise.id,
+                            title: exercise.name,
+                            sets: sets,
+                            reps: reps,
+                            weight: weight,
+                          );
+                      addExerciseToCurrentWorkout(
+                        workoutExercise,
+                        reps,
+                        sets,
+                        weight,
                       );
-                      addExerciseToCurrentWorkout(workoutExercise, reps, sets, weight);
                       Navigator.of(sheetContext).pop();
                     }
                   },
@@ -491,19 +498,19 @@ class FichasViewModel with ChangeNotifier {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   ExerciseInfo(
-                    label: 'Séries', 
-                    value: item.sets.toString(), 
-                    unit: 'sets'
+                    label: 'Séries',
+                    value: item.sets.toString(),
+                    unit: 'sets',
                   ),
                   ExerciseInfo(
-                    label: 'Repetições', 
-                    value: item.reps.toString(), 
-                    unit: 'reps'
+                    label: 'Repetições',
+                    value: item.reps.toString(),
+                    unit: 'reps',
                   ),
                   ExerciseInfo(
-                    label: 'Peso', 
-                    value: item.weight.toStringAsFixed(2), 
-                    unit: 'kg'
+                    label: 'Peso',
+                    value: item.weight.toStringAsFixed(2),
+                    unit: 'kg',
                   ),
                 ],
               ),
@@ -575,7 +582,7 @@ class FichasViewModel with ChangeNotifier {
       },
     );
   }
-  
+
   void openRemoveDialog(BuildContext context, WorkoutExerciseModel item) {
     final theme = Theme.of(context);
     showModalBottomSheet(
@@ -612,19 +619,19 @@ class FichasViewModel with ChangeNotifier {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   ExerciseInfo(
-                    label: 'Séries', 
-                    value: item.sets.toString(), 
-                    unit: 'sets'
+                    label: 'Séries',
+                    value: item.sets.toString(),
+                    unit: 'sets',
                   ),
                   ExerciseInfo(
-                    label: 'Repetições', 
-                    value: item.reps.toString(), 
-                    unit: 'reps'
+                    label: 'Repetições',
+                    value: item.reps.toString(),
+                    unit: 'reps',
                   ),
                   ExerciseInfo(
-                    label: 'Peso', 
-                    value: item.weight.toStringAsFixed(2), 
-                    unit: 'kg'
+                    label: 'Peso',
+                    value: item.weight.toStringAsFixed(2),
+                    unit: 'kg',
                   ),
                 ],
               ),
@@ -682,14 +689,22 @@ class FichasViewModel with ChangeNotifier {
     }
   }
 
-  void _removeWorkoutExerciseItemFromLocalState(WorkoutExerciseModel itemToRemove) {
-    final listToUpdate = isDailyLogMode ? _currentWorkoutExercises : _plannedWorkoutExercises;
+  void _removeWorkoutExerciseItemFromLocalState(
+    WorkoutExerciseModel itemToRemove,
+  ) {
+    final listToUpdate = isDailyLogMode
+        ? _currentWorkoutExercises
+        : _plannedWorkoutExercises;
     listToUpdate.removeWhere((item) => item.id == itemToRemove.id);
     notifyListeners(); // ATUALIZA A UI
   }
 
-  Future<void> removeWorkoutExerciseItem(WorkoutExerciseModel itemToRemove, { bool toggle = false }) async {
-    String path = 'workouts/${_selectedWorkout.id}/exercises/${itemToRemove.id}';
+  Future<void> removeWorkoutExerciseItem(
+    WorkoutExerciseModel itemToRemove, {
+    bool toggle = false,
+  }) async {
+    String path =
+        'workouts/${_selectedWorkout.id}/exercises/${itemToRemove.id}';
     try {
       if (isDailyLogMode || toggle) {
         await _fichasService.removeWorkoutExerciseItemFromLog(
@@ -733,6 +748,4 @@ class FichasViewModel with ChangeNotifier {
     }
     selectWorkout(_selectedWorkout);
   }
-
-
 }

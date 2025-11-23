@@ -1,5 +1,5 @@
+import 'package:invictus/core/utils/string_format.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:diacritic/diacritic.dart';
 import 'package:invictus/core/models/diet_model.dart';
 import 'package:invictus/core/models/food_model.dart';
 import 'package:invictus/core/models/meal_log_item.dart';
@@ -250,7 +250,7 @@ class DietasService {
   Future<List<FoodModel>> searchFoods(String query) async {
     try {
       Query querySnapshot;
-      String searchQuery = _normalizeText(query);
+      String searchQuery = normalizeText(query);
 
       if (query.isEmpty) {
         querySnapshot = _db.collection('alimentos_pt').limit(20);
@@ -274,12 +274,5 @@ class DietasService {
       print('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!');
       return [];
     }
-  }
-
-  String _normalizeText(String text) {
-    String textWithoutDiacritics = removeDiacritics(text);
-    String lowerText = textWithoutDiacritics.toLowerCase();
-    String cleanedText = lowerText.replaceAll(RegExp(r'[^a-z\s-]'), '');
-    return cleanedText.trim();
   }
 }

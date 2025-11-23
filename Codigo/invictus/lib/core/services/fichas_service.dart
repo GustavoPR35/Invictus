@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:invictus/core/models/exercise_model.dart';
 import 'package:invictus/core/models/workout_model.dart';
 import 'package:invictus/core/services/daily_service.dart';
+import 'package:invictus/core/utils/string_format.dart';
 
 class FichasService {
   final DailyService _dailyService;
@@ -205,16 +206,15 @@ class FichasService {
   Future<List<WorkoutExerciseModel>> searchExercises(String query) async {
     try {
       Query querySnapshot;
-      String searchQuery = query.toLowerCase();
+      String searchQuery = normalizeText(query);
 
       if (query.isEmpty) {
         querySnapshot = _db.collection('exercises_pt').limit(20);
       } else {
-        print('!!!!!!!!!!!!!! SEARCH QUERY: $searchQuery !!!!!!!!!!!!!!');
+        String firstWord = searchQuery.split(' ')[0];
         querySnapshot = _db
             .collection('exercises_pt')
-            .where('name', isGreaterThanOrEqualTo: searchQuery)
-            .where('name', isLessThanOrEqualTo: '$searchQuery\uf8ff')
+            .where('keywords', arrayContains: firstWord)
             .limit(20);
       }
 
@@ -268,7 +268,10 @@ class FichasService {
     }
   }
 
-  Future<List<WorkoutExerciseModel>> getDailyLogItems(String userId, String date) async {
+  Future<List<WorkoutExerciseModel>> getDailyLogItems(
+    String userId,
+    String date,
+  ) async {
     try {
       final snapshot = await _db
           .collection('usuarios')
@@ -279,7 +282,9 @@ class FichasService {
           .orderBy('created_at', descending: true)
           .get();
 
-      return snapshot.docs.map((doc) => WorkoutExerciseModel.fromSnapshot(doc)).toList();
+      return snapshot.docs
+          .map((doc) => WorkoutExerciseModel.fromSnapshot(doc))
+          .toList();
     } catch (e) {
       print('Erro ao buscar log diário: $e');
       return []; // Retorna lista vazia em caso de erro
@@ -307,7 +312,10 @@ class FichasService {
     }
   }
 
-  Future<void> updateWorkoutExerciseItem(String path, Map<String, dynamic> data) async {
+  Future<void> updateWorkoutExerciseItem(
+    String path,
+    Map<String, dynamic> data,
+  ) async {
     try {
       await _db.doc(path).update(data);
     } catch (e) {

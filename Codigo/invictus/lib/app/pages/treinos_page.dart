@@ -78,21 +78,16 @@ class _TreinosPageState extends State<TreinosPage> {
                   child: ListView(
                     children: [
                       ...viewModel.userWorkouts.map((workout) {
-                        Widget? trailingWidget;
+                        Widget trailingWidget;
+                        Widget actionButtons = const SizedBox.shrink();
                         final bool isSelected =
                             viewModel.selectedWorkout.id == workout.id;
                         final bool isDaily = workout.id == 'daily';
                         final bool isOwner =
                             workout.creatorId == userViewModel.user!.uid;
-                        if (isSelected) {
-                          trailingWidget = Icon(
-                            Icons.check,
-                            color: colorScheme.primary,
-                          );
-                        } else if (!isDaily && isOwner) {
-                          trailingWidget = Row(
-                            mainAxisSize:
-                                MainAxisSize.min, // Importante para o ListTile
+                        if (!isDaily && isOwner) {
+                          actionButtons = Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
                               IconButton(
                                 icon: Icon(
@@ -101,7 +96,7 @@ class _TreinosPageState extends State<TreinosPage> {
                                   color: colorScheme.onSurfaceVariant,
                                 ),
                                 onPressed: () {
-                                  Navigator.of(ctx).pop(); // Fecha o sheet
+                                  Navigator.of(ctx).pop();
                                   viewModel.openEditWorkoutDialog(
                                     context,
                                     workout,
@@ -115,7 +110,7 @@ class _TreinosPageState extends State<TreinosPage> {
                                   color: colorScheme.error,
                                 ),
                                 onPressed: () {
-                                  Navigator.of(ctx).pop(); // Fecha o sheet
+                                  Navigator.of(ctx).pop();
                                   viewModel.openRemoveWorkoutDialog(
                                     context,
                                     workout,
@@ -124,6 +119,19 @@ class _TreinosPageState extends State<TreinosPage> {
                               ),
                             ],
                           );
+                        }
+                        if (isSelected) {
+                          trailingWidget = Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              actionButtons,
+                              Icon(Icons.check, color: colorScheme.primary),
+                            ],
+                          );
+                        } else if (!isDaily && isOwner) {
+                          trailingWidget = actionButtons;
+                        } else {
+                          trailingWidget = const SizedBox.shrink();
                         }
                         return ListTile(
                           title: Text(
@@ -268,10 +276,14 @@ class _TreinosPageState extends State<TreinosPage> {
             ExerciseList(
               title: workoutViewModel.selectedWorkout.name,
               exercises: workoutViewModel.currentWorkoutExercises,
-              onAddExercise: () => workoutViewModel.openExerciseSelector(context),
-              onItemEdit: (item) => workoutViewModel.openEditDialog(context, item),
-              onItemRemove: (item) => workoutViewModel.openRemoveDialog(context, item),
-              onItemDetails: (item) => workoutViewModel.openDetailsDialog(context, item),
+              onAddExercise: () =>
+                  workoutViewModel.openExerciseSelector(context),
+              onItemEdit: (item) =>
+                  workoutViewModel.openEditDialog(context, item),
+              onItemRemove: (item) =>
+                  workoutViewModel.openRemoveDialog(context, item),
+              onItemDetails: (item) =>
+                  workoutViewModel.openDetailsDialog(context, item),
               onStatusChanged: _handleExerciseStatusChanged,
             ),
             SizedBox(height: 128.0),
