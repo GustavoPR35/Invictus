@@ -268,5 +268,53 @@ class FichasService {
     }
   }
 
+  Future<List<WorkoutExerciseModel>> getDailyLogItems(String userId, String date) async {
+    try {
+      final snapshot = await _db
+          .collection('usuarios')
+          .doc(userId)
+          .collection('daily_logs')
+          .doc(date)
+          .collection('exercise_items')
+          .orderBy('created_at', descending: true)
+          .get();
+
+      return snapshot.docs.map((doc) => WorkoutExerciseModel.fromSnapshot(doc)).toList();
+    } catch (e) {
+      print('Erro ao buscar log diário: $e');
+      return []; // Retorna lista vazia em caso de erro
+    }
+  }
+
+  Future<void> removeWorkoutExerciseItemFromLog({
+    required String userId,
+    required String date,
+    required String itemId,
+  }) async {
+    await _dailyService.removeWorkoutExerciseItemFromLog(
+      userId: userId,
+      date: date,
+      itemId: itemId,
+    );
+  }
+
+  Future<void> removeWorkoutExerciseItem(String path) async {
+    try {
+      await _db.doc(path).delete();
+    } catch (e) {
+      print('Erro ao REMOVER item: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> updateWorkoutExerciseItem(String path, Map<String, dynamic> data) async {
+    try {
+      await _db.doc(path).update(data);
+    } catch (e) {
+      print('Erro ao ATUALIZAR exercício: $e');
+      rethrow;
+    }
+  }
+
   //========================= FIM FICHAS =========================//
 }

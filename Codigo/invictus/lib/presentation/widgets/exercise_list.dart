@@ -1,34 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:invictus/core/models/workout_model.dart';
 import 'package:invictus/presentation/viewmodels/fichas_viewmodel.dart';
-import 'package:invictus/presentation/views/exercise_details.dart';
 import 'package:provider/provider.dart';
 
-class ExerciseList extends StatefulWidget {
+class ExerciseList extends StatelessWidget {
   final List<WorkoutExerciseModel> exercises;
   final String title;
-  final Function(WorkoutExerciseModel)? onExerciseTap;
+  final VoidCallback? onAddExercise;
+  final Function(WorkoutExerciseModel)? onItemDetails;
+  final Function(WorkoutExerciseModel)? onItemEdit;
+  final Function(WorkoutExerciseModel)? onItemRemove;
   final Function(int, ExerciseStatus)? onStatusChanged;
 
   const ExerciseList({
-    Key? key,
+    super.key,
     required this.exercises,
     this.title = 'Lista de Exercícios',
-    this.onExerciseTap,
+    this.onAddExercise,
+    this.onItemDetails,
+    this.onItemEdit,
+    this.onItemRemove,
     this.onStatusChanged,
-  }) : super(key: key);
-
-  @override
-  State<ExerciseList> createState() => _ExerciseListState();
-}
-
-class _ExerciseListState extends State<ExerciseList> {
-  void _updateExerciseStatus(int index, ExerciseStatus newStatus) {
-    setState(() {
-      widget.exercises[index].status = newStatus;
-    });
-    widget.onStatusChanged?.call(index, newStatus);
-  }
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +70,7 @@ class _ExerciseListState extends State<ExerciseList> {
                     Icon(Icons.fitness_center),
                     SizedBox(width: 12.0),
                     Text(
-                      widget.title,
+                      title,
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -97,20 +90,22 @@ class _ExerciseListState extends State<ExerciseList> {
               ],
             ),
           ),
-          widget.exercises.length > 0 ? Divider(height: 2.0, color: Colors.grey.withValues(alpha: 0.5)) : SizedBox.shrink(),
+          exercises.isNotEmpty ? Divider(height: 2.0, color: Colors.grey.withAlpha(128)) : SizedBox.shrink(),
           // Exercise items
           ListView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            itemCount: widget.exercises.length,
+            itemCount: exercises.length,
             padding: EdgeInsets.zero,
             itemBuilder: (context, index) {
-              final exercise = widget.exercises[index];
+              final exercise = exercises[index];
               return _ExerciseListItem(
                 exercise: exercise,
                 exerciseIndex: index,
-                onTap: () => widget.onExerciseTap?.call(exercise),
-                onStatusChanged: _updateExerciseStatus,
+                onEdit: () => onItemEdit?.call(exercise),
+                onRemove: () => onItemRemove?.call(exercise),
+                onDetails: () => onItemDetails?.call(exercise),
+                onStatusChanged: onStatusChanged,
               );
             },
           ),
@@ -124,18 +119,70 @@ class _ExerciseListItem extends StatelessWidget {
   final WorkoutExerciseModel exercise;
   final int exerciseIndex;
   final VoidCallback? onTap;
+  final VoidCallback? onDetails;
+  final VoidCallback? onEdit;
+  final VoidCallback? onRemove;
   final Function(int, ExerciseStatus)? onStatusChanged;
 
   const _ExerciseListItem({
     required this.exercise,
     required this.exerciseIndex,
     this.onTap,
+    this.onDetails,
     this.onStatusChanged,
+    this.onEdit,
+    this.onRemove,
   });
 
   @override
   Widget build(BuildContext context) {
-    final fichasViewModel = context.watch<FichasViewModel>();
+    Widget exerciseMenu = PopupMenuButton<String>(
+      icon: Icon(Icons.more_vert, color: Colors.grey[600]),
+      color: Theme.of(context).colorScheme.surface,
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+      onSelected: (value) {
+        if (value == 'edit') {
+          onEdit?.call();
+        } else if (value == 'remove') {
+          onRemove?.call();
+        } else if (value == 'details') {
+          onDetails?.call();
+        }
+      },
+      itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+        PopupMenuItem<String>(
+          value: 'details',
+          child: Row(
+            children: [
+              Icon(Icons.info_outline, size: 20),
+              SizedBox(width: 10),
+              Text('Detalhes'),
+            ],
+          ),
+        ),
+        PopupMenuItem<String>(
+          value: 'edit',
+          child: Row(
+            children: [
+              Icon(Icons.edit_outlined, size: 20),
+              SizedBox(width: 10),
+              Text('Editar'),
+            ],
+          ),
+        ),
+        PopupMenuItem<String>(
+          value: 'remove',
+          child: Row(
+            children: [
+              Icon(Icons.delete_outline, color: Colors.red, size: 20),
+              SizedBox(width: 10),
+              Text('Remover', style: TextStyle(color: Colors.red)),
+            ],
+          ),
+        ),
+      ],
+    );
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -188,22 +235,7 @@ class _ExerciseListItem extends StatelessWidget {
               ),
             ),
             // Right button - Click to toggle completed
-            IconButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => ExerciseDetails(
-                      newAddition: false,
-                      fichasViewModel: fichasViewModel,
-                      exerciseId: exercise.exerciseId,
-                      workoutId: fichasViewModel.selectedWorkout.id,
-                    ),
-                  ),
-                );
-              },
-              icon: Icon(Icons.more_vert, color: Colors.grey[600]),
-            ),
+            exerciseMenu,
           ],
         ),
       ),

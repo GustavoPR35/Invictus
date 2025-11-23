@@ -35,6 +35,14 @@ class FichasViewModel with ChangeNotifier {
   List<WorkoutExerciseModel> get currentWorkoutExercises =>
       _currentWorkoutExercises;
 
+  List<WorkoutExerciseModel> _plannedWorkoutExercises = [];
+  List<WorkoutExerciseModel> get plannedWorkoutExercises =>
+      _plannedWorkoutExercises;
+
+  String get _todayDate {
+    return DateTime.now().toIso8601String().substring(0, 10);
+  }
+
   void updateUserViewModel(UserViewModel newUserViewModel) {
     if (_userViewModel.user?.uid != newUserViewModel.user?.uid) {
       _userViewModel = newUserViewModel;
@@ -67,10 +75,27 @@ class FichasViewModel with ChangeNotifier {
   void selectWorkout(WorkoutModel workout) {
     _selectedWorkout = workout;
     notifyListeners();
+
     _isItemsLoading = true;
-    _currentWorkoutExercises = [];
     notifyListeners();
+
+    if (workout.id == 'daily') {
+      _fetchDailyLogItems();
+      _plannedWorkoutExercises = [];
+    } else {
     _fetchWorkoutPlanExercises(workout.id);
+    }
+    notifyListeners();
+  }
+
+  Future<void> _fetchDailyLogItems() async {
+    final userId = _userViewModel.user!.uid;
+    _currentWorkoutExercises = await _fichasService.getDailyLogItems(
+      userId,
+      _todayDate,
+    );
+    _isItemsLoading = false;
+    notifyListeners();
   }
 
   Future<void> _fetchWorkoutPlanExercises(String workoutId) async {
@@ -268,60 +293,6 @@ class FichasViewModel with ChangeNotifier {
     );
   }
 
-  void _showDetailsDialog(BuildContext context, WorkoutExerciseModel item) {
-    final TextEditingController repsController = TextEditingController();
-    final TextEditingController setsController = TextEditingController();
-    final TextEditingController weightController = TextEditingController();
-
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('Adicionar ${item.title}'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: repsController,
-              decoration: InputDecoration(labelText: 'Repetições'),
-              keyboardType: TextInputType.number,
-              autofocus: true,
-            ),
-            TextField(
-              controller: setsController,
-              decoration: InputDecoration(labelText: 'Séries'),
-              keyboardType: TextInputType.number,
-            ),
-            TextField(
-              controller: weightController,
-              decoration: InputDecoration(labelText: 'Peso (kg)'),
-              keyboardType: TextInputType.numberWithOptions(decimal: true),
-            ),
-          ],
-        ),
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text('Cancelar'),
-          ),
-          TextButton(
-            onPressed: () {
-              final reps = int.tryParse(repsController.text) ?? 0;
-              final sets = int.tryParse(setsController.text) ?? 0;
-              final weight = double.tryParse(weightController.text) ?? 0;
-
-              if (reps > 0 && sets > 0 && weight > 0) {
-                addExerciseToCurrentWorkout(item, reps, sets, weight);
-                Navigator.of(ctx).pop();
-              }
-            },
-            child: Text('Adicionar'),
-          ),
-        ],
-      ),
-    );
-  }
-
   Future<void> openExerciseSelector(BuildContext context) async {
     if (!context.mounted) return;
     Navigator.push(
@@ -464,6 +435,278 @@ class FichasViewModel with ChangeNotifier {
     );
   }
 
+  void openDetailsDialog(BuildContext context, WorkoutExerciseModel item) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ExerciseDetails(
+          newAddition: false,
+          workoutId: _selectedWorkout.id,
+          exerciseId: item.exerciseId,
+          fichasViewModel: this,
+        ),
+      ),
+    );
+  }
+
+  void openEditDialog(BuildContext context, WorkoutExerciseModel item) {
+    final TextEditingController setsController = TextEditingController();
+    final TextEditingController repsController = TextEditingController();
+    final TextEditingController weightController = TextEditingController();
+    setsController.text = item.sets.toString();
+    repsController.text = item.reps.toString();
+    weightController.text = item.weight.toStringAsFixed(2);
+    final theme = Theme.of(context);
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final bottomPadding = MediaQuery.of(sheetContext).viewInsets.bottom;
+        return Padding(
+          padding: EdgeInsets.only(
+            top: 24,
+            left: 16,
+            right: 16,
+            bottom: bottomPadding + 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // --- 1. TÍTULO E DETALHES ---
+              Text(
+                item.title,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              SizedBox(height: 8),
+              Text(
+                'Informações do exercício',
+                style: theme.textTheme.labelMedium,
+              ),
+              SizedBox(height: 16),
+              // --- 2. LINHA DE MACROS ---
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  ExerciseInfo(
+                    label: 'Séries', 
+                    value: item.sets.toString(), 
+                    unit: 'sets'
+                  ),
+                  ExerciseInfo(
+                    label: 'Repetições', 
+                    value: item.reps.toString(), 
+                    unit: 'reps'
+                  ),
+                  ExerciseInfo(
+                    label: 'Peso', 
+                    value: item.weight.toStringAsFixed(2), 
+                    unit: 'kg'
+                  ),
+                ],
+              ),
+              SizedBox(height: 24),
+              TextField(
+                controller: setsController,
+                decoration: InputDecoration(
+                  labelText: 'Séries',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  prefixIcon: Icon(Icons.format_list_numbered),
+                ),
+                keyboardType: TextInputType.numberWithOptions(decimal: true),
+                autofocus: true,
+              ),
+              SizedBox(height: 16),
+              TextField(
+                controller: repsController,
+                decoration: InputDecoration(
+                  labelText: 'Repetições',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  prefixIcon: Icon(Icons.repeat),
+                ),
+                keyboardType: TextInputType.numberWithOptions(decimal: true),
+                autofocus: true,
+              ),
+              SizedBox(height: 16),
+              TextField(
+                controller: weightController,
+                decoration: InputDecoration(
+                  labelText: 'Peso (kg)',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  prefixIcon: Icon(Icons.scale),
+                ),
+                keyboardType: TextInputType.numberWithOptions(decimal: true),
+                autofocus: true,
+              ),
+              SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: theme.colorScheme.onPrimary,
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                  ),
+                  onPressed: () {
+                    final sets = int.tryParse(setsController.text) ?? 0;
+                    final reps = int.tryParse(repsController.text) ?? 0;
+                    final weight = double.tryParse(weightController.text) ?? 0;
+                    if (sets > 0 && reps > 0 && weight > 0) {
+                      updateWorkoutExerciseItem(item, reps, sets, weight);
+                      Navigator.of(sheetContext).pop();
+                    }
+                  },
+                  child: Text(
+                    'Ajustar exercício',
+                    style: TextStyle(color: theme.colorScheme.surface),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+  
+  void openRemoveDialog(BuildContext context, WorkoutExerciseModel item) {
+    final theme = Theme.of(context);
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final bottomPadding = MediaQuery.of(sheetContext).viewInsets.bottom;
+        return Padding(
+          padding: EdgeInsets.only(
+            top: 24,
+            left: 16,
+            right: 16,
+            bottom: bottomPadding + 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // --- 1. TÍTULO E DETALHES ---
+              Text(
+                item.title,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              SizedBox(height: 8),
+              Text(
+                'Informações do exercício',
+                style: theme.textTheme.labelMedium,
+              ),
+              SizedBox(height: 16),
+              // --- 2. LINHA DE MACROS ---
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  ExerciseInfo(
+                    label: 'Séries', 
+                    value: item.sets.toString(), 
+                    unit: 'sets'
+                  ),
+                  ExerciseInfo(
+                    label: 'Repetições', 
+                    value: item.reps.toString(), 
+                    unit: 'reps'
+                  ),
+                  ExerciseInfo(
+                    label: 'Peso', 
+                    value: item.weight.toStringAsFixed(2), 
+                    unit: 'kg'
+                  ),
+                ],
+              ),
+              SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: theme.colorScheme.onPrimary,
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                  ),
+                  onPressed: () {
+                    removeWorkoutExerciseItem(item);
+                    fetchWorkoutExercises(_selectedWorkout.id);
+                    Navigator.of(sheetContext).pop();
+                  },
+                  child: Text(
+                    'Deseja remover esse exercício?',
+                    style: TextStyle(color: theme.colorScheme.surface),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> updateWorkoutExerciseItem(
+    WorkoutExerciseModel oldItem,
+    int newReps,
+    int newSets,
+    double newWeight,
+  ) async {
+    final Map<String, dynamic> updatedData = {
+      'sets': newSets,
+      'reps': newReps,
+      'weight': newWeight,
+    };
+
+    String path;
+    if (isDailyLogMode) {
+      path =
+          'usuarios/${_userViewModel.user!.uid}/daily_logs/$_todayDate/exercise_items/${oldItem.id}';
+    } else {
+      path = 'workouts/${_selectedWorkout.id}/exercises/${oldItem.id}';
+    }
+
+    try {
+      await _fichasService.updateWorkoutExerciseItem(path, updatedData);
+      await fetchWorkoutExercises(_selectedWorkout.id);
+    } catch (e) {
+      print("Erro ao ATUALIZAR no ViewModel: $e");
+    }
+  }
+
+  void _removeWorkoutExerciseItemFromLocalState(WorkoutExerciseModel itemToRemove) {
+    final listToUpdate = isDailyLogMode ? _currentWorkoutExercises : _plannedWorkoutExercises;
+    listToUpdate.removeWhere((item) => item.id == itemToRemove.id);
+    notifyListeners(); // ATUALIZA A UI
+  }
+
+  Future<void> removeWorkoutExerciseItem(WorkoutExerciseModel itemToRemove, { bool toggle = false }) async {
+    String path = 'workouts/${_selectedWorkout.id}/exercises/${itemToRemove.id}';
+    try {
+      if (isDailyLogMode || toggle) {
+        await _fichasService.removeWorkoutExerciseItemFromLog(
+          userId: _userViewModel.user!.uid,
+          date: _todayDate,
+          itemId: itemToRemove.id,
+        );
+      } else {
+        await _fichasService.removeWorkoutExerciseItem(path);
+      }
+      _removeWorkoutExerciseItemFromLocalState(itemToRemove);
+    } catch (e) {
+      print("Erro ao REMOVER no ViewModel: $e");
+    }
+    notifyListeners();
+  }
+
   Future<void> addExerciseToCurrentWorkout(
     WorkoutExerciseModel exercise,
     int reps,
@@ -490,4 +733,6 @@ class FichasViewModel with ChangeNotifier {
     }
     selectWorkout(_selectedWorkout);
   }
+
+
 }

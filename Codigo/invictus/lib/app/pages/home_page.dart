@@ -391,7 +391,7 @@ class _HomePageState extends State<HomePage> {
                 ExerciseList(
                   title: 'Exercícios de Hoje',
                   exercises: fichasViewModel.currentWorkoutExercises,
-                  onExerciseTap: (exercise) {
+                  onItemDetails: (exercise) {
                     // Handle exercise tap
                   },
                   onStatusChanged: _handleExerciseStatusChanged,

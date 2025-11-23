@@ -1,7 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:diacritic/diacritic.dart';
-import 'package:invictus/core/models/diet_model.dart';
-import 'package:invictus/core/models/food_model.dart';
 import 'package:invictus/core/models/meal_log_item.dart';
 
 class DailyService {
@@ -95,5 +92,32 @@ class DailyService {
       };
     }
     return streaks;
+  }
+
+  // --------------------  FICHAS --------------------
+
+  Future<void> removeWorkoutExerciseItemFromLog({
+    required String userId,
+    required String date,
+    required String itemId,
+  }) async {
+    final docRef = _db
+        .collection('usuarios')
+        .doc(userId)
+        .collection('daily_logs')
+        .doc(date)
+        .collection('workout_exercise_items')
+        .doc(itemId);
+    await docRef.delete();
+    final snapshot = await _db
+        .collection('usuarios')
+        .doc(userId)
+        .collection('daily_logs')
+        .doc(date)
+        .collection('workout_exercise_items')
+        .limit(1)
+        .get();
+    bool stillHasWorkout = snapshot.docs.isNotEmpty;
+    await _updateDailyStatus(userId, date, hasWorkout: stillHasWorkout);
   }
 }

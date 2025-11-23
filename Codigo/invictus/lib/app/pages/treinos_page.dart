@@ -232,7 +232,7 @@ class _TreinosPageState extends State<TreinosPage> {
     final int currentStep = 3;
     final int totalSteps = 5;
     final int duration = 45;
-    print(workoutViewModel.selectedWorkout.name);
+
     return Scaffold(
       appBar: AppBar(title: appBarTitle, centerTitle: true),
       body: SingleChildScrollView(
@@ -268,9 +268,10 @@ class _TreinosPageState extends State<TreinosPage> {
             ExerciseList(
               title: workoutViewModel.selectedWorkout.name,
               exercises: workoutViewModel.currentWorkoutExercises,
-              onExerciseTap: (exercise) {
-                // Handle exercise tap
-              },
+              onAddExercise: () => workoutViewModel.openExerciseSelector(context),
+              onItemEdit: (item) => workoutViewModel.openEditDialog(context, item),
+              onItemRemove: (item) => workoutViewModel.openRemoveDialog(context, item),
+              onItemDetails: (item) => workoutViewModel.openDetailsDialog(context, item),
               onStatusChanged: _handleExerciseStatusChanged,
             ),
             SizedBox(height: 128.0),
