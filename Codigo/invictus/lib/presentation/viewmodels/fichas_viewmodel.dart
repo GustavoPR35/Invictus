@@ -337,6 +337,7 @@ class FichasViewModel with ChangeNotifier {
               context,
               MaterialPageRoute(
                 builder: (context) => ExerciseDetails(
+                  newAddition: true,
                   workoutId: _selectedWorkout.id,
                   exerciseId: exercise.id,
                   fichasViewModel: this,

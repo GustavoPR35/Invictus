@@ -194,6 +194,7 @@ class _ExerciseListItem extends StatelessWidget {
                   context,
                   MaterialPageRoute(
                     builder: (context) => ExerciseDetails(
+                      newAddition: false,
                       fichasViewModel: fichasViewModel,
                       exerciseId: exercise.exerciseId,
                       workoutId: fichasViewModel.selectedWorkout.id,

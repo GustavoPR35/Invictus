@@ -9,11 +9,13 @@ class ExerciseDetails extends StatefulWidget {
     required this.workoutId,
     required this.exerciseId,
     required this.fichasViewModel,
+    required this.newAddition,
   });
 
   final String workoutId;
   final String exerciseId;
   final FichasViewModel fichasViewModel;
+  final bool newAddition;
   @override
   State<ExerciseDetails> createState() => _ExerciseDetailsState();
 }
@@ -83,7 +85,8 @@ class _ExerciseDetailsState extends State<ExerciseDetails> {
                           title: Text(step),
                         );
                       }),
-                      ElevatedButton(
+                      const SizedBox(height: 24),
+                      this.widget.newAddition ? ElevatedButton(
                         onPressed: () {
                           widget.fichasViewModel.showExerciseDetailsSheet(
                             context,
@@ -92,7 +95,8 @@ class _ExerciseDetailsState extends State<ExerciseDetails> {
                           );
                           // Navigator.pop(context);
                         },
-                        child: Text("Adicionar à ficha")),
+                        child: Text("Adicionar à ficha")) : SizedBox.shrink(),
+                      const SizedBox(height: 24),
                     ],
                   ),
                 ),
