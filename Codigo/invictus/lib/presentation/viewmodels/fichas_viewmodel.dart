@@ -14,7 +14,11 @@ class FichasViewModel with ChangeNotifier {
 
   FichasViewModel(this._fichasService, this._userViewModel) {
     fetchUserWorkouts();
+    _fetchDailyLogItems();
   }
+
+  int get completedExercisesCount => _completedExercisesInSession.length;
+  int get totalExercisesCount => currentWorkoutExercises.length;
 
   bool _isLoading = true;
   bool get isLoading => _isLoading;
@@ -46,7 +50,63 @@ class FichasViewModel with ChangeNotifier {
   List<WorkoutExerciseModel> get plannedWorkoutExercises =>
       _plannedWorkoutExercises;
 
-  void toggleExecutionMode() {
+  double get progressPercentage {
+    if (totalExercisesCount == 0) return 0.0;
+    return completedExercisesCount / totalExercisesCount;
+  }
+
+  Future<void> toggleExerciseCheck(WorkoutExerciseModel exercise) async {
+    final bool isCurrentlyCompleted =
+        exercise.status == ExerciseStatus.completed;
+    final ExerciseStatus newStatus = isCurrentlyCompleted
+        ? ExerciseStatus.pending
+        : ExerciseStatus.completed;
+    final index = _currentWorkoutExercises.indexWhere(
+      (e) => e.id == exercise.id,
+    );
+    if (index != -1) {
+      _currentWorkoutExercises[index] = exercise.copyWith(status: newStatus);
+      if (newStatus == ExerciseStatus.completed) {
+        _completedExercisesInSession.add(exercise.id);
+      } else {
+        _completedExercisesInSession.remove(exercise.id);
+      }
+      notifyListeners();
+    }
+
+    try {
+      if (newStatus == ExerciseStatus.completed) {
+        await _fichasService.addExerciseToDailyLog(
+          userId: _userViewModel.user!.uid,
+          date: _todayDate,
+          exercise: exercise,
+        );
+      } else {
+        await _fichasService.removeExerciseFromDailyLog(
+          userId: _userViewModel.user!.uid,
+          date: _todayDate,
+          originalExerciseId: exercise.id,
+        );
+      }
+    } catch (e) {
+      print("Erro ao salvar/remover exercício: $e");
+      if (index != -1) {
+        _currentWorkoutExercises[index] = exercise.copyWith(
+          status: exercise.status,
+        );
+        if (newStatus == ExerciseStatus.completed) {
+          _completedExercisesInSession.remove(exercise.id);
+        } else {
+          _completedExercisesInSession.add(exercise.id);
+        }
+        notifyListeners();
+      }
+    }
+    notifyListeners();
+  }
+
+  bool toggleExecutionMode() {
+    if (currentWorkoutExercises.isEmpty) return false;
     _isExecutionMode = !_isExecutionMode;
 
     if (!_isExecutionMode) {
@@ -55,19 +115,47 @@ class FichasViewModel with ChangeNotifier {
       // saveDailyWorkoutLog(_completedExercisesInSession);
 
       // Limpa a sessão
-      _completedExercisesInSession.clear();
+      // _completedExercisesInSession.clear();
     }
 
     notifyListeners();
+    return true;
   }
 
-  void toggleExerciseCompletion(String exerciseId) {
-    if (_completedExercisesInSession.contains(exerciseId)) {
-      _completedExercisesInSession.remove(exerciseId);
-    } else {
-      _completedExercisesInSession.add(exerciseId);
+  void updateExerciseStatus(
+    WorkoutExerciseModel exercise,
+    ExerciseStatus newStatus,
+  ) {
+    final index = currentWorkoutExercises.indexWhere(
+      (e) => e.id == exercise.id,
+    );
+
+    if (index != -1) {
+      final updatedExercise = currentWorkoutExercises[index].copyWith(
+        status: newStatus,
+      );
+      currentWorkoutExercises[index] = updatedExercise;
+      notifyListeners();
     }
-    notifyListeners();
+  }
+
+  void cycleExerciseStatus(WorkoutExerciseModel exercise) {
+    ExerciseStatus nextStatus;
+
+    switch (exercise.status) {
+      case ExerciseStatus.pending:
+        nextStatus = ExerciseStatus.inProgress;
+        break;
+      case ExerciseStatus.inProgress:
+        nextStatus = ExerciseStatus.completed;
+        break;
+      case ExerciseStatus.completed:
+        nextStatus =
+            ExerciseStatus.pending; // Reseta ou mantém completed? Você decide.
+        break;
+    }
+
+    updateExerciseStatus(exercise, nextStatus);
   }
 
   String get _todayDate {
@@ -96,17 +184,31 @@ class FichasViewModel with ChangeNotifier {
   }
 
   Future<void> fetchWorkoutExercises(String workoutId) async {
-    _currentWorkoutExercises = await _fichasService.getWorkoutExercises(
-      workoutId,
-    );
+    _isLoading = true;
+    notifyListeners();
+    try {
+      List<WorkoutExerciseModel> planExercises = await _fichasService
+          .getWorkoutExercises(workoutId);
+      List<String> completedIds = await _fichasService.getCompletedExerciseIds(
+        _userViewModel.user!.uid,
+        _todayDate,
+      );
+      _currentWorkoutExercises = planExercises.map((exercise) {
+        if (completedIds.contains(exercise.id)) {
+          _completedExercisesInSession.add(exercise.id!);
+          return exercise.copyWith(status: ExerciseStatus.completed);
+        }
+        return exercise;
+      }).toList();
+    } catch (e) {
+      print("Erro ao carregar exercícios e logs: $e");
+    }
     _isLoading = false;
     notifyListeners();
   }
 
   void selectWorkout(WorkoutModel workout) {
     _selectedWorkout = workout;
-    notifyListeners();
-
     _isItemsLoading = true;
     notifyListeners();
 
@@ -121,18 +223,37 @@ class FichasViewModel with ChangeNotifier {
 
   Future<void> _fetchDailyLogItems() async {
     final userId = _userViewModel.user!.uid;
-    _currentWorkoutExercises = await _fichasService.getDailyLogItems(
-      userId,
-      _todayDate,
-    );
+    List<WorkoutExerciseModel> exercises = await _fichasService
+        .getDailyLogItems(userId, _todayDate);
+    print(exercises);
+    _currentWorkoutExercises = exercises
+        .map((e) => e.copyWith(status: ExerciseStatus.completed))
+        .toList();
     _isItemsLoading = false;
     notifyListeners();
   }
 
   Future<void> _fetchWorkoutPlanExercises(String workoutId) async {
-    _currentWorkoutExercises = await _fichasService.getWorkoutExercises(
-      workoutId,
-    );
+    _isLoading = true;
+    try {
+      List<WorkoutExerciseModel> planExercises = await _fichasService
+          .getWorkoutExercises(workoutId);
+      List<String> completedIds = await _fichasService.getCompletedExerciseIds(
+        _userViewModel.user!.uid,
+        _todayDate,
+      );
+
+      _currentWorkoutExercises = planExercises.map((exercise) {
+        if (completedIds.contains(exercise.id)) {
+          _completedExercisesInSession.add(exercise.id);
+          return exercise.copyWith(status: ExerciseStatus.completed);
+        }
+        return exercise;
+      }).toList();
+    } catch (e) {
+      print("Erro ao sincronizar ficha com diário: $e");
+    }
+
     _isItemsLoading = false;
     notifyListeners();
   }
@@ -259,6 +380,7 @@ class FichasViewModel with ChangeNotifier {
                   onPressed: () {
                     if (nameController.text.isNotEmpty) {
                       updateWorkout(workout.id, nameController.text);
+                      fetchWorkoutExercises(_selectedWorkout.id);
                       Navigator.of(sheetContext).pop();
                     }
                   },
@@ -461,6 +583,7 @@ class FichasViewModel with ChangeNotifier {
                       Navigator.popUntil(context, (route) {
                         return route.isFirst;
                       });
+                      fetchWorkoutExercises(_selectedWorkout.id);
                     }
                   },
                   child: Text(
@@ -741,11 +864,12 @@ class FichasViewModel with ChangeNotifier {
         'workouts/${_selectedWorkout.id}/exercises/${itemToRemove.id}';
     try {
       if (isDailyLogMode || toggle) {
-        await _fichasService.removeWorkoutExerciseItemFromLog(
+        await _fichasService.removeExerciseFromDailyLog(
           userId: _userViewModel.user!.uid,
           date: _todayDate,
-          itemId: itemToRemove.id,
+          originalExerciseId: itemToRemove.exerciseId,
         );
+        _completedExercisesInSession.remove(itemToRemove.exerciseId);
       } else {
         await _fichasService.removeWorkoutExerciseItem(path);
       }

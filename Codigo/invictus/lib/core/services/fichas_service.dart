@@ -11,6 +11,30 @@ class FichasService {
 
   //========================= INÍCIO FICHAS =========================//
 
+  Future<void> addExerciseToDailyLog({
+    required String userId,
+    required String date,
+    required WorkoutExerciseModel exercise,
+  }) async {
+    return await _dailyService.addExerciseToDailyLog(
+      userId: userId,
+      date: date,
+      exercise: exercise,
+    );
+  }
+
+  Future<void> removeExerciseFromDailyLog({
+    required String userId,
+    required String date,
+    required String originalExerciseId,
+  }) async {
+    return await _dailyService.removeExerciseFromDailyLog(
+      userId: userId,
+      date: date,
+      originalExerciseId: originalExerciseId,
+    );
+  }
+
   Future<List<WorkoutModel>> getUserWorkouts(String userId) async {
     try {
       final userRef = _db.collection('users').doc(userId);
@@ -268,6 +292,27 @@ class FichasService {
     }
   }
 
+  Future<List<String>> getCompletedExerciseIds(
+    String userId,
+    String date,
+  ) async {
+    try {
+      final snapshot = await _db
+          .collection('usuarios')
+          .doc(userId)
+          .collection('daily_logs')
+          .doc(date)
+          .collection('exercise_items')
+          .get();
+      return snapshot.docs
+          .map((doc) => doc.data()['exercise_id'] as String)
+          .toList();
+    } catch (e) {
+      print("Erro ao buscar exercícios completados: $e");
+      return [];
+    }
+  }
+
   Future<List<WorkoutExerciseModel>> getDailyLogItems(
     String userId,
     String date,
@@ -279,7 +324,7 @@ class FichasService {
           .collection('daily_logs')
           .doc(date)
           .collection('exercise_items')
-          .orderBy('created_at', descending: true)
+          // .orderBy('completed_at', descending: true)
           .get();
 
       return snapshot.docs
@@ -289,18 +334,6 @@ class FichasService {
       print('Erro ao buscar log diário: $e');
       return []; // Retorna lista vazia em caso de erro
     }
-  }
-
-  Future<void> removeWorkoutExerciseItemFromLog({
-    required String userId,
-    required String date,
-    required String itemId,
-  }) async {
-    await _dailyService.removeWorkoutExerciseItemFromLog(
-      userId: userId,
-      date: date,
-      itemId: itemId,
-    );
   }
 
   Future<void> removeWorkoutExerciseItem(String path) async {

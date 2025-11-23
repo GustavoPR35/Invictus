@@ -394,7 +394,6 @@ class _HomePageState extends State<HomePage> {
                   onItemDetails: (exercise) {
                     // Handle exercise tap
                   },
-                  onStatusChanged: _handleExerciseStatusChanged,
                 ),
               ],
             ),

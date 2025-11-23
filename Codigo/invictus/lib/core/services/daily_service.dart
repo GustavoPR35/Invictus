@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:invictus/core/models/meal_log_item.dart';
+import 'package:invictus/core/models/workout_model.dart';
 
 class DailyService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
@@ -73,6 +74,42 @@ class DailyService {
     }
   }
 
+  Future<void> removeExerciseFromDailyLog({
+    required String userId,
+    required String date,
+    required String originalExerciseId,
+  }) async {
+    try {
+      final snapshot = await _db
+          .collection('usuarios')
+          .doc(userId)
+          .collection('daily_logs')
+          .doc(date)
+          .collection('exercise_items')
+          .where('exercise_id', isEqualTo: originalExerciseId)
+          .get();
+
+      for (var doc in snapshot.docs) {
+        await doc.reference.delete();
+      }
+
+      final remainingSnapshot = await _db
+          .collection('usuarios')
+          .doc(userId)
+          .collection('daily_logs')
+          .doc(date)
+          .collection('exercise_items')
+          .limit(1)
+          .get();
+
+      bool stillHasWorkout = remainingSnapshot.docs.isNotEmpty;
+      await _updateDailyStatus(userId, date, hasWorkout: stillHasWorkout);
+    } catch (e) {
+      print('Erro ao remover exercício do log: $e');
+      rethrow;
+    }
+  }
+
   Future<Map<String, Map<String, bool>>> getMonthStreaks(String userId) async {
     // Pega todos os logs (você pode filtrar por mês aqui com .where se quiser otimizar)
     final snapshot = await _db
@@ -96,28 +133,21 @@ class DailyService {
 
   // --------------------  FICHAS --------------------
 
-  Future<void> removeWorkoutExerciseItemFromLog({
+  Future<void> addExerciseToDailyLog({
     required String userId,
     required String date,
-    required String itemId,
+    required WorkoutExerciseModel exercise,
   }) async {
-    final docRef = _db
+    final exerciseMap = exercise.toMap();
+    exerciseMap['completed_at'] = FieldValue.serverTimestamp();
+    await _db
         .collection('usuarios')
         .doc(userId)
         .collection('daily_logs')
         .doc(date)
-        .collection('workout_exercise_items')
-        .doc(itemId);
-    await docRef.delete();
-    final snapshot = await _db
-        .collection('usuarios')
-        .doc(userId)
-        .collection('daily_logs')
-        .doc(date)
-        .collection('workout_exercise_items')
-        .limit(1)
-        .get();
-    bool stillHasWorkout = snapshot.docs.isNotEmpty;
-    await _updateDailyStatus(userId, date, hasWorkout: stillHasWorkout);
+        .collection('exercise_items')
+        .add(exerciseMap);
+
+    await _updateDailyStatus(userId, date, hasWorkout: true);
   }
 }

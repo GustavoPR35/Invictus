@@ -18,30 +18,15 @@ class TreinosPage extends StatefulWidget {
 
 class _TreinosPageState extends State<TreinosPage> {
   final workoutService = FirestoreService();
-
-  late List<WorkoutExerciseModel> exercises;
   List<SelectableItem> workouts = [];
 
   @override
   void initState() {
     super.initState();
-    exercises = [
-      WorkoutExerciseModel(
-        id: 'we1',
-        exerciseId: 'ex1',
-        title: 'Aquecimento',
-        sets: 1,
-        reps: 1,
-        weight: 0.0,
-        status: ExerciseStatus.completed,
-      ),
-    ];
   }
 
   void _handleExerciseStatusChanged(int index, ExerciseStatus newStatus) {
-    setState(() {
-      exercises[index].status = newStatus;
-    });
+    setState(() {});
   }
 
   void _showWorkoutSelectorSheet(
@@ -214,6 +199,7 @@ class _TreinosPageState extends State<TreinosPage> {
     final workoutViewModel = context.watch<FichasViewModel>();
     final userViewModel = context.watch<UserViewModel>();
     bool isExecution = workoutViewModel.isExecutionMode;
+    bool isDaily = workoutViewModel.isDailyLogMode;
     final theme = Theme.of(context);
 
     Widget appBarTitle = GestureDetector(
@@ -246,9 +232,7 @@ class _TreinosPageState extends State<TreinosPage> {
       ),
     );
 
-    final int currentStep = 3;
-    final int totalSteps = 5;
-    final int duration = 45;
+    final int estimatedDuration = 60;
 
     return Scaffold(
       appBar: AppBar(
@@ -266,13 +250,32 @@ class _TreinosPageState extends State<TreinosPage> {
               title: workoutViewModel.selectedWorkout.name,
               duration: 45,
               isTraining: isExecution,
-              onStartTraining: () => {workoutViewModel.toggleExecutionMode()},
+              onStartTraining: () {
+                final bool success = workoutViewModel.toggleExecutionMode();
+                if (!success) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        'Adicione exercícios à ficha antes de iniciar!',
+                        style: TextStyle(
+                          color: theme.textTheme.bodyLarge!.color,
+                        ),
+                      ),
+                      backgroundColor: Theme.of(
+                        context,
+                      ).navigationBarTheme.backgroundColor,
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                }
+              },
             ),
-            _TrainingProgress(
-              duration: duration,
-              currentStep: currentStep,
-              totalSteps: totalSteps,
-            ),
+            if (!isDaily)
+              _TrainingProgress(
+                totalDuration: estimatedDuration,
+                currentStep: workoutViewModel.completedExercisesCount,
+                totalSteps: workoutViewModel.totalExercisesCount,
+              ),
             SizedBox(
               width: double.infinity,
               child: Padding(
@@ -282,17 +285,13 @@ class _TreinosPageState extends State<TreinosPage> {
                   top: 0.0,
                   bottom: 16.0,
                 ),
-                child: Text(
-                  'Treino de Hoje',
-                  style: theme.textTheme.headlineSmall,
-                ),
               ),
             ),
             SizedBox(height: 16.0),
-            // Exercise List
             ExerciseList(
               title: workoutViewModel.selectedWorkout.name,
               exercises: workoutViewModel.currentWorkoutExercises,
+              isTrainingMode: isExecution,
               onAddExercise: () =>
                   workoutViewModel.openExerciseSelector(context),
               onItemEdit: (item) =>
@@ -301,7 +300,9 @@ class _TreinosPageState extends State<TreinosPage> {
                   workoutViewModel.openRemoveDialog(context, item),
               onItemDetails: (item) =>
                   workoutViewModel.openDetailsDialog(context, item),
-              onStatusChanged: _handleExerciseStatusChanged,
+              onStatusChanged: (index, status) {
+                workoutViewModel.toggleExerciseCheck(index);
+              },
             ),
             SizedBox(height: 128.0),
           ],
@@ -407,9 +408,7 @@ class _TrainingTrackerState extends State<_TrainingTracker> {
                 children: [
                   if (widget.duration != null) ...[
                     Icon(Icons.timer, color: textColor, size: 16),
-                    const SizedBox(
-                      width: 4,
-                    ), // Um pequeno espaço entre o ícone e o texto
+                    const SizedBox(width: 4),
                     Text(
                       '${widget.duration} min',
                       style: TextStyle(
@@ -431,12 +430,12 @@ class _TrainingTrackerState extends State<_TrainingTracker> {
 
 class _TrainingProgress extends StatefulWidget {
   const _TrainingProgress({
-    this.duration = 0,
-    this.currentStep = 0,
-    this.totalSteps = 1,
+    required this.totalDuration,
+    required this.currentStep,
+    required this.totalSteps,
   });
 
-  final int duration;
+  final int totalDuration;
   final int currentStep;
   final int totalSteps;
 
@@ -448,8 +447,10 @@ class _TrainingProgressState extends State<_TrainingProgress> {
   @override
   Widget build(BuildContext context) {
     final barColor = Theme.of(context).colorScheme.surfaceDim;
-    final double progressValue = widget.currentStep / widget.totalSteps;
-
+    final double progressValue = widget.totalSteps == 0
+        ? 0
+        : widget.currentStep / widget.totalSteps;
+    final int timeRemaining = (widget.totalDuration * (progressValue)).round();
     return PreferredSize(
       preferredSize: const Size.fromHeight(56.0),
       child: Padding(
@@ -461,10 +462,10 @@ class _TrainingProgressState extends State<_TrainingProgress> {
               children: [
                 Expanded(
                   child: Text(
-                    'Progresso de hoje',
+                    'Progresso do Treino',
                     style: const TextStyle(
                       fontSize: 14,
-                      fontWeight: FontWeight.w500,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -493,9 +494,9 @@ class _TrainingProgressState extends State<_TrainingProgress> {
               children: [
                 Expanded(
                   child: Text(
-                    '${widget.duration} min restantes',
+                    '$timeRemaining min restantes',
                     style: const TextStyle(
-                      fontSize: 14,
+                      fontSize: 12,
                       fontWeight: FontWeight.w500,
                     ),
                   ),

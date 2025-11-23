@@ -6,15 +6,17 @@ import 'package:provider/provider.dart';
 class ExerciseList extends StatelessWidget {
   final List<WorkoutExerciseModel> exercises;
   final String title;
+  final bool isTrainingMode;
   final VoidCallback? onAddExercise;
   final Function(WorkoutExerciseModel)? onItemDetails;
   final Function(WorkoutExerciseModel)? onItemEdit;
   final Function(WorkoutExerciseModel)? onItemRemove;
-  final Function(int, ExerciseStatus)? onStatusChanged;
+  final Function(WorkoutExerciseModel, ExerciseStatus)? onStatusChanged;
 
   const ExerciseList({
     super.key,
     required this.exercises,
+    this.isTrainingMode = false,
     this.title = 'Lista de Exercícios',
     this.onAddExercise,
     this.onItemDetails,
@@ -90,7 +92,9 @@ class ExerciseList extends StatelessWidget {
               ],
             ),
           ),
-          exercises.isNotEmpty ? Divider(height: 2.0, color: Colors.grey.withAlpha(128)) : SizedBox.shrink(),
+          exercises.isNotEmpty
+              ? Divider(height: 2.0, color: Colors.grey.withAlpha(128))
+              : SizedBox.shrink(),
           // Exercise items
           ListView.builder(
             shrinkWrap: true,
@@ -102,6 +106,7 @@ class ExerciseList extends StatelessWidget {
               return _ExerciseListItem(
                 exercise: exercise,
                 exerciseIndex: index,
+                isTrainingMode: isTrainingMode,
                 onEdit: () => onItemEdit?.call(exercise),
                 onRemove: () => onItemRemove?.call(exercise),
                 onDetails: () => onItemDetails?.call(exercise),
@@ -118,15 +123,17 @@ class ExerciseList extends StatelessWidget {
 class _ExerciseListItem extends StatelessWidget {
   final WorkoutExerciseModel exercise;
   final int exerciseIndex;
+  final bool isTrainingMode;
   final VoidCallback? onTap;
   final VoidCallback? onDetails;
   final VoidCallback? onEdit;
   final VoidCallback? onRemove;
-  final Function(int, ExerciseStatus)? onStatusChanged;
+  final Function(WorkoutExerciseModel, ExerciseStatus)? onStatusChanged;
 
   const _ExerciseListItem({
     required this.exercise,
     required this.exerciseIndex,
+    required this.isTrainingMode,
     this.onTap,
     this.onDetails,
     this.onStatusChanged,
@@ -192,28 +199,27 @@ class _ExerciseListItem extends StatelessWidget {
             // Left button - Click to toggle in progress
             GestureDetector(
               onTap: () {
-                if (exercise.status == ExerciseStatus.pending) {
-                  onStatusChanged?.call(
-                    exerciseIndex,
-                    ExerciseStatus.inProgress,
-                  );
-                } else if (exercise.status == ExerciseStatus.inProgress) {
-                  // Cancel in progress - return to pending
-                  onStatusChanged?.call(
-                    exerciseIndex,
-                    ExerciseStatus.completed,
-                  );
-                } else if (exercise.status == ExerciseStatus.completed) {
-                  onStatusChanged?.call(exerciseIndex, ExerciseStatus.pending);
+                if (!isTrainingMode) {
+                  onDetails?.call();
+                  return;
                 }
+                ExerciseStatus newStatus;
+                if (exercise.status == ExerciseStatus.completed) {
+                  newStatus = ExerciseStatus.pending;
+                } else {
+                  newStatus = ExerciseStatus.completed;
+                }
+                onStatusChanged?.call(exercise, newStatus);
               },
               child: Container(
                 padding: const EdgeInsets.all(10.0),
                 decoration: BoxDecoration(
-                  color: _getStatusColor(exercise.status),
+                  color: _getStatusColor(exercise.status, isTrainingMode),
                   shape: BoxShape.circle,
                 ),
-                child: Center(child: _getStatusIcon(exercise.status)),
+                child: Center(
+                  child: _getStatusIcon(exercise.status, isTrainingMode),
+                ),
               ),
             ),
             const SizedBox(width: 12),
@@ -242,29 +248,29 @@ class _ExerciseListItem extends StatelessWidget {
     );
   }
 
-  Color _getStatusColor(ExerciseStatus status) {
-    switch (status) {
-      case ExerciseStatus.completed:
-        return const Color(0xFF48BB78); // Green
-      case ExerciseStatus.inProgress:
-        return const Color(0xFF4299E1); // Blue
-      case ExerciseStatus.pending:
-        return Colors.grey[600]!; // Gray
+  Color _getStatusColor(ExerciseStatus status, bool isTrainingMode) {
+    if (status == ExerciseStatus.completed) {
+      return const Color(0xFF48BB78);
+    }
+    if (isTrainingMode) {
+      return const Color(0xFF4299E1);
+    } else {
+      return Colors.grey[400]!;
     }
   }
 
-  Widget _getStatusIcon(ExerciseStatus status) {
-    switch (status) {
-      case ExerciseStatus.completed:
-        return const Icon(Icons.check, color: Colors.white, size: 20);
-      case ExerciseStatus.inProgress:
-        return const Icon(Icons.play_arrow, color: Colors.white, size: 20);
-      case ExerciseStatus.pending:
-        return const Icon(
-          Icons.radio_button_unchecked,
-          color: Colors.white,
-          size: 20,
-        );
+  Widget _getStatusIcon(ExerciseStatus status, bool isTrainingMode) {
+    if (status == ExerciseStatus.completed) {
+      return const Icon(Icons.check, color: Colors.white, size: 20);
+    }
+    if (isTrainingMode) {
+      return const Icon(Icons.play_arrow, color: Colors.white, size: 20);
+    } else {
+      return const Icon(
+        Icons.radio_button_unchecked,
+        color: Colors.white,
+        size: 20,
+      );
     }
   }
 }
