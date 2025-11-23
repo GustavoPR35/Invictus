@@ -22,6 +22,13 @@ class FichasViewModel with ChangeNotifier {
   bool _isItemsLoading = true;
   bool get isItemsLoading => _isItemsLoading;
 
+  bool _isExecutionMode = false;
+  bool get isExecutionMode => _isExecutionMode;
+
+  final Set<String> _completedExercisesInSession = {};
+  bool isExerciseCompleted(String exerciseId) =>
+      _completedExercisesInSession.contains(exerciseId);
+
   WorkoutModel _selectedWorkout = WorkoutModel.defaultWorkout();
   WorkoutModel get selectedWorkout => _selectedWorkout;
 
@@ -38,6 +45,30 @@ class FichasViewModel with ChangeNotifier {
   List<WorkoutExerciseModel> _plannedWorkoutExercises = [];
   List<WorkoutExerciseModel> get plannedWorkoutExercises =>
       _plannedWorkoutExercises;
+
+  void toggleExecutionMode() {
+    _isExecutionMode = !_isExecutionMode;
+
+    if (!_isExecutionMode) {
+      // SE PAROU O TREINO:
+      // Aqui futuramente vamos chamar o método para salvar o log no Firebase
+      // saveDailyWorkoutLog(_completedExercisesInSession);
+
+      // Limpa a sessão
+      _completedExercisesInSession.clear();
+    }
+
+    notifyListeners();
+  }
+
+  void toggleExerciseCompletion(String exerciseId) {
+    if (_completedExercisesInSession.contains(exerciseId)) {
+      _completedExercisesInSession.remove(exerciseId);
+    } else {
+      _completedExercisesInSession.add(exerciseId);
+    }
+    notifyListeners();
+  }
 
   String get _todayDate {
     return DateTime.now().toIso8601String().substring(0, 10);
@@ -427,6 +458,9 @@ class FichasViewModel with ChangeNotifier {
                         weight,
                       );
                       Navigator.of(sheetContext).pop();
+                      Navigator.popUntil(context, (route) {
+                        return route.isFirst;
+                      });
                     }
                   },
                   child: Text(

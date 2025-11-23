@@ -213,11 +213,18 @@ class _TreinosPageState extends State<TreinosPage> {
   Widget build(BuildContext context) {
     final workoutViewModel = context.watch<FichasViewModel>();
     final userViewModel = context.watch<UserViewModel>();
+    bool isExecution = workoutViewModel.isExecutionMode;
     final theme = Theme.of(context);
 
     Widget appBarTitle = GestureDetector(
       onTap: () {
-        _showWorkoutSelectorSheet(context, workoutViewModel, userViewModel);
+        !isExecution
+            ? _showWorkoutSelectorSheet(
+                context,
+                workoutViewModel,
+                userViewModel,
+              )
+            : null;
       },
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -232,7 +239,9 @@ class _TreinosPageState extends State<TreinosPage> {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          Icon(Icons.arrow_drop_down, color: theme.colorScheme.onPrimary),
+          !isExecution
+              ? Icon(Icons.arrow_drop_down, color: theme.colorScheme.onPrimary)
+              : const SizedBox.shrink(),
         ],
       ),
     );
@@ -242,7 +251,13 @@ class _TreinosPageState extends State<TreinosPage> {
     final int duration = 45;
 
     return Scaffold(
-      appBar: AppBar(title: appBarTitle, centerTitle: true),
+      appBar: AppBar(
+        backgroundColor: isExecution
+            ? theme.colorScheme.onInverseSurface
+            : null,
+        title: appBarTitle,
+        centerTitle: true,
+      ),
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -250,6 +265,8 @@ class _TreinosPageState extends State<TreinosPage> {
             _TrainingTracker(
               title: workoutViewModel.selectedWorkout.name,
               duration: 45,
+              isTraining: isExecution,
+              onStartTraining: () => {workoutViewModel.toggleExecutionMode()},
             ),
             _TrainingProgress(
               duration: duration,
@@ -297,10 +314,17 @@ class _TreinosPageState extends State<TreinosPage> {
 // =============================== WIDGETS ===============================
 
 class _TrainingTracker extends StatefulWidget {
-  const _TrainingTracker({required this.title, this.duration});
+  const _TrainingTracker({
+    required this.title,
+    this.duration,
+    required this.isTraining,
+    this.onStartTraining,
+  });
 
   final String title;
   final int? duration;
+  final bool isTraining;
+  final VoidCallback? onStartTraining;
 
   @override
   State<_TrainingTracker> createState() => _TrainingTrackerState();
@@ -312,6 +336,8 @@ class _TrainingTrackerState extends State<_TrainingTracker> {
     final gradientTop = Theme.of(context).colorScheme.surfaceBright;
     final gradientBottom = Theme.of(context).colorScheme.surfaceDim;
     final textColor = Theme.of(context).colorScheme.surface;
+    final bool isDaily = widget.title == "Diário";
+    final bool isTraining = widget.isTraining;
 
     return Container(
       padding: const EdgeInsets.all(16.0),
@@ -326,36 +352,52 @@ class _TrainingTrackerState extends State<_TrainingTracker> {
       ),
       child: Column(
         children: [
-          // Total Calories
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Plano Atual',
-                    style: TextStyle(
-                      color: textColor,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 20,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Plano Atual',
+                      style: TextStyle(
+                        color: textColor,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 20,
+                      ),
                     ),
-                  ),
-                  Text(
-                    widget.title,
-                    style: TextStyle(
-                      color: textColor,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 32,
+                    Text(
+                      widget.title,
+                      style: TextStyle(
+                        color: textColor,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 32,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              if (!isDaily)
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white.withAlpha(51),
+                    shape: BoxShape.circle,
+                  ),
+                  child: IconButton(
+                    onPressed: widget.onStartTraining,
+                    icon: isTraining
+                        ? Icon(Icons.stop_rounded)
+                        : Icon(Icons.play_arrow_rounded),
+                    color: Colors.white,
+                    iconSize: 32,
+                    tooltip: isTraining ? "Parar Treino" : 'Iniciar Treino',
+                  ),
+                ),
               const SizedBox(width: 8),
             ],
           ),
-
           const SizedBox(height: 16),
           // Macronutrient breakdown
           Row(

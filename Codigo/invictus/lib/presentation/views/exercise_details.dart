@@ -86,16 +86,18 @@ class _ExerciseDetailsState extends State<ExerciseDetails> {
                         );
                       }),
                       const SizedBox(height: 24),
-                      this.widget.newAddition ? ElevatedButton(
-                        onPressed: () {
-                          widget.fichasViewModel.showExerciseDetailsSheet(
-                            context,
-                            exerciseDetails,
-                            widget.workoutId,
-                          );
-                          // Navigator.pop(context);
-                        },
-                        child: Text("Adicionar à ficha")) : SizedBox.shrink(),
+                      this.widget.newAddition
+                          ? ElevatedButton(
+                              onPressed: () {
+                                widget.fichasViewModel.showExerciseDetailsSheet(
+                                  context,
+                                  exerciseDetails,
+                                  widget.workoutId,
+                                );
+                              },
+                              child: Text("Adicionar à ficha"),
+                            )
+                          : SizedBox.shrink(),
                       const SizedBox(height: 24),
                     ],
                   ),
