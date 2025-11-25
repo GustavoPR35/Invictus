@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:invictus/app/pages/escolha_profissional_page.dart';
 import 'package:invictus/presentation/managers/theme_manager.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:provider/provider.dart';
@@ -160,7 +161,13 @@ class _MaisPageState extends State<MaisPage> {
             icon: Icons.work,
             title: 'Seja um profissional',
             subtitle: 'Desbloqueie funções para profissionais',
-            onTap: () {},
+            onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const EscolhaProfissionalPage(),
+                  ),
+                );
+            },
           ),
 
           // Grupo: Social
