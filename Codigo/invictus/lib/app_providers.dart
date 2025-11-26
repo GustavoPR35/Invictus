@@ -1,12 +1,15 @@
+import 'package:invictus/core/services/chat_service.dart';
 import 'package:invictus/core/services/daily_service.dart';
 import 'package:invictus/core/services/dietas_service.dart';
 import 'package:invictus/core/services/fichas_service.dart';
 import 'package:invictus/core/services/firestore_service.dart';
+import 'package:invictus/core/services/friends_service.dart';
 import 'package:invictus/core/services/location_service.dart';
 import 'package:invictus/core/services/places_service.dart';
 import 'package:invictus/presentation/managers/theme_manager.dart';
 import 'package:invictus/presentation/viewmodels/dietas_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/fichas_viewmodel.dart';
+import 'package:invictus/presentation/viewmodels/friends_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/location_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/login_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/onboarding_viewmodel.dart';
@@ -20,6 +23,8 @@ final List<SingleChildWidget> servicesProviders = [
   Provider<DailyService>(create: (_) => DailyService()),
   Provider<PlacesService>(create: (_) => PlacesService()),
   Provider<LocationService>(create: (_) => LocationService()),
+  Provider<FriendsService>(create: (_) => FriendsService()),
+  Provider<ChatService>(create: (_) => ChatService()),
   Provider<FichasService>(
     create: (context) => FichasService(context.read<DailyService>()),
   ),
@@ -32,6 +37,9 @@ final List<SingleChildWidget> viewModelsProviders = [
   ChangeNotifierProvider<ThemeManager>(create: (_) => ThemeManager()),
   ChangeNotifierProvider<LoginViewModel>(create: (_) => LoginViewModel()),
   ChangeNotifierProvider<RegisterViewModel>(create: (_) => RegisterViewModel()),
+  ChangeNotifierProvider<FriendsViewModel>(
+    create: (context) => FriendsViewModel(context.read<FriendsService>()),
+  ),
   ChangeNotifierProvider<UserViewModel>(
     create: (context) => UserViewModel(context.read<DailyService>()),
   ),
