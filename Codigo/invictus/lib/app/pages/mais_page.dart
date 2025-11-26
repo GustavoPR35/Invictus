@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:invictus/app/pages/escolha_profissional_page.dart';
 import 'package:invictus/presentation/managers/theme_manager.dart';
+import 'package:invictus/presentation/viewmodels/friends_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:invictus/presentation/views/friends_screen.dart';
 import 'package:provider/provider.dart';
@@ -173,15 +174,21 @@ class _MaisPageState extends State<MaisPage> {
 
           // Grupo: Social
           _SectionHeader(title: 'Social'),
-          _NavTile(
-            iconBg: Colors.grey.shade800,
-            icon: Icons.people,
-            title: 'Amigos',
-            subtitle: 'Lista de amigos',
-            onTap: () {
-              Navigator.of(
-                context,
-              ).push(MaterialPageRoute(builder: (_) => const FriendsScreen()));
+          Consumer<FriendsViewModel>(
+            builder: (context, friendsViewModel, child) {
+              final pendingCount = friendsViewModel.pendingRequests.length;
+              return _NavTileWithBadge(
+                iconBg: Colors.grey.shade800,
+                icon: Icons.people,
+                title: 'Amigos',
+                subtitle: 'Lista de amigos',
+                badgeCount: pendingCount,
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const FriendsScreen()),
+                  );
+                },
+              );
             },
           ),
           _DividerLine(color: dividerColor),
@@ -371,6 +378,73 @@ class _NavTile extends StatelessWidget {
         title,
         style: TextStyle(fontWeight: FontWeight.w500, color: titleColor),
       ),
+      subtitle: subtitle != null
+          ? Text(subtitle!, style: const TextStyle(color: Colors.grey))
+          : null,
+      trailing: const Icon(Icons.chevron_right),
+      onTap: onTap,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+    );
+  }
+}
+
+class _NavTileWithBadge extends StatelessWidget {
+  final IconData icon;
+  final Color iconBg;
+  final Color? iconColor;
+  final String title;
+  final String? subtitle;
+  final int badgeCount;
+  final VoidCallback? onTap;
+
+  const _NavTileWithBadge({
+    required this.icon,
+    required this.iconBg,
+    this.iconColor,
+    required this.title,
+    this.subtitle,
+    this.badgeCount = 0,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final badgeColor = isDark
+        ? const Color(0xFFCCFF00)
+        : const Color(0xFF0B9FCB);
+    final badgeTextColor = Colors.black;
+
+    return ListTile(
+      leading: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          _IconBadge(icon: icon, bg: iconBg, color: iconColor ?? Colors.white),
+          if (badgeCount > 0)
+            Positioned(
+              right: -6,
+              top: -4,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                decoration: BoxDecoration(
+                  color: badgeColor,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                constraints: const BoxConstraints(minWidth: 18),
+                child: Text(
+                  badgeCount > 99 ? '99+' : badgeCount.toString(),
+                  style: TextStyle(
+                    color: badgeTextColor,
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+        ],
+      ),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
       subtitle: subtitle != null
           ? Text(subtitle!, style: const TextStyle(color: Colors.grey))
           : null,

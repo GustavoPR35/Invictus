@@ -111,7 +111,6 @@ class FriendsService {
         .collection('friendships')
         .where('receiverId', isEqualTo: userId)
         .where('status', isEqualTo: FriendshipStatus.pending.name)
-        .orderBy('createdAt', descending: true)
         .snapshots()
         .map(
           (snapshot) => snapshot.docs

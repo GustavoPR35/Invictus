@@ -109,12 +109,48 @@ class _FriendsScreenState extends State<FriendsScreen>
         ],
         bottom: _isSearchMode
             ? null
-            : TabBar(
-                controller: _tabController,
-                tabs: const [
-                  Tab(text: 'Amigos'),
-                  Tab(text: 'Solicitações'),
-                ],
+            : PreferredSize(
+                preferredSize: const Size.fromHeight(48),
+                child: Consumer<FriendsViewModel>(
+                  builder: (context, viewModel, child) {
+                    final pendingCount = viewModel.pendingRequests.length;
+                    return TabBar(
+                      controller: _tabController,
+                      tabs: [
+                        const Tab(text: 'Amigos'),
+                        Tab(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Text('Solicitações'),
+                              if (pendingCount > 0) ...[
+                                const SizedBox(width: 6),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Theme.of(context).colorScheme.error,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    pendingCount.toString(),
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
       ),
       body: _isSearchMode ? _buildSearchResults() : _buildTabContent(),

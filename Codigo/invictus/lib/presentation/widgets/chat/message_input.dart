@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class MessageInput extends StatefulWidget {
   final Future<bool> Function(String content) onSend;
@@ -16,6 +17,7 @@ class MessageInput extends StatefulWidget {
 
 class _MessageInputState extends State<MessageInput> {
   final TextEditingController _controller = TextEditingController();
+  final FocusNode _focusNode = FocusNode();
   bool _hasText = false;
 
   @override
@@ -28,6 +30,7 @@ class _MessageInputState extends State<MessageInput> {
   void dispose() {
     _controller.removeListener(_onTextChanged);
     _controller.dispose();
+    _focusNode.dispose();
     super.dispose();
   }
 
@@ -51,6 +54,26 @@ class _MessageInputState extends State<MessageInput> {
       // Restaura o texto se falhou
       _controller.text = content;
     }
+
+    // Mantém o foco no campo após enviar
+    _focusNode.requestFocus();
+  }
+
+  // Handler para teclas: Enter envia, Shift+Enter quebra linha
+  KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
+    if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.enter) {
+      // Se Shift está pressionado, permite quebra de linha (não intercepta)
+      if (HardwareKeyboard.instance.isShiftPressed) {
+        return KeyEventResult.ignored;
+      }
+
+      // Enter sozinho envia a mensagem
+      if (_hasText && !widget.isSending) {
+        _handleSend();
+        return KeyEventResult.handled;
+      }
+    }
+    return KeyEventResult.ignored;
   }
 
   @override
@@ -87,37 +110,41 @@ class _MessageInputState extends State<MessageInput> {
           Expanded(
             child: Container(
               constraints: const BoxConstraints(maxHeight: 120),
-              child: TextField(
-                controller: _controller,
-                maxLines: null,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  hintText: 'Digite uma mensagem...',
-                  hintStyle: TextStyle(
-                    color: textColor?.withValues(alpha: 0.5),
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(24),
-                    borderSide: BorderSide(
-                      color: textColor?.withValues(alpha: 0.3) ?? Colors.grey,
+              child: Focus(
+                onKeyEvent: _handleKeyEvent,
+                child: TextField(
+                  controller: _controller,
+                  focusNode: _focusNode,
+                  maxLines: null,
+                  textCapitalization: TextCapitalization.sentences,
+                  textInputAction: TextInputAction.newline,
+                  decoration: InputDecoration(
+                    hintText: 'Digite uma mensagem...',
+                    hintStyle: TextStyle(
+                      color: textColor?.withValues(alpha: 0.5),
                     ),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(24),
-                    borderSide: BorderSide(
-                      color: textColor?.withValues(alpha: 0.3) ?? Colors.grey,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(24),
+                      borderSide: BorderSide(
+                        color: textColor?.withValues(alpha: 0.3) ?? Colors.grey,
+                      ),
                     ),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(24),
-                    borderSide: BorderSide(color: sendButtonColor, width: 2),
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 12,
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(24),
+                      borderSide: BorderSide(
+                        color: textColor?.withValues(alpha: 0.3) ?? Colors.grey,
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(24),
+                      borderSide: BorderSide(color: sendButtonColor, width: 2),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 12,
+                    ),
                   ),
                 ),
-                onSubmitted: (_) => _handleSend(),
               ),
             ),
           ),
