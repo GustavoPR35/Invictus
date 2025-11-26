@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:invictus/core/enums/streak_type.dart';
+import 'package:invictus/core/enums/user_role.dart';
 import 'package:invictus/core/models/user_model.dart';
 import 'package:invictus/core/services/daily_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,6 +18,56 @@ class UserViewModel extends ChangeNotifier {
   UserModel? get user => _user;
   bool _isLoading = false;
   bool get isLoading => _isLoading;
+
+  Future<void> updateProfessionalData({
+    required UserRole role,
+    required String registroProfissional,
+    required String tipoRegistro,
+  }) async {
+    if (_user == null) return;
+    await FirebaseFirestore.instance
+        .collection('usuarios')
+        .doc(_user!.uid)
+        .update({
+          'role': role.id,
+          'dadosProfissionais.$tipoRegistro': registroProfissional,
+        });
+    await loadUserData();
+    notifyListeners();
+  }
+
+  Future<void> removeProfessionalRole({
+    required String tipoProfissional,
+  }) async {
+    if (_user == null) return;
+    UserRole novaRole = UserRole.common;
+    String campoParaRemover = '';
+    if (tipoProfissional == 'personal') {
+      campoParaRemover = 'CREF';
+      novaRole = (_user!.role == UserRole.all)
+          ? UserRole.nutritionist
+          : UserRole.common;
+    } else if (tipoProfissional == 'nutri') {
+      campoParaRemover = 'CRN';
+      novaRole = (_user!.role == UserRole.all)
+          ? UserRole.personal
+          : UserRole.common;
+    }
+    try {
+      await FirebaseFirestore.instance
+          .collection('usuarios')
+          .doc(_user!.uid)
+          .update({
+            'role': novaRole.id,
+            'dadosProfissionais.$campoParaRemover': FieldValue.delete(),
+          });
+      await loadUserData();
+      notifyListeners();
+    } catch (e) {
+      print("Erro ao remover vínculo profissional: $e");
+      rethrow;
+    }
+  }
 
   Future<void> fetchUserStreaks() async {
     if (_user == null) return;

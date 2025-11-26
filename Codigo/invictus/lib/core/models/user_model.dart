@@ -43,6 +43,14 @@ class UserModel {
     this.role = UserRole.common,
   });
 
+  bool get isProfessional => role != UserRole.common;
+
+  bool get isPersonalTrainer =>
+      role == UserRole.personal || role == UserRole.all;
+
+  bool get isNutritionist =>
+      role == UserRole.nutritionist || role == UserRole.all;
+
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
       'uid': uid,
