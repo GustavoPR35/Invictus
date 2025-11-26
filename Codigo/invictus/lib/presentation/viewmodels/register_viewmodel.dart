@@ -1,9 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-
-const String DEFAULT_PROFILE_URL =
-    "https://firebasestorage.googleapis.com/v0/b/invictus-app-ti4.firebasestorage.app/o/placeholders%2Fdefault_avatar.png?alt=media&token=9374ee50-b366-4e91-a38f-cb443e08bc57";
+import 'package:invictus/core/models/user_model.dart';
 
 class Email {
   String username;
@@ -62,25 +60,16 @@ class RegisterViewModel extends ChangeNotifier {
           );
       User? user = userCredential.user;
       if (user != null) {
+        UserModel newUser = UserModel(
+          uid: user.uid,
+          email: _email,
+          nome: _nome,
+          dataNasc: _data,
+        );
         await FirebaseFirestore.instance
             .collection('usuarios')
             .doc(user.uid)
-            .set({
-              'uid': user.uid,
-              'email': email.toString(),
-              'nome': _nome,
-              'objetivo': null,
-              'peso': null,
-              'altura': null,
-              'pronome': null,
-              'sexo': null,
-              'diasAtividade': null,
-              'atividadeFavorita': null,
-              'onboardingComplete': false,
-              'dataNasc': _data,
-              'dataCriacao': FieldValue.serverTimestamp(),
-              'profilePicUrl': DEFAULT_PROFILE_URL,
-            });
+            .set(newUser.toMap());
       }
       return true;
     } on FirebaseAuthException catch (e) {

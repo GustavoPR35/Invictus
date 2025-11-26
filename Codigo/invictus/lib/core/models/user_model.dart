@@ -1,4 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:invictus/core/enums/user_role.dart';
+
+const String DEFAULT_PROFILE_URL =
+    "https://firebasestorage.googleapis.com/v0/b/invictus-app-ti4.firebasestorage.app/o/placeholders%2Fdefault_avatar.png?alt=media&token=9374ee50-b366-4e91-a38f-cb443e08bc57";
 
 class UserModel {
   final String uid;
@@ -16,13 +20,14 @@ class UserModel {
   final double? tmb;
   final int? metaCalorica;
   final DateTime? dataCriacao;
-  final String? profilePicUrl;
+  final String profilePicUrl;
+  final UserRole role;
 
   UserModel({
     required this.uid,
     required this.email,
     required this.nome,
-    required this.onboardingComplete,
+    this.onboardingComplete = false,
     this.objetivo,
     this.peso,
     this.altura,
@@ -34,7 +39,8 @@ class UserModel {
     this.tmb,
     this.metaCalorica,
     this.dataCriacao,
-    this.profilePicUrl,
+    this.profilePicUrl = DEFAULT_PROFILE_URL,
+    this.role = UserRole.common,
   });
 
   Map<String, dynamic> toMap() {
@@ -53,8 +59,11 @@ class UserModel {
       'dataNasc': dataNasc,
       'tmb': tmb,
       'metaCalorica': metaCalorica,
-      'dataCriacao': dataCriacao,
+      'dataCriacao': dataCriacao != null
+          ? Timestamp.fromDate(dataCriacao!)
+          : FieldValue.serverTimestamp(),
       'profilePicUrl': profilePicUrl,
+      'role': role.id,
     };
   }
 
@@ -87,7 +96,8 @@ class UserModel {
       tmb: map['tmb'] as double?,
       metaCalorica: map['metaCalorica'] as int?,
       dataCriacao: dataCriacao,
-      profilePicUrl: map['profilePicUrl'] as String?,
+      profilePicUrl: map['profilePicUrl'] as String,
+      role: UserRole.fromId(map['role'] ?? 0),
     );
   }
 
@@ -124,6 +134,7 @@ class UserModel {
       metaCalorica: metaCalorica ?? this.metaCalorica,
       dataCriacao: dataCriacao ?? this.dataCriacao,
       profilePicUrl: profilePicUrl ?? this.profilePicUrl,
+      role: role ?? this.role,
     );
   }
 
@@ -143,7 +154,8 @@ class UserModel {
       onboardingComplete: $onboardingComplete,
       dataNasc: $dataNasc,
       dataCriacao: $dataCriacao,
-      profilePicUrl: $profilePicUrl
+      profilePicUrl: $profilePicUrl,
+      role: $role
     )''';
   }
 }
