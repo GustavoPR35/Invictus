@@ -7,6 +7,8 @@ import 'package:invictus/core/models/user_model.dart';
 import 'package:invictus/core/services/daily_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+enum DashboardMode { personal, professional }
+
 class UserViewModel extends ChangeNotifier {
   final DailyService _dailyService;
   UserViewModel(this._dailyService) {
@@ -18,6 +20,14 @@ class UserViewModel extends ChangeNotifier {
   UserModel? get user => _user;
   bool _isLoading = false;
   bool get isLoading => _isLoading;
+  DashboardMode _currentDashboardMode = DashboardMode.personal;
+  DashboardMode get currentDashboardMode => _currentDashboardMode;
+  bool get canSwitchToProfessional => user?.isProfessional ?? false;
+
+  void setDashboardMode(DashboardMode mode) {
+    _currentDashboardMode = mode;
+    notifyListeners();
+  }
 
   Future<void> updateProfessionalData({
     required UserRole role,
@@ -52,6 +62,9 @@ class UserViewModel extends ChangeNotifier {
       novaRole = (_user!.role == UserRole.all)
           ? UserRole.personal
           : UserRole.common;
+    }
+    if (novaRole == UserRole.common) {
+      setDashboardMode(DashboardMode.personal);
     }
     try {
       await FirebaseFirestore.instance
