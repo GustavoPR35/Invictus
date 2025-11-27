@@ -29,6 +29,80 @@ class UserViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  int _calcularIdade(DateTime dataNascimento) {
+    final hoje = DateTime.now();
+    int idade = hoje.year - dataNascimento.year;
+    if (hoje.month < dataNascimento.month ||
+        (hoje.month == dataNascimento.month && hoje.day < dataNascimento.day)) {
+      idade--;
+    }
+    return idade;
+  }
+
+  double _calcularTMB(UserModel u) {
+    if (u.peso == null ||
+        u.altura == null ||
+        u.dataNasc == null ||
+        u.sexo == null) {
+      return 0.0;
+    }
+    int idade = _calcularIdade(u.dataNasc!);
+    double tmb =
+        (10 * u.peso!) +
+        (6.25 * u.altura!) -
+        (5 * idade); // Fórmula Mifflin-St Jeor
+    if (u.sexo!.toLowerCase().startsWith('m')) {
+      tmb += 5;
+    } else {
+      tmb -= 161;
+    }
+    return tmb;
+  }
+
+  int _calcularMetaCalorica(UserModel u, double tmb) {
+    if (u.diasAtividade == null || u.objetivo == null) return tmb.round();
+    double fatorAtividade = 1.2;
+    int diasTreino = u.diasAtividade!.length;
+    if (diasTreino >= 6)
+      fatorAtividade = 1.725; // Muito ativo
+    else if (diasTreino >= 4)
+      fatorAtividade = 1.55; // Moderadamente ativo
+    else if (diasTreino >= 2)
+      fatorAtividade = 1.375; // Levemente ativo
+    else
+      fatorAtividade = 1.2; // Sedentário
+
+    double gastoTotalDiario = tmb * fatorAtividade;
+    if (u.objetivo!.contains("lose_weight")) {
+      return (gastoTotalDiario - 500).round(); // Déficit calórico
+    } else if (u.objetivo!.contains("hypertrophy")) {
+      return (gastoTotalDiario + 300).round(); // Superávit calórico
+    } else {
+      return gastoTotalDiario.round(); // Manutenção
+    }
+  }
+
+  Future<void> updateUserData({required UserModel user}) async {
+    if (_user == null) return;
+    _isLoading = true;
+    notifyListeners();
+    try {
+      double novoTmb = _calcularTMB(user);
+      int novaMeta = _calcularMetaCalorica(user, novoTmb);
+      UserModel finalUser = user.copyWith(tmb: novoTmb, metaCalorica: novaMeta);
+      await FirebaseFirestore.instance
+          .collection('usuarios')
+          .doc(_user!.uid)
+          .update(finalUser.toMap());
+      await loadUserData();
+    } catch (e) {
+      print("Erro ao atualizar dados do usuário: $e");
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> updateProfessionalData({
     required UserRole role,
     required String registroProfissional,

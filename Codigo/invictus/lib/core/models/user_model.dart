@@ -122,8 +122,11 @@ class UserModel {
     String? atividadeFavorita,
     bool? onboardingComplete,
     DateTime? dataNasc,
+    double? tmb,
+    int? metaCalorica,
     DateTime? dataCriacao,
     String? profilePicUrl,
+    UserRole? role,
   }) {
     return UserModel(
       uid: uid ?? this.uid,

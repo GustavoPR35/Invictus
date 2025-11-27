@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:intl/intl.dart';
 import 'package:invictus/core/enums/streak_type.dart';
+import 'package:invictus/core/enums/user_role.dart';
 import 'package:invictus/core/models/meal_log_item.dart';
 import 'package:invictus/core/models/place_model.dart';
 import 'package:invictus/core/models/workout_model.dart';
@@ -10,6 +11,7 @@ import 'package:invictus/presentation/viewmodels/dietas_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/fichas_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/location_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
+import 'package:invictus/presentation/widgets/week_calendar.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:invictus/presentation/widgets/food_list.dart';
@@ -25,10 +27,397 @@ class ProfessionalDashboard extends StatefulWidget {
 class _ProfessionalDashboardState extends State<ProfessionalDashboard> {
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Text(
-        'Dashboard do Profissional',
-        style: Theme.of(context).textTheme.headlineMedium,
+
+    final userViewModel = context.watch<UserViewModel>();
+
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          SizedBox(
+            height: 350,
+            child: Stack(
+              children: [
+                const _GradientHeader(),
+                Positioned(
+                  top: 175,
+                  left: 0,
+                  right: 0,
+                  child: _ActionsSection()
+                )
+              ]
+            ),
+          ),
+          const SizedBox(height: 20.0),
+          _ChatsAtivosSection(),
+          const SizedBox(height: 32.0),
+          _ConsultasCalendar(),
+          const SizedBox(height: 150.0),
+        ],
+      ),
+    );
+  }
+}
+
+class _GradientHeader extends StatelessWidget {
+  const _GradientHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    final gradientTop = Theme.of(context).colorScheme.surfaceBright;
+    final gradientBottom = Theme.of(context).colorScheme.surfaceDim;
+    final greetingsFontColor = Theme.of(context).colorScheme.onSurface;
+    final userViewModel = context.watch<UserViewModel>();
+    final String role = _getRoleString(userViewModel);
+
+    return Container(
+            // Gradient Header
+            height: 200,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [gradientTop, gradientBottom],
+              ),
+            ),
+            child: Container(
+                  padding: const EdgeInsets.only(top: 8.0, bottom: 8.0, left: 32.0, right: 32.0),
+                  margin: const EdgeInsets.symmetric(horizontal: 16.0),
+                  width: double.infinity,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            userViewModel.user?.nome ?? 'Usuário',
+                            style: TextStyle(
+                              fontSize: 35.0,
+                              color: greetingsFontColor,
+                              letterSpacing: 2.0,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Text(
+                            role,
+                            style: TextStyle(
+                              fontSize: 14.0,
+                              color: greetingsFontColor, 
+                            ),
+                          ),
+                        ],
+                      ),
+                      CircleAvatar(
+                        radius: 35,
+                        backgroundImage: NetworkImage(
+                          userViewModel.user?.profilePicUrl ?? '',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+          );
+  }
+}
+
+String _getRoleString(UserViewModel userViewModel) {
+  final user = userViewModel.user!;
+  
+  if (user.isProfessional) {
+    if (user.isPersonalTrainer && user.isNutritionist) {
+      return 'Personal Trainer | Nutricionista';
+    } else if (user.isPersonalTrainer) {
+      return 'Personal Trainer';
+    } else if (user.isNutritionist) {
+      return 'Nutricionista';
+    }
+  }
+  return 'Usuário';
+}
+
+class _ActionsSection extends StatelessWidget {
+  const _ActionsSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final backgroundColor = Theme.of(
+      context,
+    ).colorScheme.surfaceContainerHighest;
+    final borderColor = Theme.of(context).colorScheme.surfaceContainerLowest;
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16.0),
+      child: Container(
+        margin: const EdgeInsets.only(left: 32.0, right: 32.0),
+        decoration: BoxDecoration(
+          color: backgroundColor,
+          border: Border.all(color: borderColor),
+          borderRadius: BorderRadius.circular(16.0),
+        ),
+        padding: const EdgeInsets.all(16.0),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: const [
+            _ActionsSectionItem(
+              action: 'Clientes',
+              icon: Icons.group,
+              itemColor: Color(0xFFFF9973),
+            ),
+            _ActionsSectionItem(
+              action: 'Planos',
+              icon: Icons.assignment,
+              itemColor: Color(0xFFFFBA10),
+            ),
+            _ActionsSectionItem(
+              action: 'Relatórios',
+              icon: Icons.bar_chart,
+              itemColor: Color(0xFF8CBB87),
+            ),
+            _ActionsSectionItem(
+              action: 'Nova\nConsulta',
+              icon: Icons.add,
+              itemColor: Color(0xFF87BBA2),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ActionsSectionItem extends StatelessWidget {
+  const _ActionsSectionItem({
+    required this.action,
+    required this.icon,
+    required this.itemColor,
+  });
+
+  final String action;
+  final IconData icon;
+  final Color itemColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      mouseCursor: SystemMouseCursors.click,
+      onTap: () {
+        // Handle action tap
+      },
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16.0),
+        child: Stack(
+          children: [
+            Container(
+              width: 90,
+              height: 120,
+              color: itemColor.withValues(alpha: 0.3),
+            ),
+            Positioned(
+              top: 20,
+              left: 0,
+              bottom: 0,
+              right: 0,
+              child: Column(
+                  children: [
+                    Icon(icon, color: itemColor, size: 32.0),
+                    const SizedBox(height: 8.0),
+                    Text(
+                      textAlign: TextAlign.center,
+                      action,
+                      style: TextStyle(
+                        fontSize: 14.0,
+                        color: itemColor,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ConsultasCalendar extends StatefulWidget {
+  const _ConsultasCalendar();
+
+  @override
+  State<_ConsultasCalendar> createState() => _ConsultasCalendarState();
+}
+
+class _ConsultasCalendarState extends State<_ConsultasCalendar> {
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Container(
+          width: double.infinity,
+          margin: EdgeInsets.only(left: 32.0, right: 32.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                textAlign: TextAlign.left,
+                "Próximas consultas",
+                style: TextStyle(fontSize: 20.0, fontWeight: FontWeight.bold),
+              ),
+              InkWell(
+                mouseCursor: SystemMouseCursors.click,
+                onTap: () {
+                  // Handle "See more" tap
+                },
+                child: Text(
+                  "Ver mais",
+                  style: TextStyle(
+                    fontSize: 14.0,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8.0),
+        WeekCalendar(
+          onDaySelected: (DateTime selectedDate) {
+            // Handle day selection
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _ChatsAtivosSection extends StatefulWidget {
+  const _ChatsAtivosSection();
+
+  @override
+  State<_ChatsAtivosSection> createState() => _ChatsAtivosSectionState();
+}
+
+class _ChatsAtivosSectionState extends State<_ChatsAtivosSection> {
+  @override
+  Widget build(BuildContext context) {
+    final fontColor = Theme.of(context).colorScheme.tertiaryFixed;
+
+    return Container(
+      child: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            margin: EdgeInsets.only(left: 32.0, right: 32.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  textAlign: TextAlign.left,
+                  "Chats ativos",
+                  style: TextStyle(
+                    fontSize: 20.0,
+                    fontWeight: FontWeight.bold,
+                    color: fontColor,
+                  ),
+                ),
+                InkWell(
+                  mouseCursor: SystemMouseCursors.click,
+                  onTap: () {
+                    // Handle "See more" tap
+                  },
+                  child: Text(
+                    "x conversas",
+                    style: TextStyle(
+                      fontSize: 14.0,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8.0),
+          _ChatSectionItem(),
+          SizedBox(height: 8.0),
+          _ChatSectionItem(),
+          SizedBox(height: 8.0),
+          _ChatSectionItem(),
+        ],
+      ),
+    );
+  }
+}
+
+class _ChatSectionItem extends StatefulWidget {
+  const _ChatSectionItem();
+
+  @override
+  State<_ChatSectionItem> createState() => _ChatSectionItemState();
+}
+
+class _ChatSectionItemState extends State<_ChatSectionItem> {
+  @override
+  Widget build(BuildContext context) {
+    final backgroundColor = Theme.of(
+      context,
+    ).colorScheme.surfaceContainerHighest;
+    final borderColor = Theme.of(context).colorScheme.surfaceContainerLowest;
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16.0),
+      child: Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(left: 32.0, right: 32.0),
+        decoration: BoxDecoration(
+          color: backgroundColor,
+          border: Border.all(color: borderColor),
+          borderRadius: BorderRadius.circular(16.0),
+        ),
+        padding: const EdgeInsets.all(16.0),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 24,
+              backgroundImage: NetworkImage(
+                'https://via.placeholder.com/150',
+              ),
+            ),
+            const SizedBox(width: 16.0),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Nome do Cliente',
+                    style: TextStyle(
+                      fontSize: 16.0,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 4.0),
+                  Text(
+                    'Última mensagem enviada pelo cliente...',
+                    style: TextStyle(
+                      fontSize: 14.0,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 16.0),
+            Text(
+              '10:30 AM',
+              style: TextStyle(
+                fontSize: 12.0,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
