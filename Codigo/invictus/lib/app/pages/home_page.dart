@@ -3,6 +3,7 @@ import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:invictus/presentation/views/dashboards/user_dashboard.dart';
 import 'package:invictus/presentation/widgets/home_app_bar_title.dart';
 import 'package:provider/provider.dart';
+import 'package:invictus/presentation/views/dashboards/professional_dashboard.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -24,7 +25,7 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(title: const HomeAppBarTitle(), centerTitle: true),
       body: userViewModel.currentDashboardMode == DashboardMode.personal
           ? const UserDashboard()
-          : null,
+          : const ProfessionalDashboard(),
     );
   }
 }
