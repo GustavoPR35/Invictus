@@ -80,9 +80,24 @@ class _ExerciseDetailsState extends State<ExerciseDetails> {
                       ) {
                         final String step = exerciseDetails.instructions[index];
 
-                        return ListTile(
-                          leading: _ExerciseStep(step: (index + 1).toString()),
-                          title: Text(step),
+                        // return ListTile(
+                        //   leading: _ExerciseStep(step: (index + 1).toString()),
+                        //   title: Text(step),
+                        // );
+                        return Container(
+                          width: double.infinity,
+                          padding: EdgeInsets.all(4.0),
+                          child: Card(
+                            elevation: 4,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            child: Row(
+                              children: [
+                                _ExerciseStep(step: (index + 1).toString()),
+                                SizedBox(width: 16,),
+                                Expanded(child: Text(step)),
+                              ],
+                            ),
+                          ),
                         );
                       }),
                       const SizedBox(height: 24),
@@ -183,14 +198,6 @@ class _ExerciseStep extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: BoxBorder.all(color: bgColor, width: 1.5),
-        // gradient: LinearGradient(
-        //   colors: [
-        //     Color(0xFFE53935), // Vermelho
-        //     Color(0xFFFDD835), // Amarelo
-        //   ],
-        //   begin: Alignment.topCenter,
-        //   end: Alignment.bottomCenter,
-        // ),
       ),
       padding: const EdgeInsets.all(2.5),
       child: CircleAvatar(
