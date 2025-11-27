@@ -2,29 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:invictus/core/models/user_model.dart';
-
-class Email {
-  String username;
-  String domain;
-  Email(this.username, this.domain);
-
-  bool validDomain() {
-    switch (domain) {
-      case "gmail.com":
-        return true;
-      case "outlook.com":
-        return true;
-      case "hotmail.com":
-        return true;
-      default:
-        return false;
-    }
-  }
-
-  String toString() {
-    return "$username@$domain";
-  }
-}
+import 'package:invictus/core/utils/email.dart';
 
 class RegisterViewModel extends ChangeNotifier {
   String _nome = '';

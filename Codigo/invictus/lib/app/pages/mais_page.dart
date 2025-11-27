@@ -13,6 +13,23 @@ class MaisPage extends StatefulWidget {
 }
 
 class _MaisPageState extends State<MaisPage> {
+  static const List<String> listaSexos = ['m', 'f'];
+  static const List<String> listaPronomes = ['ele', 'ela', 'elu'];
+  static const List<String> listaObjetivos = [
+    'hypertrophy',
+    'lose_weight',
+    'healthy_life',
+  ];
+  static const List<String> diasOrdenados = [
+    'SEG',
+    'TER',
+    'QUA',
+    'QUI',
+    'SEX',
+    'SAB',
+    'DOM',
+  ];
+
   bool altoContraste = false;
   bool talkBack = false;
   bool gestosSimplificados = false;
@@ -39,6 +56,221 @@ class _MaisPageState extends State<MaisPage> {
       default:
         return "Elu/delu";
     }
+  }
+
+  String renderObjetivo(String objetivo) {
+    switch (objetivo) {
+      case 'lose_weight':
+        return "Perder peso";
+      case 'healthy_life':
+        return "Manter peso";
+      case 'hypertrophy':
+        return "Ganhar massa muscular";
+      default:
+        return "Perder peso";
+    }
+  }
+
+  String renderDias(String dias) {
+    switch (dias) {
+      case 'DOM':
+        return "Domingo";
+      case 'SEG':
+        return "Segunda-feira";
+      case 'TER':
+        return "Terça-feira";
+      case 'QUA':
+        return "Quarta-feira";
+      case 'QUI':
+        return "Quinta-feira";
+      case 'SEX':
+        return "Sexta-feira";
+      case 'SAB':
+        return "Sábado";
+      default:
+        return "Domingo";
+    }
+  }
+
+  void _showEditTextField({
+    required BuildContext context,
+    required String label,
+    required String initialValue,
+    required Function(String) onSave,
+    bool isNumber = false,
+    String? suffix,
+  }) {
+    final controller = TextEditingController(text: initialValue);
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) {
+        return Padding(
+          padding: EdgeInsets.only(
+            bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+            top: 20,
+            left: 20,
+            right: 20,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "Editar $label",
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: controller,
+                keyboardType: isNumber
+                    ? const TextInputType.numberWithOptions(decimal: true)
+                    : TextInputType.text,
+                autofocus: true,
+                decoration: InputDecoration(
+                  labelText: label,
+                  suffixText: suffix,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () {
+                    onSave(controller.text);
+                    Navigator.pop(ctx);
+                  },
+                  child: const Text("Salvar"),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _showSelectionSheet({
+    required BuildContext context,
+    required String title,
+    required List<String> options,
+    required String currentValue,
+    required Function(String) onSelect,
+    String Function(String)? labelBuilder,
+  }) {
+    showModalBottomSheet(
+      context: context,
+      builder: (ctx) {
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            ...options.map((option) {
+              final String displayText = labelBuilder != null
+                  ? labelBuilder(option)
+                  : option;
+              final isSelected = option == currentValue;
+              return ListTile(
+                title: Text(displayText),
+                trailing: isSelected
+                    ? Icon(Icons.check, color: Theme.of(context).primaryColor)
+                    : null,
+                onTap: () {
+                  onSelect(option);
+                  Navigator.pop(ctx);
+                },
+              );
+            }),
+            const SizedBox(height: 20),
+          ],
+        );
+      },
+    );
+  }
+
+  void _showMultiSelectionSheet({
+    required BuildContext context,
+    required String title,
+    required List<String> currentValues,
+    required Function(List<String>) onSave,
+    String Function(String)? labelBuilder,
+  }) {
+    final List<String> selectedDays = List.from(currentValues);
+    showModalBottomSheet(
+      context: context,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                Flexible(
+                  child: ListView(
+                    shrinkWrap: true,
+                    children: diasOrdenados.map((day) {
+                      final String displayText = labelBuilder != null
+                          ? labelBuilder(day)
+                          : day;
+                      final isSelected = selectedDays.contains(day);
+                      return CheckboxListTile(
+                        title: Text(displayText),
+                        value: isSelected,
+                        activeColor: Theme.of(context).primaryColor,
+                        onChanged: (bool? value) {
+                          setModalState(() {
+                            if (value == true) {
+                              selectedDays.add(day);
+                            } else {
+                              selectedDays.remove(day);
+                            }
+                          });
+                        },
+                      );
+                    }).toList(),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        onSave(selectedDays);
+                        Navigator.pop(ctx);
+                      },
+                      child: const Text("Salvar"),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 
   @override
@@ -131,7 +363,21 @@ class _MaisPageState extends State<MaisPage> {
             icon: Icons.badge_outlined,
             title: 'Nome',
             subtitle: userViewModel.user!.nome,
-            onTap: () {},
+            onTap: () {
+              _showEditTextField(
+                context: context,
+                label: "Nome",
+                initialValue: userViewModel.user!.nome,
+                onSave: (newValue) {
+                  if (newValue.isNotEmpty) {
+                    final updatedUser = userViewModel.user!.copyWith(
+                      nome: newValue,
+                    );
+                    userViewModel.updateUserData(user: updatedUser);
+                  }
+                },
+              );
+            },
           ),
           _DividerLine(color: dividerColor),
           _NavTile(
@@ -139,7 +385,15 @@ class _MaisPageState extends State<MaisPage> {
             icon: Icons.email_outlined,
             title: 'Email',
             subtitle: userViewModel.user!.email,
-            onTap: () {},
+            onTap: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    "Email de login não pode ser alterado por aqui.",
+                  ),
+                ),
+              );
+            },
           ),
           _DividerLine(color: dividerColor),
           _NavTile(
@@ -147,7 +401,21 @@ class _MaisPageState extends State<MaisPage> {
             icon: Icons.wc_outlined,
             title: 'Sexo',
             subtitle: renderSexo(userViewModel.user!.sexo!),
-            onTap: () {},
+            onTap: () {
+              _showSelectionSheet(
+                context: context,
+                title: "Selecione o Sexo",
+                options: listaSexos,
+                currentValue: userViewModel.user!.sexo ?? '',
+                labelBuilder: renderSexo,
+                onSelect: (newValue) {
+                  final updatedUser = userViewModel.user!.copyWith(
+                    sexo: newValue,
+                  );
+                  userViewModel.updateUserData(user: updatedUser);
+                },
+              );
+            },
           ),
           _DividerLine(color: dividerColor),
           _NavTile(
@@ -155,7 +423,118 @@ class _MaisPageState extends State<MaisPage> {
             icon: Icons.record_voice_over_outlined,
             title: 'Pronomes',
             subtitle: renderPronome(userViewModel.user!.pronome!),
-            onTap: () {},
+            onTap: () {
+              _showSelectionSheet(
+                context: context,
+                title: "Selecione os Pronomes",
+                options: listaPronomes,
+                currentValue: userViewModel.user!.pronome ?? '',
+                labelBuilder: renderPronome,
+                onSelect: (newValue) {
+                  final updatedUser = userViewModel.user!.copyWith(
+                    pronome: newValue,
+                  );
+                  userViewModel.updateUserData(user: updatedUser);
+                },
+              );
+            },
+          ),
+          _DividerLine(color: dividerColor),
+          _NavTile(
+            iconBg: Colors.grey.shade800,
+            icon: Icons.monitor_weight,
+            title: 'Peso',
+            subtitle: "${userViewModel.user!.peso!} kg",
+            onTap: () {
+              _showEditTextField(
+                context: context,
+                label: "Peso",
+                initialValue: userViewModel.user!.peso?.toString() ?? '',
+                isNumber: true,
+                suffix: "kg",
+                onSave: (newValue) {
+                  final double? newWeight = double.tryParse(
+                    newValue.replaceAll(',', '.'),
+                  );
+                  if (newWeight != null) {
+                    final updatedUser = userViewModel.user!.copyWith(
+                      peso: newWeight,
+                    );
+                    userViewModel.updateUserData(user: updatedUser);
+                  }
+                },
+              );
+            },
+          ),
+          _DividerLine(color: dividerColor),
+          _NavTile(
+            iconBg: Colors.grey.shade800,
+            icon: Icons.design_services,
+            title: 'Altura',
+            subtitle: "${userViewModel.user!.altura!} cm",
+            onTap: () {
+              _showEditTextField(
+                context: context,
+                label: "Altura",
+                initialValue: userViewModel.user!.altura?.toString() ?? '',
+                isNumber: true,
+                suffix: "cm",
+                onSave: (newValue) {
+                  final int? newHeight = int.tryParse(newValue);
+                  if (newHeight != null) {
+                    final updatedUser = userViewModel.user!.copyWith(
+                      altura: newHeight,
+                    );
+                    userViewModel.updateUserData(user: updatedUser);
+                  }
+                },
+              );
+            },
+          ),
+          _DividerLine(color: dividerColor),
+          _NavTile(
+            iconBg: Colors.grey.shade800,
+            icon: Icons.assignment,
+            title: 'Objetivo',
+            subtitle: renderObjetivo(userViewModel.user!.objetivo!),
+            onTap: () {
+              _showSelectionSheet(
+                context: context,
+                title: "Qual seu objetivo principal?",
+                options: listaObjetivos,
+                currentValue: userViewModel.user!.objetivo ?? '',
+                labelBuilder: renderObjetivo,
+                onSelect: (newValue) {
+                  final updatedUser = userViewModel.user!.copyWith(
+                    objetivo: newValue,
+                  );
+                  userViewModel.updateUserData(user: updatedUser);
+                },
+              );
+            },
+          ),
+          _DividerLine(color: dividerColor),
+          _NavTile(
+            iconBg: Colors.grey.shade800,
+            icon: Icons.calendar_month,
+            title: 'Dias de Atividade',
+            subtitle: "Quais seus dias para treinar?",
+            onTap: () {
+              _showMultiSelectionSheet(
+                context: context,
+                title: "Dias de Atividade",
+                currentValues:
+                    userViewModel.user!.diasAtividade?.toList() ?? [],
+                labelBuilder: renderDias,
+                onSave: (List<String> diasSelecionados) {
+                  final Set<String> novosDiasSet = diasSelecionados.toSet();
+                  final updatedUser = userViewModel.user!.copyWith(
+                    diasAtividade: novosDiasSet,
+                  );
+                  userViewModel.updateUserData(user: updatedUser);
+                },
+              );
+            },
           ),
           _DividerLine(color: dividerColor),
           _NavTile(
