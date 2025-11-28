@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class _ProfissionalCard extends StatelessWidget {
+class ProfissionalCard extends StatelessWidget {
   final Color? cardColor;
   final Color green;
   final String nome;
@@ -10,7 +10,7 @@ class _ProfissionalCard extends StatelessWidget {
   final String preco;
   final String imageUrl;
 
-  const _ProfissionalCard({
+  const ProfissionalCard({
     required this.cardColor,
     required this.green,
     required this.nome,

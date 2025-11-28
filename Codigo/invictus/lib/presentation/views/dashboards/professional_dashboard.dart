@@ -176,7 +176,7 @@ class _ActionsSection extends StatelessWidget {
               },
             ),
             _ActionsSectionItem(
-              action: 'Planos',
+              action: 'Meus\nanuncios',
               icon: Icons.assignment,
               itemColor: const Color(0xFFFFBA10),
               onTap: () {

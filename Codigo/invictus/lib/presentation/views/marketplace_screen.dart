@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:invictus/presentation/widgets/professional_card.dart';
 
 class MarketplaceScreen extends StatefulWidget {
   const MarketplaceScreen({super.key});
@@ -105,7 +106,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
             const SizedBox(height: 12),
 
             // lista de cards (fixa só para exemplo)
-            _ProfissionalCard(
+            ProfissionalCard(
               cardColor: cardColor,
               green: green,
               nome: 'Dr. Carlos Silva',
@@ -117,7 +118,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
               titulo: 'teste',
             ),
             const SizedBox(height: 12),
-            _ProfissionalCard(
+            ProfissionalCard(
               cardColor: cardColor,
               green: green,
               nome: 'Dra. Ana Costa',
@@ -129,7 +130,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
               titulo: 'teste',
             ),
             const SizedBox(height: 12),
-            _ProfissionalCard(
+            ProfissionalCard(
               cardColor: cardColor,
               green: green,
               nome: 'Dr. Rafael Lima',
@@ -172,113 +173,113 @@ class _ChipEspecialidade extends StatelessWidget {
   }
 }
 
-class _ProfissionalCard extends StatelessWidget {
-  final Color? cardColor;
-  final Color green;
-  final String nome;
-  final String especialidade;
-  final String titulo;
-  final String descricao;
-  final String preco;
-  final String imageUrl;
+// class _ProfissionalCard extends StatelessWidget {
+//   final Color? cardColor;
+//   final Color green;
+//   final String nome;
+//   final String especialidade;
+//   final String titulo;
+//   final String descricao;
+//   final String preco;
+//   final String imageUrl;
 
-  const _ProfissionalCard({
-    required this.cardColor,
-    required this.green,
-    required this.nome,
-    required this.especialidade,
-    required this.descricao,
-    required this.preco,
-    required this.imageUrl,
-    required this.titulo,
-  });
+//   const _ProfissionalCard({
+//     required this.cardColor,
+//     required this.green,
+//     required this.nome,
+//     required this.especialidade,
+//     required this.descricao,
+//     required this.preco,
+//     required this.imageUrl,
+//     required this.titulo,
+//   });
 
-  @override
-  Widget build(BuildContext context) {
-      final textColor = Theme.of(context).colorScheme.onSurface;
-      final secondColor = Theme.of(context).colorScheme.primary;
-      final surfacePrimary = Theme.of(context).colorScheme.surfaceContainerLowest;
-    return Container(
-    decoration: BoxDecoration(
-      color: cardColor,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(
-        color: surfacePrimary,
-        width: 1.5, // ajuste a espessura
-      ),
-    ),
-      padding: const EdgeInsets.all(12),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 24,
-            backgroundImage: NetworkImage(imageUrl),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  nome,
-                  style: TextStyle(
-                    color: textColor,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                Text(
-                  especialidade,
-                  style: TextStyle(
-                    color: secondColor,
-                    fontSize: 12,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  descricao,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: secondColor,
-                    fontSize: 11,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  preco,
-                  style: TextStyle(
-                    color: green,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              const SizedBox(height: 12),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: green,
+//   @override
+//   Widget build(BuildContext context) {
+//       final textColor = Theme.of(context).colorScheme.onSurface;
+//       final secondColor = Theme.of(context).colorScheme.primary;
+//       final surfacePrimary = Theme.of(context).colorScheme.surfaceContainerLowest;
+//     return Container(
+//     decoration: BoxDecoration(
+//       color: cardColor,
+//       borderRadius: BorderRadius.circular(16),
+//       border: Border.all(
+//         color: surfacePrimary,
+//         width: 1.5, // ajuste a espessura
+//       ),
+//     ),
+//       padding: const EdgeInsets.all(12),
+//       child: Row(
+//         children: [
+//           CircleAvatar(
+//             radius: 24,
+//             backgroundImage: NetworkImage(imageUrl),
+//           ),
+//           const SizedBox(width: 12),
+//           Expanded(
+//             child: Column(
+//               crossAxisAlignment: CrossAxisAlignment.start,
+//               children: [
+//                 Text(
+//                   nome,
+//                   style: TextStyle(
+//                     color: textColor,
+//                     fontWeight: FontWeight.bold,
+//                   ),
+//                 ),
+//                 Text(
+//                   especialidade,
+//                   style: TextStyle(
+//                     color: secondColor,
+//                     fontSize: 12,
+//                   ),
+//                 ),
+//                 const SizedBox(height: 4),
+//                 Text(
+//                   descricao,
+//                   maxLines: 2,
+//                   overflow: TextOverflow.ellipsis,
+//                   style: TextStyle(
+//                     color: secondColor,
+//                     fontSize: 11,
+//                   ),
+//                 ),
+//                 const SizedBox(height: 8),
+//                 Text(
+//                   preco,
+//                   style: TextStyle(
+//                     color: green,
+//                     fontWeight: FontWeight.bold,
+//                   ),
+//                 ),
+//               ],
+//             ),
+//           ),
+//           const SizedBox(width: 8),
+//           Column(
+//             crossAxisAlignment: CrossAxisAlignment.end,
+//             children: [
+//               const SizedBox(height: 12),
+//               ElevatedButton(
+//                 style: ElevatedButton.styleFrom(
+//                   backgroundColor: green,
                   
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                ),
-                onPressed: () {},
-                child: Text(
-                  'Contratar',
-                  style: TextStyle(fontSize: 14, color: cardColor),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
+//                   padding:
+//                       const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+//                   shape: RoundedRectangleBorder(
+//                     borderRadius: BorderRadius.circular(20),
+//                   ),
+//                 ),
+//                 onPressed: () {},
+//                 child: Text(
+//                   'Contratar',
+//                   style: TextStyle(fontSize: 14, color: cardColor),
+//                 ),
+//               ),
+//             ],
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+// }

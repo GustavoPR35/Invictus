@@ -55,7 +55,7 @@ class _CriarAnuncioPageState extends State<CriarAnuncioPage> {
               decoration: BoxDecoration(
                 color: colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(16.0),
-                border: Border.all(color: cardBorderColor ?? Colors.transparent),
+                border: Border.all(color: cardBorderColor),
               ),
               padding: const EdgeInsets.all(20.0),
               child: Form(
