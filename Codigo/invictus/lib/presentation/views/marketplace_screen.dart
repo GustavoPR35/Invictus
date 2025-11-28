@@ -109,7 +109,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
               cardColor: cardColor,
               green: green,
               nome: 'Dr. Carlos Silva',
-              profissao: 'Personal Trainer',
+              especialidade: 'Personal Trainer',
               descricao:
                   'Especialista em emagrecimento e condicionamento físico',
               preco: 'R\$ 80/sessão',
@@ -121,7 +121,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
               cardColor: cardColor,
               green: green,
               nome: 'Dra. Ana Costa',
-              profissao: 'Nutricionista',
+              especialidade: 'Nutricionista',
               descricao:
                   'Planos alimentares personalizados para seus objetivos',
               preco: 'R\$ 360/sessão',
@@ -133,7 +133,7 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
               cardColor: cardColor,
               green: green,
               nome: 'Dr. Rafael Lima',
-              profissao: 'Fisioterapeuta',
+              especialidade: 'Fisioterapeuta',
               descricao:
                   'Reabilitação e prevenção de lesões esportivas',
               preco: 'R\$ 100/sessão',
@@ -176,7 +176,7 @@ class _ProfissionalCard extends StatelessWidget {
   final Color? cardColor;
   final Color green;
   final String nome;
-  final String profissao;
+  final String especialidade;
   final String descricao;
   final String preco;
   final String rating;
@@ -186,7 +186,7 @@ class _ProfissionalCard extends StatelessWidget {
     required this.cardColor,
     required this.green,
     required this.nome,
-    required this.profissao,
+    required this.especialidade,
     required this.descricao,
     required this.preco,
     required this.rating,
@@ -228,7 +228,7 @@ class _ProfissionalCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  profissao,
+                  especialidade,
                   style: TextStyle(
                     color: secondColor,
                     fontSize: 12,
