@@ -17,6 +17,7 @@ import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:invictus/presentation/views/conversations_screen.dart';
 import 'package:invictus/presentation/views/leaderboard_screen.dart';
 import 'package:invictus/presentation/views/marketplace_screen.dart';
+import 'package:invictus/restart_widget.dart';
 import 'package:provider/provider.dart';
 
 class MaisPage extends StatefulWidget {
@@ -868,6 +869,9 @@ class _MaisPageState extends State<MaisPage> {
                 listen: false,
               ).clearData();
               await userViewModel.signOut();
+              if(context.mounted){
+                RestartWidget.restartApp(context);
+              }
               Navigator.pop(context);
             },
           ),
