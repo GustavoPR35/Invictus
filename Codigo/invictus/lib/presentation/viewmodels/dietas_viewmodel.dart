@@ -43,6 +43,13 @@ class DietasViewModel with ChangeNotifier {
   List<MealLogItem> _plannedMealItems = [];
   List<MealLogItem> get plannedMealItems => _plannedMealItems;
 
+  void clearData() {
+    _currentMealItems = [];
+    _plannedMealItems = [];
+    _userDiets = [DietModel.defaultDiet()];
+    _selectedDiet = DietModel.defaultDiet();
+  }
+
   String get currentMealCategoryKey {
     final int hour = DateTime.now().hour;
     if (hour < 10) {

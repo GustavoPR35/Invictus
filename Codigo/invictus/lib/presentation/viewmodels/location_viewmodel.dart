@@ -31,6 +31,11 @@ class LocationViewModel extends ChangeNotifier {
   bool _showOpenAppSettingsButton = false;
   bool get showOpenAppSettingsButton => _showOpenAppSettingsButton;
 
+  void clearData() {
+    _nearbyGyms = [];
+    _errorMessage = '';
+  }
+
   Future<void> checkInitialPermission() async {
     _isLoading = true;
     notifyListeners();

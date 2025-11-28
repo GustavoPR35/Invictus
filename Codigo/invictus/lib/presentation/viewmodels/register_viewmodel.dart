@@ -17,6 +17,12 @@ class RegisterViewModel extends ChangeNotifier {
   void setEmail(String email) => _email = email;
   void setSenha(String senha) => _senha = senha;
   void setData(DateTime data) => _data = data;
+  void clearData() {
+    setNome('');
+    setEmail('');
+    setSenha('');
+    setData(DateTime.now());
+  }
 
   Future<bool> register() async {
     _isLoading = true;

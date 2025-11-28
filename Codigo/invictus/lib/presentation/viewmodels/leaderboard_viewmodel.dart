@@ -26,6 +26,10 @@ class LeaderboardViewModel extends ChangeNotifier {
   List<LeaderboardEntry> get topThree => _entries.take(3).toList();
   List<LeaderboardEntry> get restOfList => _entries.skip(3).toList();
 
+  void clearData() {
+    _entries = [];
+  }
+
   int? get currentUserPosition {
     final index = _entries.indexWhere((e) => e.isCurrentUser);
     return index >= 0 ? index + 1 : null;

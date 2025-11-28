@@ -46,6 +46,10 @@ class ChatViewModel extends ChangeNotifier {
 
   ChatViewModel(this._chatService, this._friendsService);
 
+  void clearData() {
+    _messages = [];
+  }
+
   /// Inicializa o chat com outro usuário
   Future<void> initializeChat(String currentUserId, String otherUserId) async {
     _currentUserId = currentUserId;

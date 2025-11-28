@@ -306,6 +306,7 @@ class UserViewModel extends ChangeNotifier {
   Future<void> clearUserData() async {
     try {
       _user = null;
+      _streakMap = {};
       notifyListeners();
     } catch (e) {
       print("Erro ao fazer logout: $e");
@@ -315,6 +316,7 @@ class UserViewModel extends ChangeNotifier {
   Future<void> signOut() async {
     try {
       await FirebaseAuth.instance.signOut();
+      await clearUserData();
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('rememberMe');
       _user = null;

@@ -3,7 +3,15 @@ import 'package:image_picker/image_picker.dart';
 import 'package:invictus/app/pages/escolha_profissional_page.dart';
 import 'package:invictus/core/models/user_model.dart' as UserModel;
 import 'package:invictus/presentation/managers/theme_manager.dart';
+import 'package:invictus/presentation/viewmodels/chat_viewmodel.dart';
+import 'package:invictus/presentation/viewmodels/dietas_viewmodel.dart';
+import 'package:invictus/presentation/viewmodels/fichas_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/friends_viewmodel.dart';
+import 'package:invictus/presentation/viewmodels/leaderboard_viewmodel.dart';
+import 'package:invictus/presentation/viewmodels/location_viewmodel.dart';
+import 'package:invictus/presentation/viewmodels/marketplace_viewmodel.dart';
+import 'package:invictus/presentation/viewmodels/onboarding_viewmodel.dart';
+import 'package:invictus/presentation/viewmodels/register_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:invictus/presentation/views/friends_screen.dart';
 import 'package:invictus/presentation/views/leaderboard_screen.dart';
@@ -811,6 +819,29 @@ class _MaisPageState extends State<MaisPage> {
             title: 'Sair da conta',
             titleColor: Colors.red,
             onTap: () async {
+              Provider.of<DietasViewModel>(context, listen: false).clearData();
+              Provider.of<FichasViewModel>(context, listen: false).clearData();
+              Provider.of<FriendsViewModel>(context, listen: false).clearData();
+              Provider.of<LeaderboardViewModel>(
+                context,
+                listen: false,
+              ).clearData();
+              Provider.of<LocationViewModel>(
+                context,
+                listen: false,
+              ).clearData();
+              Provider.of<MarketplaceViewModel>(
+                context,
+                listen: false,
+              ).clearData();
+              Provider.of<OnboardingViewModel>(
+                context,
+                listen: false,
+              ).clearData();
+              Provider.of<RegisterViewModel>(
+                context,
+                listen: false,
+              ).clearData();
               await userViewModel.signOut();
               Navigator.pop(context);
             },

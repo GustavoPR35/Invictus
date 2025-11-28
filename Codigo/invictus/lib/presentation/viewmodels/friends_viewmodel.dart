@@ -42,6 +42,13 @@ class FriendsViewModel extends ChangeNotifier {
 
   FriendsViewModel(this._friendsService);
 
+  void clearData() {
+    _friends = [];
+    _pendingRequests = [];
+    _usersCache = {};
+    _searchResults = [];
+  }
+
   /// Inicializa o ViewModel com o ID do usuário atual
   void initialize(String userId) {
     if (_currentUserId == userId) return;
