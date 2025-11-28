@@ -252,6 +252,7 @@ class FichasViewModel with ChangeNotifier {
     }
     notifyListeners();
     calculateDurationLeft();
+    _completedExercisesInSession.clear();
     notifyListeners();
   }
 
