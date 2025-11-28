@@ -34,6 +34,7 @@ class App extends StatelessWidget {
     return Consumer<ThemeManager>(
       builder: (context, themeManager, child) {
         return MaterialApp(
+          debugShowCheckedModeBanner: false,
           title: "Invictus",
           themeMode: themeManager.themeMode,
           theme: AppTheme.lightTheme,
