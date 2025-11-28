@@ -133,11 +133,12 @@ class _ClientesPageState extends State<ClientesPage> {
                                 borderRadius: BorderRadius.circular(20),
                               ),
                             ),
-                            child: const Text(
+                            child: Text(
                               'Criar dieta',
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
+                                color: cardBorderColor
                               ),
                             ),
                           ),

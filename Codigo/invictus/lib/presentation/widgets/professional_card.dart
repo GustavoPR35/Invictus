@@ -9,7 +9,9 @@ class ProfissionalCard extends StatelessWidget {
   final String descricao;
   final String preco;
   final String imageUrl;
-
+  final String textoBotao;
+  final String id;
+  
   const ProfissionalCard({
     required this.cardColor,
     required this.green,
@@ -19,6 +21,8 @@ class ProfissionalCard extends StatelessWidget {
     required this.preco,
     required this.imageUrl,
     required this.titulo,
+    required this.textoBotao,
+    required this.id,
   });
 
   @override
@@ -99,7 +103,7 @@ class ProfissionalCard extends StatelessWidget {
                 ),
                 onPressed: () {},
                 child: Text(
-                  'Contratar',
+                  textoBotao,
                   style: TextStyle(fontSize: 14, color: cardColor),
                 ),
               ),

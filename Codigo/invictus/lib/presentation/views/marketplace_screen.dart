@@ -116,6 +116,8 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
               preco: 'R\$ 80/sessão',
               imageUrl: 'https://via.placeholder.com/150',
               titulo: 'teste',
+              id: '1',
+              textoBotao: 'Contratar',
             ),
             const SizedBox(height: 12),
             ProfissionalCard(
@@ -128,6 +130,8 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
               preco: 'R\$ 360/sessão',
               imageUrl: 'https://via.placeholder.com/150',
               titulo: 'teste',
+                            id: '2',
+              textoBotao: 'Contratar',
             ),
             const SizedBox(height: 12),
             ProfissionalCard(
@@ -140,6 +144,8 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
               preco: 'R\$ 100/sessão',
               imageUrl: 'https://via.placeholder.com/150',
               titulo: 'teste',
+                            id: '3',
+              textoBotao: 'Contratar',
             ),
             const SizedBox(height: 80),
           ],
