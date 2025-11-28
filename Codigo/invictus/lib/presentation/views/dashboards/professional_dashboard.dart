@@ -80,25 +80,30 @@ class _GradientHeader extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  userViewModel.user?.nome ?? 'Usuário',
-                  style: TextStyle(
-                    fontSize: 35.0,
-                    color: greetingsFontColor,
-                    letterSpacing: 2.0,
-                    fontWeight: FontWeight.bold,
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    userViewModel.user?.nome ?? 'Usuário',
+                    style: TextStyle(
+                      fontSize: 35.0,
+                      color: greetingsFontColor,
+                      letterSpacing: 2.0,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-                Text(
-                  role,
-                  style: TextStyle(fontSize: 14.0, color: greetingsFontColor),
-                ),
-              ],
+                  Text(
+                    role,
+                    style: TextStyle(fontSize: 14.0, color: greetingsFontColor),
+                  ),
+                ],
+              ),
             ),
+            const SizedBox(width: 16),
             CircleAvatar(
               radius: 35,
               backgroundImage: NetworkImage(
