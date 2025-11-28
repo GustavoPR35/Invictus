@@ -170,6 +170,9 @@ class _FoodListItem extends StatelessWidget {
       onSelected: (value) {
         if (value == 'edit') {
           onEdit?.call();
+          if (isConsumed) {
+            onConsume?.call();
+          }
         } else if (value == 'remove') {
           onRemove?.call();
         }

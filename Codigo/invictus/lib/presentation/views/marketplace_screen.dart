@@ -113,8 +113,8 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
               descricao:
                   'Especialista em emagrecimento e condicionamento físico',
               preco: 'R\$ 80/sessão',
-              rating: '4.9',
               imageUrl: 'https://via.placeholder.com/150',
+              titulo: 'teste',
             ),
             const SizedBox(height: 12),
             _ProfissionalCard(
@@ -125,8 +125,8 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
               descricao:
                   'Planos alimentares personalizados para seus objetivos',
               preco: 'R\$ 360/sessão',
-              rating: '4.8',
               imageUrl: 'https://via.placeholder.com/150',
+              titulo: 'teste',
             ),
             const SizedBox(height: 12),
             _ProfissionalCard(
@@ -137,8 +137,8 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
               descricao:
                   'Reabilitação e prevenção de lesões esportivas',
               preco: 'R\$ 100/sessão',
-              rating: '4.7',
               imageUrl: 'https://via.placeholder.com/150',
+              titulo: 'teste',
             ),
             const SizedBox(height: 80),
           ],
@@ -177,9 +177,9 @@ class _ProfissionalCard extends StatelessWidget {
   final Color green;
   final String nome;
   final String especialidade;
+  final String titulo;
   final String descricao;
   final String preco;
-  final String rating;
   final String imageUrl;
 
   const _ProfissionalCard({
@@ -189,8 +189,8 @@ class _ProfissionalCard extends StatelessWidget {
     required this.especialidade,
     required this.descricao,
     required this.preco,
-    required this.rating,
     required this.imageUrl,
+    required this.titulo,
   });
 
   @override
@@ -198,7 +198,6 @@ class _ProfissionalCard extends StatelessWidget {
       final textColor = Theme.of(context).colorScheme.onSurface;
       final secondColor = Theme.of(context).colorScheme.primary;
       final surfacePrimary = Theme.of(context).colorScheme.surfaceContainerLowest;
-      final otherColor = Theme.of(context).colorScheme.scrim;
     return Container(
     decoration: BoxDecoration(
       color: cardColor,
@@ -259,20 +258,6 @@ class _ProfissionalCard extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.star, color: Colors.amber, size: 18),
-                  const SizedBox(width: 4),
-                  Text(
-                    rating,
-                    style: TextStyle(
-                      color: textColor,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
               const SizedBox(height: 12),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(

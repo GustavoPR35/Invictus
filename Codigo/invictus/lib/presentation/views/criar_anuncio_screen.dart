@@ -73,7 +73,28 @@ class _CriarAnuncioPageState extends State<CriarAnuncioPage> {
                       ),
                     ),
                     const SizedBox(height: 16),
+                    // Titutlo
+                      TextFormField(
+                        keyboardType: TextInputType.text,
+                        decoration: InputDecoration(
+                          labelText: 'Título do anúncio',
+                          labelStyle: TextStyle(color: accentColor),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Informe o título';
+                          }
+                          if (value.trim().length < 3) {
+                            return 'O título deve ter pelo menos 3 caracteres';
+                          }
+                          return null;
+                        },
+                      ),
 
+                    const SizedBox(height: 16),
                     // Especialidade
                     DropdownButtonFormField<String>(
                       initialValue: _especialidade,
