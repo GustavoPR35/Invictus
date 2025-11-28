@@ -286,19 +286,35 @@ class MarketplaceService {
         'MarketplaceService: Buscando clientes para profissional $professionalId',
       );
 
+      // Buscar todos os contratos do profissional e filtrar localmente
+      // Isso evita a necessidade de índice composto no Firestore
       final snapshot = await _db
           .collection('service_contracts')
           .where('professionalId', isEqualTo: professionalId)
-          .where('status', isEqualTo: ContractStatus.accepted.name)
           .get();
 
       print(
-        'MarketplaceService: ${snapshot.docs.length} contratos encontrados',
+        'MarketplaceService: ${snapshot.docs.length} contratos totais encontrados',
       );
 
       final contracts = snapshot.docs
-          .map((doc) => ServiceContractModel.fromMap(doc.data()))
+          .map((doc) {
+            try {
+              return ServiceContractModel.fromMap(doc.data());
+            } catch (e) {
+              print(
+                'MarketplaceService: Erro ao parsear contrato ${doc.id}: $e',
+              );
+              return null;
+            }
+          })
+          .whereType<ServiceContractModel>()
+          .where((c) => c.status == ContractStatus.accepted)
           .toList();
+
+      print(
+        'MarketplaceService: ${contracts.length} contratos aceitos após filtro',
+      );
 
       // Ordenar localmente por data de criação (descending)
       contracts.sort((a, b) => b.createdAt.compareTo(a.createdAt));

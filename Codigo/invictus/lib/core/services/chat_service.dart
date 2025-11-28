@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:invictus/core/models/chat_model.dart';
 import 'package:invictus/core/models/message_model.dart';
@@ -189,6 +191,164 @@ class ChatService {
       print('Erro ao obter contagem de não lidas: $e');
       return 0;
     }
+  }
+
+  /// Stream de contagem de mensagens não lidas em um chat específico
+  Stream<int> getUnreadCountStream(String chatId, String userId) {
+    return _db
+        .collection('chats')
+        .doc(chatId)
+        .collection('messages')
+        .snapshots()
+        .map((snapshot) {
+          // Filtra mensagens não lidas que não são do usuário atual
+          return snapshot.docs.where((doc) {
+            final data = doc.data();
+            return data['senderId'] != userId && data['isRead'] == false;
+          }).length;
+        });
+  }
+
+  /// Gera o chatId entre dois usuários (público para uso externo)
+  String getChatId(String userId1, String userId2) {
+    return _generateChatId(userId1, userId2);
+  }
+
+  /// Stream do total de mensagens não lidas para um usuário (todos os chats)
+  Stream<int> getTotalUnreadCountStream(String userId) {
+    final controller = StreamController<int>.broadcast();
+    final Map<String, int> chatUnreadCounts = {};
+    final Map<String, StreamSubscription> messageSubscriptions = {};
+    StreamSubscription? chatsSubscription;
+
+    void emitTotal() {
+      if (!controller.isClosed) {
+        final total = chatUnreadCounts.values.fold(
+          0,
+          (sum, count) => sum + count,
+        );
+        controller.add(total);
+      }
+    }
+
+    void subscribeToChat(String chatId) {
+      // Cancela subscription anterior se existir
+      messageSubscriptions[chatId]?.cancel();
+
+      messageSubscriptions[chatId] = _db
+          .collection('chats')
+          .doc(chatId)
+          .collection('messages')
+          .snapshots()
+          .listen((snapshot) {
+            final unreadCount = snapshot.docs.where((doc) {
+              final data = doc.data();
+              return data['senderId'] != userId && data['isRead'] == false;
+            }).length;
+
+            chatUnreadCounts[chatId] = unreadCount;
+            emitTotal();
+          });
+    }
+
+    chatsSubscription = _db
+        .collection('chats')
+        .where('participants', arrayContains: userId)
+        .snapshots()
+        .listen((chatsSnapshot) {
+          // Remove chats que não existem mais
+          final currentChatIds = chatsSnapshot.docs.map((d) => d.id).toSet();
+          final removedChatIds = chatUnreadCounts.keys
+              .where((id) => !currentChatIds.contains(id))
+              .toList();
+
+          for (final chatId in removedChatIds) {
+            messageSubscriptions[chatId]?.cancel();
+            messageSubscriptions.remove(chatId);
+            chatUnreadCounts.remove(chatId);
+          }
+
+          // Adiciona novos chats
+          for (final doc in chatsSnapshot.docs) {
+            if (!messageSubscriptions.containsKey(doc.id)) {
+              subscribeToChat(doc.id);
+            }
+          }
+
+          // Emite valor inicial se não houver chats
+          if (chatsSnapshot.docs.isEmpty) {
+            controller.add(0);
+          }
+        });
+
+    controller.onCancel = () {
+      chatsSubscription?.cancel();
+      for (final sub in messageSubscriptions.values) {
+        sub.cancel();
+      }
+      messageSubscriptions.clear();
+      chatUnreadCounts.clear();
+    };
+
+    return controller.stream;
+  }
+
+  /// Stream de mensagens não lidas para chats com usuários específicos
+  Stream<Map<String, int>> getUnreadCountsForUsersStream(
+    String currentUserId,
+    List<String> otherUserIds,
+  ) {
+    if (otherUserIds.isEmpty) {
+      return Stream.value({});
+    }
+
+    final controller = StreamController<Map<String, int>>.broadcast();
+    final Map<String, int> unreadCounts = {};
+    final Map<String, StreamSubscription> subscriptions = {};
+
+    // Inicializa todos com 0
+    for (final userId in otherUserIds) {
+      unreadCounts[userId] = 0;
+    }
+
+    void emitValues() {
+      if (!controller.isClosed) {
+        controller.add(Map.from(unreadCounts));
+      }
+    }
+
+    // Limita a 10 usuários para performance
+    for (final otherId in otherUserIds.take(10)) {
+      final chatId = _generateChatId(currentUserId, otherId);
+
+      subscriptions[otherId] = _db
+          .collection('chats')
+          .doc(chatId)
+          .collection('messages')
+          .snapshots()
+          .listen((snapshot) {
+            final count = snapshot.docs.where((doc) {
+              final data = doc.data();
+              return data['senderId'] != currentUserId &&
+                  data['isRead'] == false;
+            }).length;
+
+            unreadCounts[otherId] = count;
+            emitValues();
+          });
+    }
+
+    // Emite valor inicial
+    emitValues();
+
+    controller.onCancel = () {
+      for (final sub in subscriptions.values) {
+        sub.cancel();
+      }
+      subscriptions.clear();
+    };
+
+    return controller.stream;
   }
 
   /// Deleta um chat e todas as suas mensagens

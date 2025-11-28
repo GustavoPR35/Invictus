@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:invictus/core/models/service_contract_model.dart';
 import 'package:invictus/core/models/user_model.dart' as UserModel;
+import 'package:invictus/presentation/viewmodels/marketplace_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:invictus/presentation/widgets/week_calendar.dart';
 import 'package:provider/provider.dart';
@@ -7,6 +9,7 @@ import 'package:invictus/presentation/views/clientes_screen.dart';
 import 'package:invictus/presentation/views/planos_screen.dart';
 import 'package:invictus/presentation/views/relatorios_screen.dart';
 import 'package:invictus/presentation/views/criar_anuncio_screen.dart';
+import 'package:invictus/presentation/views/chat_screen.dart';
 
 class ProfessionalDashboard extends StatefulWidget {
   const ProfessionalDashboard({super.key});
@@ -323,15 +326,62 @@ class _ChatsAtivosSection extends StatefulWidget {
 }
 
 class _ChatsAtivosSectionState extends State<_ChatsAtivosSection> {
-  final List<_ChatSectionItem> _itens = [
-    _ChatSectionItem(),
-    _ChatSectionItem(),
-    _ChatSectionItem(),
-  ];
+  bool _hasError = false;
+  String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadClients();
+    });
+  }
+
+  Future<void> _loadClients() async {
+    final userViewModel = context.read<UserViewModel>();
+    final marketplaceViewModel = context.read<MarketplaceViewModel>();
+    final userId = userViewModel.user?.uid;
+
+    print('ProfessionalDashboard: Carregando clientes para userId: $userId');
+
+    if (userId != null) {
+      try {
+        await marketplaceViewModel.loadMyClients(userId);
+        print(
+          'ProfessionalDashboard: ${marketplaceViewModel.myClients.length} clientes carregados',
+        );
+        if (mounted) {
+          setState(() {
+            _hasError = false;
+            _errorMessage = null;
+          });
+        }
+      } catch (e) {
+        print('ProfessionalDashboard: Erro ao carregar clientes: $e');
+        if (mounted) {
+          setState(() {
+            _hasError = true;
+            _errorMessage = e.toString();
+          });
+        }
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final fontColor = Theme.of(context).colorScheme.tertiaryFixed;
+    final userViewModel = context.watch<UserViewModel>();
+    final marketplaceViewModel = context.watch<MarketplaceViewModel>();
+    final currentUserId = userViewModel.user?.uid;
+
+    if (currentUserId == null) {
+      return const SizedBox.shrink();
+    }
+
+    final clients = marketplaceViewModel.myClients;
+    final hasClients = clients.isNotEmpty;
+    final isLoading = marketplaceViewModel.isLoading;
 
     return Container(
       child: Column(
@@ -344,55 +394,210 @@ class _ChatsAtivosSectionState extends State<_ChatsAtivosSection> {
               children: [
                 Text(
                   textAlign: TextAlign.left,
-                  "Chats ativos",
+                  "Chats com clientes",
                   style: TextStyle(
                     fontSize: 20.0,
                     fontWeight: FontWeight.bold,
                     color: fontColor,
                   ),
                 ),
-                InkWell(
-                  child: Text(
-                    "${_itens.length} conversas",
-                    style: TextStyle(
-                      fontSize: 14.0,
-                      color: Theme.of(context).colorScheme.primary,
+                Row(
+                  children: [
+                    InkWell(
+                      onTap: _loadClients,
+                      child: Icon(
+                        Icons.refresh,
+                        size: 20,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 12),
+                    InkWell(
+                      onTap: hasClients
+                          ? () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const ClientesPage(),
+                                ),
+                              );
+                            }
+                          : null,
+                      child: Text(
+                        "${clients.length} ${clients.length == 1 ? 'cliente' : 'clientes'}",
+                        style: TextStyle(
+                          fontSize: 14.0,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
           const SizedBox(height: 8.0),
-
-          ..._itens
-              .expand((item) => [item, const SizedBox(height: 8.0)])
-              .toList()
-            ..removeLast(),
+          if (isLoading)
+            const Padding(
+              padding: EdgeInsets.all(32.0),
+              child: CircularProgressIndicator(),
+            )
+          else if (_hasError)
+            _ErrorPlaceholder(message: _errorMessage, onRetry: _loadClients)
+          else if (!hasClients)
+            _EmptyClientsPlaceholder()
+          else
+            ...clients
+                .take(5) // Limita a 5 clientes no dashboard
+                .map(
+                  (contract) => Padding(
+                    padding: const EdgeInsets.only(bottom: 8.0),
+                    child: _ClientChatItem(
+                      contract: contract,
+                      currentUserId: currentUserId,
+                    ),
+                  ),
+                )
+                .toList(),
         ],
       ),
     );
   }
 }
 
-class _ChatSectionItem extends StatefulWidget {
-  const _ChatSectionItem();
+class _ErrorPlaceholder extends StatelessWidget {
+  final String? message;
+  final VoidCallback onRetry;
+
+  const _ErrorPlaceholder({this.message, required this.onRetry});
 
   @override
-  State<_ChatSectionItem> createState() => _ChatSectionItemState();
+  Widget build(BuildContext context) {
+    final textColor = Theme.of(context).colorScheme.onSurface;
+    final errorColor = Theme.of(context).colorScheme.error;
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.symmetric(horizontal: 32.0),
+      padding: const EdgeInsets.all(24.0),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(16.0),
+        border: Border.all(color: errorColor.withOpacity(0.3)),
+      ),
+      child: Column(
+        children: [
+          Icon(
+            Icons.error_outline,
+            size: 48,
+            color: errorColor.withOpacity(0.6),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Erro ao carregar clientes',
+            style: TextStyle(
+              color: textColor.withOpacity(0.6),
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          if (message != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              message!,
+              style: TextStyle(color: textColor.withOpacity(0.4), fontSize: 12),
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+          const SizedBox(height: 12),
+          TextButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh),
+            label: const Text('Tentar novamente'),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-class _ChatSectionItemState extends State<_ChatSectionItem> {
+class _EmptyClientsPlaceholder extends StatelessWidget {
+  const _EmptyClientsPlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    final textColor = Theme.of(context).colorScheme.onSurface;
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.symmetric(horizontal: 32.0),
+      padding: const EdgeInsets.all(24.0),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(16.0),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.surfaceContainerLowest,
+        ),
+      ),
+      child: Column(
+        children: [
+          Icon(
+            Icons.people_outline,
+            size: 48,
+            color: textColor.withOpacity(0.4),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Nenhum cliente ainda',
+            style: TextStyle(
+              color: textColor.withOpacity(0.6),
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Quando alguém contratar seus serviços,\naparecerá aqui para você conversar',
+            style: TextStyle(color: textColor.withOpacity(0.4), fontSize: 14),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ClientChatItem extends StatelessWidget {
+  final ServiceContractModel contract;
+  final String currentUserId;
+
+  const _ClientChatItem({required this.contract, required this.currentUserId});
+
+  String _getSpecialtyLabel(String specialty) {
+    switch (specialty) {
+      case 'personal':
+        return 'Personal';
+      case 'nutritionist':
+        return 'Nutrição';
+      case 'both':
+        return 'Personal + Nutrição';
+      default:
+        return specialty;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final backgroundColor = Theme.of(
       context,
     ).colorScheme.surfaceContainerHighest;
     final borderColor = Theme.of(context).colorScheme.surfaceContainerLowest;
+    final accentColor = Theme.of(context).colorScheme.primary;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(16.0),
-
       child: Container(
         width: double.infinity,
         margin: const EdgeInsets.only(left: 32.0, right: 32.0),
@@ -401,50 +606,74 @@ class _ChatSectionItemState extends State<_ChatSectionItem> {
           border: Border.all(color: borderColor),
           borderRadius: BorderRadius.circular(16.0),
         ),
-        padding: const EdgeInsets.all(16.0),
-        child: InkWell(
-          onTap: () => {},
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 24,
-                backgroundImage: NetworkImage(
-                  'https://via.placeholder.com/150',
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16.0),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ChatScreen(
+                    currentUserId: currentUserId,
+                    friendId: contract.clientId,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 16.0),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Nome do Cliente',
-                      style: TextStyle(
-                        fontSize: 16.0,
-                        fontWeight: FontWeight.bold,
-                      ),
+              );
+            },
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 24,
+                    backgroundImage: contract.clientPhoto.isNotEmpty
+                        ? NetworkImage(contract.clientPhoto)
+                        : NetworkImage(UserModel.DEFAULT_PROFILE_URL),
+                  ),
+                  const SizedBox(width: 16.0),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          contract.clientName,
+                          style: const TextStyle(
+                            fontSize: 16.0,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 4.0),
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: accentColor.withOpacity(0.15),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                _getSpecialtyLabel(contract.specialty),
+                                style: TextStyle(
+                                  fontSize: 11.0,
+                                  color: accentColor,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 4.0),
-                    Text(
-                      'Última mensagem enviada pelo cliente...',
-                      style: TextStyle(
-                        fontSize: 14.0,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 8.0),
+                  Icon(Icons.chat_bubble_outline, color: accentColor, size: 24),
+                ],
               ),
-              const SizedBox(width: 16.0),
-              Text(
-                '10:30 AM',
-                style: TextStyle(
-                  fontSize: 12.0,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),

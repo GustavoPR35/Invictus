@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:invictus/app/pages/escolha_profissional_page.dart';
 import 'package:invictus/core/models/user_model.dart' as UserModel;
+import 'package:invictus/core/services/chat_service.dart';
 import 'package:invictus/presentation/managers/theme_manager.dart';
 import 'package:invictus/presentation/viewmodels/friends_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
-import 'package:invictus/presentation/views/friends_screen.dart';
+import 'package:invictus/presentation/views/conversations_screen.dart';
 import 'package:invictus/presentation/views/leaderboard_screen.dart';
 import 'package:invictus/presentation/views/marketplace_screen.dart';
 import 'package:provider/provider.dart';
@@ -673,18 +674,42 @@ class _MaisPageState extends State<MaisPage> {
 
           // Grupo: Social
           _SectionHeader(title: 'Social'),
-          Consumer<FriendsViewModel>(
-            builder: (context, friendsViewModel, child) {
-              final pendingCount = friendsViewModel.pendingRequests.length;
-              return _NavTileWithBadge(
-                iconBg: Colors.grey.shade800,
-                icon: Icons.people,
-                title: 'Amigos',
-                subtitle: 'Lista de amigos',
-                badgeCount: pendingCount,
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const FriendsScreen()),
+          Builder(
+            builder: (context) {
+              final userId = userViewModel.user?.uid;
+              if (userId == null) {
+                return _NavTile(
+                  iconBg: Colors.grey.shade800,
+                  icon: Icons.chat,
+                  title: 'Conversas',
+                  subtitle: 'Chat com profissionais e amigos',
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const ConversationsScreen(),
+                      ),
+                    );
+                  },
+                );
+              }
+
+              return StreamBuilder<int>(
+                stream: ChatService().getTotalUnreadCountStream(userId),
+                builder: (context, snapshot) {
+                  final unreadCount = snapshot.data ?? 0;
+                  return _NavTileWithBadge(
+                    iconBg: Colors.grey.shade800,
+                    icon: Icons.chat,
+                    title: 'Conversas',
+                    subtitle: 'Chat com profissionais e amigos',
+                    badgeCount: unreadCount,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const ConversationsScreen(),
+                        ),
+                      );
+                    },
                   );
                 },
               );
