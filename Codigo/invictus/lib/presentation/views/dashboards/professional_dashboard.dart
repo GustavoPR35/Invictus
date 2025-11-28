@@ -1,22 +1,8 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:geolocator/geolocator.dart';
-import 'package:intl/intl.dart';
-import 'package:invictus/core/enums/streak_type.dart';
-import 'package:invictus/core/enums/user_role.dart';
-import 'package:invictus/core/models/meal_log_item.dart';
-import 'package:invictus/core/models/place_model.dart';
 import 'package:invictus/core/models/user_model.dart' as UserModel;
-import 'package:invictus/core/models/workout_model.dart';
-import 'package:invictus/presentation/viewmodels/dietas_viewmodel.dart';
-import 'package:invictus/presentation/viewmodels/fichas_viewmodel.dart';
-import 'package:invictus/presentation/viewmodels/location_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:invictus/presentation/widgets/week_calendar.dart';
 import 'package:provider/provider.dart';
-import 'package:shimmer/shimmer.dart';
-import 'package:invictus/presentation/widgets/food_list.dart';
-import 'package:invictus/presentation/widgets/exercise_list.dart';
 import 'package:invictus/presentation/views/clientes_screen.dart';
 import 'package:invictus/presentation/views/planos_screen.dart';
 import 'package:invictus/presentation/views/relatorios_screen.dart';
@@ -147,10 +133,10 @@ class _ActionsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final backgroundColor =
-        Theme.of(context).colorScheme.surfaceContainerHighest;
-    final borderColor =
-        Theme.of(context).colorScheme.surfaceContainerLowest;
+    final backgroundColor = Theme.of(
+      context,
+    ).colorScheme.surfaceContainerHighest;
+    final borderColor = Theme.of(context).colorScheme.surfaceContainerLowest;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(16.0),
@@ -162,68 +148,62 @@ class _ActionsSection extends StatelessWidget {
           borderRadius: BorderRadius.circular(16.0),
         ),
         padding: const EdgeInsets.all(16.0),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _ActionsSectionItem(
-              action: 'Clientes',
-              icon: Icons.group,
-              itemColor: const Color(0xFFFF9973),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const ClientesPage(),
-                  ),
-                );
-              },
-            ),
-            _ActionsSectionItem(
-              action: 'Meus\nanuncios',
-              icon: Icons.assignment,
-              itemColor: const Color(0xFFFFBA10),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const PlanosPage(),
-                  ),
-                );
-              },
-            ),
-            _ActionsSectionItem(
-              action: 'Relatórios',
-              icon: Icons.bar_chart,
-              itemColor: const Color(0xFF8CBB87),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const RelatoriosPage(),
-                  ),
-                );
-              },
-            ),
-            _ActionsSectionItem(
-              action: 'Criar\nanúncio',
-              icon: Icons.add,
-              itemColor: const Color(0xFF87BBA2),
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const CriarAnuncioPage(),
-                  ),
-                );
-              },
-            ),
-          ],
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _ActionsSectionItem(
+                action: 'Clientes',
+                icon: Icons.group,
+                itemColor: const Color(0xFFFF9973),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const ClientesPage()),
+                  );
+                },
+              ),
+              _ActionsSectionItem(
+                action: 'Meus\nanuncios',
+                icon: Icons.assignment,
+                itemColor: const Color(0xFFFFBA10),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const PlanosPage()),
+                  );
+                },
+              ),
+              _ActionsSectionItem(
+                action: 'Relatórios',
+                icon: Icons.bar_chart,
+                itemColor: const Color(0xFF8CBB87),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const RelatoriosPage()),
+                  );
+                },
+              ),
+              _ActionsSectionItem(
+                action: 'Criar\nanúncio',
+                icon: Icons.add,
+                itemColor: const Color(0xFF87BBA2),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const CriarAnuncioPage()),
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
-
 
 class _ActionsSectionItem extends StatelessWidget {
   const _ActionsSectionItem({
@@ -380,13 +360,10 @@ class _ChatsAtivosSectionState extends State<_ChatsAtivosSection> {
           ),
           const SizedBox(height: 8.0),
 
-          ..._itens.expand((item) => [
-                item,
-                const SizedBox(height: 8.0),
-              ]).toList()
+          ..._itens
+              .expand((item) => [item, const SizedBox(height: 8.0)])
+              .toList()
             ..removeLast(),
-            
-          
         ],
       ),
     );
@@ -408,64 +385,64 @@ class _ChatSectionItemState extends State<_ChatSectionItem> {
     ).colorScheme.surfaceContainerHighest;
     final borderColor = Theme.of(context).colorScheme.surfaceContainerLowest;
 
-return ClipRRect(
-  borderRadius: BorderRadius.circular(16.0),
-  
-  child: Container(
-    width: double.infinity,
-    margin: const EdgeInsets.only(left: 32.0, right: 32.0),
-    decoration: BoxDecoration(
-      color: backgroundColor,
-      border: Border.all(color: borderColor),
+    return ClipRRect(
       borderRadius: BorderRadius.circular(16.0),
-    ),
-    padding: const EdgeInsets.all(16.0),
-      child: InkWell(
-        onTap: () =>  {
-        },  
-        child: Row(
-          children: [
-            CircleAvatar(
-              radius: 24,
-              backgroundImage: NetworkImage('https://via.placeholder.com/150'),
-            ),
-            const SizedBox(width: 16.0),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Nome do Cliente',
-                    style: TextStyle(
-                      fontSize: 16.0,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 4.0),
-                  Text(
-                    'Última mensagem enviada pelo cliente...',
-                    style: TextStyle(
-                      fontSize: 14.0,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+
+      child: Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(left: 32.0, right: 32.0),
+        decoration: BoxDecoration(
+          color: backgroundColor,
+          border: Border.all(color: borderColor),
+          borderRadius: BorderRadius.circular(16.0),
+        ),
+        padding: const EdgeInsets.all(16.0),
+        child: InkWell(
+          onTap: () => {},
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 24,
+                backgroundImage: NetworkImage(
+                  'https://via.placeholder.com/150',
+                ),
               ),
-            ),
-            const SizedBox(width: 16.0),
-            Text(
-              '10:30 AM',
-              style: TextStyle(
-                fontSize: 12.0,
-                color: Theme.of(context).colorScheme.primary,
+              const SizedBox(width: 16.0),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Nome do Cliente',
+                      style: TextStyle(
+                        fontSize: 16.0,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 4.0),
+                    Text(
+                      'Última mensagem enviada pelo cliente...',
+                      style: TextStyle(
+                        fontSize: 14.0,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+              const SizedBox(width: 16.0),
+              Text(
+                '10:30 AM',
+                style: TextStyle(
+                  fontSize: 12.0,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-    ),
-);
-
+    );
   }
 }
