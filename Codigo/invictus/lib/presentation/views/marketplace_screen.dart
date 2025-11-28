@@ -198,7 +198,6 @@ class _ProfissionalCard extends StatelessWidget {
       final textColor = Theme.of(context).colorScheme.onSurface;
       final secondColor = Theme.of(context).colorScheme.primary;
       final surfacePrimary = Theme.of(context).colorScheme.surfaceContainerLowest;
-      final otherColor = Theme.of(context).colorScheme.scrim;
     return Container(
     decoration: BoxDecoration(
       color: cardColor,
