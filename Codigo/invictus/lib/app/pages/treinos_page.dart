@@ -25,10 +25,6 @@ class _TreinosPageState extends State<TreinosPage> {
     super.initState();
   }
 
-  void _handleExerciseStatusChanged(int index, ExerciseStatus newStatus) {
-    setState(() {});
-  }
-
   void _showWorkoutSelectorSheet(
     BuildContext context,
     FichasViewModel viewModel,
@@ -130,7 +126,7 @@ class _TreinosPageState extends State<TreinosPage> {
                           ),
                           trailing: trailingWidget,
                           onTap: () async {
-                            viewModel.selectWorkout(workout);
+                            await viewModel.selectWorkout(workout);
                             Navigator.of(context).pop();
                           },
                         );
@@ -202,6 +198,12 @@ class _TreinosPageState extends State<TreinosPage> {
     bool isDaily = workoutViewModel.isDailyLogMode;
     final theme = Theme.of(context);
 
+    @override
+    void initState() {
+      super.initState();
+      workoutViewModel.calculateDurationLeft();
+    }
+
     Widget appBarTitle = GestureDetector(
       onTap: () {
         !isExecution
@@ -232,7 +234,9 @@ class _TreinosPageState extends State<TreinosPage> {
       ),
     );
 
-    final int estimatedDuration = 60;
+    final int estimatedDuration = workoutViewModel
+        .currentWorkoutExercises
+        .fold(0, (sum, item) => sum + (item.sets * 3));
 
     return Scaffold(
       appBar: AppBar(
@@ -248,7 +252,7 @@ class _TreinosPageState extends State<TreinosPage> {
             // Existing content
             _TrainingTracker(
               title: workoutViewModel.selectedWorkout.name,
-              duration: 45,
+              duration: estimatedDuration,
               isTraining: isExecution,
               onStartTraining: () {
                 final bool success = workoutViewModel.toggleExecutionMode();
@@ -450,7 +454,9 @@ class _TrainingProgressState extends State<_TrainingProgress> {
     final double progressValue = widget.totalSteps == 0
         ? 0
         : widget.currentStep / widget.totalSteps;
-    final int timeRemaining = (widget.totalDuration * (progressValue)).round();
+    
+    final workoutViewModel = context.watch<FichasViewModel>();
+
     return PreferredSize(
       preferredSize: const Size.fromHeight(56.0),
       child: Padding(
@@ -494,7 +500,8 @@ class _TrainingProgressState extends State<_TrainingProgress> {
               children: [
                 Expanded(
                   child: Text(
-                    '$timeRemaining min restantes',
+                    workoutViewModel.estimatedDurationLeft > 0 
+                      ? '${workoutViewModel.estimatedDurationLeft} min restantes' : 'Treino completo!',
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
