@@ -12,7 +12,7 @@ class FirestoreService {
 
   Future<List<WorkoutModel>> getUserWorkouts(String userId) async {
     try {
-      final userRef = _db.collection('users').doc(userId);
+      final userRef = _db.collection('usuarios').doc(userId);
 
       final snapshot = await _db
           .collection('workouts')
@@ -108,8 +108,8 @@ class FirestoreService {
     try {
       final newWorkoutMap = {
         'name': name,
-        'user_id': _db.collection('users').doc(userId),
-        'creator_id': _db.collection('users').doc(creatorId),
+        'user_id': _db.collection('usuarios').doc(userId),
+        'creator_id': _db.collection('usuarios').doc(creatorId),
         'created_at': FieldValue.serverTimestamp(),
       };
 
@@ -344,7 +344,7 @@ class FirestoreService {
 
   Future<List<DietModel>> getUserDiets(String userId) async {
     try {
-      final userRef = _db.collection('users').doc(userId);
+      final userRef = _db.collection('usuarios').doc(userId);
 
       final snapshot = await _db
           .collection('diets')
@@ -377,8 +377,8 @@ class FirestoreService {
     try {
       final newDietMap = {
         'name': name,
-        'user_id': _db.collection('users').doc(userId),
-        'creator_id': _db.collection('users').doc(creatorId),
+        'user_id': _db.collection('usuarios').doc(userId),
+        'creator_id': _db.collection('usuarios').doc(creatorId),
         'created_at': FieldValue.serverTimestamp(),
       };
 

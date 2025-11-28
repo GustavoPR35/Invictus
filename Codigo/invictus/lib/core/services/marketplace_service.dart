@@ -458,8 +458,8 @@ class MarketplaceService {
     // Salvar como DocumentReference para manter consistência com o padrão do Firebase
     final workoutData = {
       'name': workoutName,
-      'user_id': _db.collection('users').doc(clientId),
-      'creator_id': _db.collection('users').doc(professionalId),
+      'user_id': _db.collection('usuarios').doc(clientId),
+      'creator_id': _db.collection('usuarios').doc(professionalId),
       'created_at': FieldValue.serverTimestamp(),
     };
 
@@ -487,8 +487,8 @@ class MarketplaceService {
     // Salvar como DocumentReference para manter consistência com o padrão do Firebase
     final dietData = {
       'name': dietName,
-      'user_id': _db.collection('users').doc(clientId),
-      'creator_id': _db.collection('users').doc(professionalId),
+      'user_id': _db.collection('usuarios').doc(clientId),
+      'creator_id': _db.collection('usuarios').doc(professionalId),
       'created_at': FieldValue.serverTimestamp(),
     };
 
