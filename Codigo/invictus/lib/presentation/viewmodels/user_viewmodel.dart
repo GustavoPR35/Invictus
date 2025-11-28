@@ -276,10 +276,10 @@ class UserViewModel extends ChangeNotifier {
     return _streakMap[dateKey] ?? StreakType.none;
   }
 
-  Future<void> loadUserData() async {
+  Future<void> loadUserData({String? targetUid}) async {
     _isLoading = true;
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) {
+    final uid = targetUid ?? FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) {
       _isLoading = false;
       notifyListeners();
       return;
@@ -287,7 +287,7 @@ class UserViewModel extends ChangeNotifier {
     try {
       final docSnap = await FirebaseFirestore.instance
           .collection('usuarios')
-          .doc(user.uid)
+          .doc(uid)
           .get();
 
       if (docSnap.exists) {
@@ -306,6 +306,7 @@ class UserViewModel extends ChangeNotifier {
   Future<void> clearUserData() async {
     try {
       _user = null;
+      _streakMap = {};
       notifyListeners();
     } catch (e) {
       print("Erro ao fazer logout: $e");
@@ -315,6 +316,7 @@ class UserViewModel extends ChangeNotifier {
   Future<void> signOut() async {
     try {
       await FirebaseAuth.instance.signOut();
+      await clearUserData();
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('rememberMe');
       _user = null;

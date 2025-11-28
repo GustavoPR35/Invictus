@@ -69,6 +69,14 @@ class MarketplaceViewModel with ChangeNotifier {
   // Alias para compatibilidade com telas
   Map<String, dynamic>? get professionalStats => _stats;
 
+  void clearData() {
+    _searchQuery = '';
+    _myClients = [];
+    _myAds = [];
+    _myContracts = [];
+    _allAds = [];
+  }
+
   // Categorias disponíveis
   static const List<String> availableCategories = [
     'Emagrecimento',

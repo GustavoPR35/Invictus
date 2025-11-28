@@ -27,6 +27,16 @@ class OnboardingViewModel extends ChangeNotifier {
   String get atividadeFavorita => _atividadeFavorita;
   bool get isLoading => _isLoading;
 
+  void clearData() {
+    setAltura(0);
+    setAtividadeFavorita('');
+    setDiasAtividade({});
+    setObjetivo('');
+    setPeso(0.0);
+    setPronome('');
+    setSexo('');
+  }
+
   void setObjetivo(String? objetivo) {
     if (objetivo != null) {
       _objetivoFitness = objetivo;

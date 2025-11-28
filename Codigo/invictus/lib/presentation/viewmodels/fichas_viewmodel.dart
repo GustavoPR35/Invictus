@@ -30,7 +30,7 @@ class FichasViewModel with ChangeNotifier {
   bool _isExecutionMode = false;
   bool get isExecutionMode => _isExecutionMode;
 
-  final Set<String> _completedExercisesInSession = {};
+  Set<String> _completedExercisesInSession = {};
   bool isExerciseCompleted(String exerciseId) =>
       _completedExercisesInSession.contains(exerciseId);
 
@@ -53,11 +53,21 @@ class FichasViewModel with ChangeNotifier {
 
   int estimatedDurationLeft = 0;
 
+  void clearData() {
+    currentWorkoutInSession = '';
+    _completedExercisesInSession = {};
+    _selectedWorkout = WorkoutModel.defaultWorkout();
+    _userWorkouts = [WorkoutModel.defaultWorkout()];
+    _currentWorkoutExercises = [];
+    _plannedWorkoutExercises = [];
+  }
+
   void calculateDurationLeft() {
     // Exercícios que não estão em _completedExercisesInSession
     List<WorkoutExerciseModel> remainingExercises = currentWorkoutExercises
-        .where((exercise) =>
-            !_completedExercisesInSession.contains(exercise.id))
+        .where(
+          (exercise) => !_completedExercisesInSession.contains(exercise.id),
+        )
         .toList();
     estimatedDurationLeft = remainingExercises.fold(
       0,
@@ -242,6 +252,7 @@ class FichasViewModel with ChangeNotifier {
     }
     notifyListeners();
     calculateDurationLeft();
+    _completedExercisesInSession.clear();
     notifyListeners();
   }
 

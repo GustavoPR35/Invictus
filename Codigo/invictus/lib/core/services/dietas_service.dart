@@ -109,6 +109,7 @@ class DietasService {
   Future<List<DietModel>> getUserDiets(String userId) async {
     try {
       final userRef = _db.collection('usuarios').doc(userId);
+      print(userRef);
 
       final snapshot = await _db
           .collection('diets')

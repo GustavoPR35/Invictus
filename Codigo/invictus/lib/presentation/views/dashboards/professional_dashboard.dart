@@ -160,6 +160,7 @@ class _ActionsSection extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            spacing: 4.0,
             children: [
               _ActionsSectionItem(
                 action: 'Clientes',
