@@ -7,6 +7,7 @@ class ExerciseList extends StatelessWidget {
   final List<WorkoutExerciseModel> exercises;
   final String title;
   final bool isTrainingMode;
+  final bool isDashboard;
   final VoidCallback? onAddExercise;
   final Function(WorkoutExerciseModel)? onItemDetails;
   final Function(WorkoutExerciseModel)? onItemEdit;
@@ -23,6 +24,7 @@ class ExerciseList extends StatelessWidget {
     this.onItemEdit,
     this.onItemRemove,
     this.onStatusChanged,
+    this.isDashboard = false,
   });
 
   @override
@@ -80,7 +82,7 @@ class ExerciseList extends StatelessWidget {
                     ),
                   ],
                 ),
-                !isTrainingMode ? IconButton(
+                !isTrainingMode && !isDashboard ? IconButton(
                   onPressed: () async {
                     await fichasViewModel.openExerciseSelector(context);
                     await fichasViewModel.fetchWorkoutExercises(
@@ -111,6 +113,7 @@ class ExerciseList extends StatelessWidget {
                 onRemove: () => onItemRemove?.call(exercise),
                 onDetails: () => onItemDetails?.call(exercise),
                 onStatusChanged: onStatusChanged,
+                isDashboard: isDashboard,
               );
             },
           ),
@@ -128,6 +131,7 @@ class _ExerciseListItem extends StatelessWidget {
   final VoidCallback? onDetails;
   final VoidCallback? onEdit;
   final VoidCallback? onRemove;
+  final bool isDashboard;
   final Function(WorkoutExerciseModel, ExerciseStatus)? onStatusChanged;
 
   const _ExerciseListItem({
@@ -139,6 +143,7 @@ class _ExerciseListItem extends StatelessWidget {
     this.onStatusChanged,
     this.onEdit,
     this.onRemove,
+    this.isDashboard = false,
   });
 
   @override
@@ -241,7 +246,7 @@ class _ExerciseListItem extends StatelessWidget {
               ),
             ),
             // Right button - Click to toggle completed
-            exerciseMenu,
+            !isDashboard ? exerciseMenu : SizedBox.shrink(),
           ],
         ),
       ),

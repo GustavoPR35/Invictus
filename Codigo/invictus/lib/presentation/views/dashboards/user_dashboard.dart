@@ -400,6 +400,7 @@ class _UserDashboardState extends State<UserDashboard> {
                 },
                 // Para a Home, talvez você não queira permitir edição/status
                 onStatusChanged: null,
+                isDashboard: true,
               ),
             ],
           ),

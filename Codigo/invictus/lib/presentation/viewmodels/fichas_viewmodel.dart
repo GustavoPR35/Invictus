@@ -211,7 +211,7 @@ class FichasViewModel with ChangeNotifier {
       );
       _currentWorkoutExercises = planExercises.map((exercise) {
         if (completedIds.contains(exercise.id)) {
-          _completedExercisesInSession.add(exercise.id!);
+          _completedExercisesInSession.add(exercise.id);
           return exercise.copyWith(status: ExerciseStatus.completed);
         }
         return exercise;
