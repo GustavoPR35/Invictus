@@ -271,12 +271,16 @@ class _TreinosPageState extends State<TreinosPage> {
                     ),
                   );
                 }
+                workoutViewModel.setCurrentWorkoutInSession(workoutViewModel.selectedWorkout.id);
               },
             ),
             if (!isDaily)
               _TrainingProgress(
                 totalDuration: estimatedDuration,
-                currentStep: workoutViewModel.completedExercisesCount,
+                currentStep: workoutViewModel.selectedWorkout.id
+                 == workoutViewModel.currentWorkoutInSession 
+                 ? workoutViewModel.completedExercisesCount 
+                 : 0,
                 totalSteps: workoutViewModel.totalExercisesCount,
               ),
             SizedBox(

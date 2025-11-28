@@ -19,6 +19,7 @@ class FichasViewModel with ChangeNotifier {
 
   int get completedExercisesCount => _completedExercisesInSession.length;
   int get totalExercisesCount => currentWorkoutExercises.length;
+  String currentWorkoutInSession = '';
 
   bool _isLoading = true;
   bool get isLoading => _isLoading;
@@ -62,6 +63,11 @@ class FichasViewModel with ChangeNotifier {
       0,
       (sum, item) => sum + (item.sets * 3),
     );
+  }
+
+  void setCurrentWorkoutInSession(String workoutId) {
+    currentWorkoutInSession = workoutId;
+    notifyListeners();
   }
 
   double get progressPercentage {
