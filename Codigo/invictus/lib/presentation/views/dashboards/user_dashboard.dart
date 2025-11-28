@@ -99,7 +99,7 @@ class _UserDashboardState extends State<UserDashboard> {
     );
   }
 
-  Widget _buildNearbyGymsSection(
+Widget _buildNearbyGymsSection(
     BuildContext context,
     LocationViewModel viewModel,
   ) {
@@ -112,12 +112,14 @@ class _UserDashboardState extends State<UserDashboard> {
     return _buildPermissionButton(context, viewModel);
   }
 
-  Widget _buildPermissionButton(
+Widget _buildPermissionButton(
     BuildContext context,
     LocationViewModel viewModel,
   ) {
     final theme = Theme.of(context);
     return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.symmetric(horizontal: 16.0),
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerLowest,
@@ -184,7 +186,7 @@ class _UserDashboardState extends State<UserDashboard> {
     );
   }
 
-  Widget _buildGymList(BuildContext context, List<PlaceModel> gyms) {
+Widget _buildGymList(BuildContext context, List<PlaceModel> gyms) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -286,7 +288,7 @@ class _UserDashboardState extends State<UserDashboard> {
     return SingleChildScrollView(
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(20.0),
+          padding: const EdgeInsets.all(0.0),
           child: Column(
             children: [
               // 1. Cabeçalho de Saudação
@@ -302,7 +304,7 @@ class _UserDashboardState extends State<UserDashboard> {
                       Text(
                         "Olá, ${userViewModel.user?.nome ?? 'Usuário'}.",
                         style: TextStyle(
-                          fontSize: 24.0,
+                          fontSize: 28.0,
                           color: greetingsFontColor,
                           letterSpacing: 2.0,
                           fontWeight: FontWeight.bold,
@@ -311,8 +313,7 @@ class _UserDashboardState extends State<UserDashboard> {
                       CircleAvatar(
                         radius: 20,
                         backgroundImage: NetworkImage(
-                          userViewModel.user?.profilePicUrl ??
-                              UserModel.DEFAULT_PROFILE_URL,
+                          userViewModel.user?.profilePicUrl ?? '',
                         ),
                       ),
                     ],
@@ -326,6 +327,8 @@ class _UserDashboardState extends State<UserDashboard> {
               ClipRRect(
                 borderRadius: BorderRadius.circular(20.0),
                 child: Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.symmetric(horizontal: 16.0),
                   padding: const EdgeInsets.all(16.0),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12.0),
@@ -378,7 +381,7 @@ class _UserDashboardState extends State<UserDashboard> {
                 ),
               ),
 
-              const SizedBox(height: 8.0),
+              const SizedBox(height: 16.0),
 
               // 3. Academias Próximas
               _buildNearbyGymsSection(context, locationViewModel),
