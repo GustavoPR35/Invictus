@@ -99,7 +99,7 @@ class _UserDashboardState extends State<UserDashboard> {
     );
   }
 
-Widget _buildNearbyGymsSection(
+  Widget _buildNearbyGymsSection(
     BuildContext context,
     LocationViewModel viewModel,
   ) {
@@ -112,7 +112,7 @@ Widget _buildNearbyGymsSection(
     return _buildPermissionButton(context, viewModel);
   }
 
-Widget _buildPermissionButton(
+  Widget _buildPermissionButton(
     BuildContext context,
     LocationViewModel viewModel,
   ) {
@@ -186,7 +186,7 @@ Widget _buildPermissionButton(
     );
   }
 
-Widget _buildGymList(BuildContext context, List<PlaceModel> gyms) {
+  Widget _buildGymList(BuildContext context, List<PlaceModel> gyms) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -283,7 +283,9 @@ Widget _buildGymList(BuildContext context, List<PlaceModel> gyms) {
       super.initState();
       dietasViewModel.selectDiet(dietasViewModel.selectedDiet);
     }
-    final List<MealLogItem> plannedMealItems = dietasViewModel.getPlannedItemsForCategory(dietasViewModel.currentMealCategoryKey);
+
+    final List<MealLogItem> plannedMealItems = dietasViewModel
+        .getPlannedItemsForCategory(dietasViewModel.currentMealCategoryKey);
 
     return SingleChildScrollView(
       child: SafeArea(
@@ -301,15 +303,20 @@ Widget _buildGymList(BuildContext context, List<PlaceModel> gyms) {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        "Olá, ${userViewModel.user?.nome ?? 'Usuário'}.",
-                        style: TextStyle(
-                          fontSize: 28.0,
-                          color: greetingsFontColor,
-                          letterSpacing: 2.0,
-                          fontWeight: FontWeight.bold,
+                      Expanded(
+                        child: Text(
+                          "Olá, ${userViewModel.user?.nome ?? 'Usuário'}.",
+                          style: TextStyle(
+                            fontSize: 28.0,
+                            color: greetingsFontColor,
+                            letterSpacing: 2.0,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
+                      const SizedBox(width: 16),
                       CircleAvatar(
                         radius: 20,
                         backgroundImage: NetworkImage(
