@@ -23,11 +23,6 @@ class AuthWrapper extends StatelessWidget {
           return const LoadingScreen();
         }
         if (!authSnapshot.hasData) {
-          if (userViewModel.user != null) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              userViewModel.clearUserData();
-            });
-          }
           return const LoginScreen();
         }
         // --- USUÁRIO LOGADO ---

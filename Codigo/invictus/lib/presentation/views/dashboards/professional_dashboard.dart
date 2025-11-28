@@ -157,6 +157,7 @@ class _ActionsSection extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            spacing: 4.0,
             children: [
               _ActionsSectionItem(
                 action: 'Clientes',
@@ -409,7 +410,7 @@ class _ChatSectionItemState extends State<_ChatSectionItem> {
               CircleAvatar(
                 radius: 24,
                 backgroundImage: NetworkImage(
-                  'https://via.placeholder.com/150',
+                  'https://thispersondoesnotexist.com/',
                 ),
               ),
               const SizedBox(width: 16.0),

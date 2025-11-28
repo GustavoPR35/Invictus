@@ -276,10 +276,10 @@ class UserViewModel extends ChangeNotifier {
     return _streakMap[dateKey] ?? StreakType.none;
   }
 
-  Future<void> loadUserData() async {
+  Future<void> loadUserData({String? targetUid}) async {
     _isLoading = true;
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) {
+    final uid = targetUid ?? FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) {
       _isLoading = false;
       notifyListeners();
       return;
@@ -287,7 +287,7 @@ class UserViewModel extends ChangeNotifier {
     try {
       final docSnap = await FirebaseFirestore.instance
           .collection('usuarios')
-          .doc(user.uid)
+          .doc(uid)
           .get();
 
       if (docSnap.exists) {
