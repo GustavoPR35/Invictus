@@ -1,4 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:invictus/core/enums/user_role.dart';
+
+const String DEFAULT_PROFILE_URL =
+    "https://firebasestorage.googleapis.com/v0/b/invictus-app-ti4.firebasestorage.app/o/placeholders%2Fdefault_avatar.png?alt=media&token=9374ee50-b366-4e91-a38f-cb443e08bc57";
 
 class UserModel {
   final String uid;
@@ -13,14 +17,17 @@ class UserModel {
   final String? atividadeFavorita;
   final bool onboardingComplete;
   final DateTime? dataNasc;
+  final double? tmb;
+  final int? metaCalorica;
   final DateTime? dataCriacao;
-  final String? profilePicUrl;
+  final String profilePicUrl;
+  final UserRole role;
 
   UserModel({
     required this.uid,
     required this.email,
     required this.nome,
-    required this.onboardingComplete,
+    this.onboardingComplete = false,
     this.objetivo,
     this.peso,
     this.altura,
@@ -29,9 +36,20 @@ class UserModel {
     this.diasAtividade,
     this.atividadeFavorita,
     this.dataNasc,
+    this.tmb,
+    this.metaCalorica,
     this.dataCriacao,
-    this.profilePicUrl,
+    this.profilePicUrl = DEFAULT_PROFILE_URL,
+    this.role = UserRole.common,
   });
+
+  bool get isProfessional => role != UserRole.common;
+
+  bool get isPersonalTrainer =>
+      role == UserRole.personal || role == UserRole.all;
+
+  bool get isNutritionist =>
+      role == UserRole.nutritionist || role == UserRole.all;
 
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
@@ -47,8 +65,13 @@ class UserModel {
       'atividadeFavorita': atividadeFavorita,
       'onboardingComplete': onboardingComplete,
       'dataNasc': dataNasc,
-      'dataCriacao': dataCriacao,
+      'tmb': tmb,
+      'metaCalorica': metaCalorica,
+      'dataCriacao': dataCriacao != null
+          ? Timestamp.fromDate(dataCriacao!)
+          : FieldValue.serverTimestamp(),
       'profilePicUrl': profilePicUrl,
+      'role': role.id,
     };
   }
 
@@ -78,8 +101,11 @@ class UserModel {
       atividadeFavorita: map['atividadeFavorita'] as String?,
       onboardingComplete: map['onboardingComplete'] as bool? ?? false,
       dataNasc: dataNasc,
+      tmb: (map['tmb'] as num?)?.toDouble(),
+      metaCalorica: (map['metaCalorica'] as num?)?.toInt(),
       dataCriacao: dataCriacao,
-      profilePicUrl: map['profilePicUrl'] as String?,
+      profilePicUrl: map['profilePicUrl'] as String,
+      role: UserRole.fromId(map['role'] ?? 0),
     );
   }
 
@@ -96,8 +122,11 @@ class UserModel {
     String? atividadeFavorita,
     bool? onboardingComplete,
     DateTime? dataNasc,
+    double? tmb,
+    int? metaCalorica,
     DateTime? dataCriacao,
     String? profilePicUrl,
+    UserRole? role,
   }) {
     return UserModel(
       uid: uid ?? this.uid,
@@ -112,8 +141,11 @@ class UserModel {
       atividadeFavorita: atividadeFavorita ?? this.atividadeFavorita,
       onboardingComplete: onboardingComplete ?? this.onboardingComplete,
       dataNasc: dataNasc ?? this.dataNasc,
+      tmb: tmb ?? this.tmb,
+      metaCalorica: metaCalorica ?? this.metaCalorica,
       dataCriacao: dataCriacao ?? this.dataCriacao,
       profilePicUrl: profilePicUrl ?? this.profilePicUrl,
+      role: role ?? this.role,
     );
   }
 
@@ -133,7 +165,8 @@ class UserModel {
       onboardingComplete: $onboardingComplete,
       dataNasc: $dataNasc,
       dataCriacao: $dataCriacao,
-      profilePicUrl: $profilePicUrl
+      profilePicUrl: $profilePicUrl,
+      role: $role
     )''';
   }
 }

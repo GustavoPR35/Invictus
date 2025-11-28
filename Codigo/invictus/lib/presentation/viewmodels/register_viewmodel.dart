@@ -1,32 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-
-const String DEFAULT_PROFILE_URL =
-    "https://firebasestorage.googleapis.com/v0/b/invictus-app-ti4.firebasestorage.app/o/placeholders%2Fdefault_avatar.png?alt=media&token=9374ee50-b366-4e91-a38f-cb443e08bc57";
-
-class Email {
-  String username;
-  String domain;
-  Email(this.username, this.domain);
-
-  bool validDomain() {
-    switch (domain) {
-      case "gmail.com":
-        return true;
-      case "outlook.com":
-        return true;
-      case "hotmail.com":
-        return true;
-      default:
-        return false;
-    }
-  }
-
-  String toString() {
-    return "$username@$domain";
-  }
-}
+import 'package:invictus/core/models/user_model.dart';
+import 'package:invictus/core/utils/email.dart';
 
 class RegisterViewModel extends ChangeNotifier {
   String _nome = '';
@@ -41,12 +17,18 @@ class RegisterViewModel extends ChangeNotifier {
   void setEmail(String email) => _email = email;
   void setSenha(String senha) => _senha = senha;
   void setData(DateTime data) => _data = data;
+  void clearData() {
+    setNome('');
+    setEmail('');
+    setSenha('');
+    setData(DateTime.now());
+  }
 
   Future<bool> register() async {
     _isLoading = true;
+    _errorMessage = '';
     notifyListeners();
     try {
-      _isLoading = false;
       List<String> partes = _email.split("@");
       if (partes.length != 2) {
         throw FirebaseAuthException(code: 'invalid-email');
@@ -60,33 +42,21 @@ class RegisterViewModel extends ChangeNotifier {
             email: email.toString(),
             password: _senha,
           );
-      const bool registrationSuccessful = true;
       User? user = userCredential.user;
       if (user != null) {
+        UserModel newUser = UserModel(
+          uid: user.uid,
+          email: _email,
+          nome: _nome,
+          dataNasc: _data,
+        );
         await FirebaseFirestore.instance
             .collection('usuarios')
             .doc(user.uid)
-            .set({
-              'uid': user.uid,
-              'email': email.toString(),
-              'nome': _nome,
-              'objetivo': null,
-              'peso': null,
-              'altura': null,
-              'pronome': null,
-              'sexo': null,
-              'diasAtividade': null,
-              'atividadeFavorita': null,
-              'onboardingComplete': false,
-              'dataNasc': _data,
-              'dataCriacao': FieldValue.serverTimestamp(),
-              'profilePicUrl': DEFAULT_PROFILE_URL,
-            });
+            .set(newUser.toMap());
       }
-      notifyListeners();
-      return registrationSuccessful;
+      return true;
     } on FirebaseAuthException catch (e) {
-      _isLoading = false;
       switch (e.code) {
         case 'weak-password':
           _errorMessage = "A senha é muito fraca. Tente uma mais forte.";
@@ -97,8 +67,10 @@ class RegisterViewModel extends ChangeNotifier {
         default:
           _errorMessage = "Ocorreu um erro. Tente novamente.";
       }
-      notifyListeners();
       return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
   }
 }

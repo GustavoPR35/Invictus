@@ -10,6 +10,11 @@ class LoginViewModel extends ChangeNotifier {
   String _senhaDigitada = "";
   bool _isLoading = false;
   bool get isLoading => _isLoading;
+  void clearData() {
+    setEmail("");
+    setSenha("");
+  }
+
   void setEmail(String email) {
     _emailDigitado = email;
   }

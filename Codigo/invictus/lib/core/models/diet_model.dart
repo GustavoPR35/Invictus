@@ -26,10 +26,10 @@ class DietModel extends SelectableItem {
   Map<String, dynamic> toMap() {
     return {
       'id': id,
-      'userId': userId,
-      'creatorId': creatorId,
+      'user_id': userId,
+      'creator_id': creatorId,
       'name': name,
-      'createdAt': createdAt,
+      'created_at': createdAt,
       'meal_items': {for (var item in mealItems) item.id: item.toMap()},
     };
   }

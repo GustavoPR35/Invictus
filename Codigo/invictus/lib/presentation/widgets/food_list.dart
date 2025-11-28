@@ -3,17 +3,25 @@ import 'package:invictus/core/models/meal_log_item.dart';
 
 class FoodList extends StatelessWidget {
   final List<MealLogItem> foods;
+  final List<MealLogItem> consumedItems;
   final String title;
   final VoidCallback? onAddFood;
   final bool isPlanMode;
   final Function(MealLogItem)? onItemConsumed;
+  final Function(MealLogItem)? onItemEdit;
+  final Function(MealLogItem)? onItemRemove;
+  final bool isDashboard;
   const FoodList({
     super.key,
     required this.foods,
+    this.consumedItems = const [],
     this.title = 'Alimentos',
     this.onAddFood,
     this.isPlanMode = false,
     this.onItemConsumed,
+    this.onItemEdit,
+    this.onItemRemove,
+    this.isDashboard = false,
   });
 
   @override
@@ -112,12 +120,19 @@ class FoodList extends StatelessWidget {
                   itemCount: foods.length,
                   itemBuilder: (context, index) {
                     final food = foods[index];
+                    final bool isConsumed = consumedItems.any(
+                      (loggedItem) =>
+                          loggedItem.foodRef.id == food.foodRef.id &&
+                          loggedItem.mealCategory == food.mealCategory,
+                    );
                     return _FoodListItem(
                       food: food,
                       isPlanMode: isPlanMode,
-                      onConsume: () {
-                        onItemConsumed?.call(food);
-                      },
+                      isConsumed: isConsumed,
+                      onConsume: () => onItemConsumed?.call(food),
+                      onEdit: () => onItemEdit?.call(food),
+                      onRemove: () => onItemRemove?.call(food),
+                      isDashboard: isDashboard,
                     );
                   },
                 ),
@@ -130,20 +145,65 @@ class FoodList extends StatelessWidget {
 class _FoodListItem extends StatelessWidget {
   final MealLogItem food;
   final bool isPlanMode;
+  final bool isConsumed;
   final VoidCallback? onConsume;
+  final VoidCallback? onEdit;
+  final VoidCallback? onRemove;
+  final bool isDashboard;
   const _FoodListItem({
     required this.food,
     this.isPlanMode = false,
+    this.isConsumed = false,
     this.onConsume,
+    this.onEdit,
+    this.onRemove,
+    this.isDashboard = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    Widget mealMenu = PopupMenuButton<String>(
+      icon: Icon(Icons.more_vert, color: Colors.grey[600]),
+      color: Theme.of(context).colorScheme.surface,
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+      onSelected: (value) {
+        if (value == 'edit') {
+          onEdit?.call();
+          if (isConsumed) {
+            onConsume?.call();
+          }
+        } else if (value == 'remove') {
+          onRemove?.call();
+        }
+      },
+      itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+        PopupMenuItem<String>(
+          value: 'edit',
+          child: Row(
+            children: [
+              Icon(Icons.edit_outlined, size: 20),
+              SizedBox(width: 10),
+              Text('Editar'),
+            ],
+          ),
+        ),
+        PopupMenuItem<String>(
+          value: 'remove',
+          child: Row(
+            children: [
+              Icon(Icons.delete_outline, color: Colors.red, size: 20),
+              SizedBox(width: 10),
+              Text('Remover', style: TextStyle(color: Colors.red)),
+            ],
+          ),
+        ),
+      ],
+    );
     return Container(
       padding: const EdgeInsets.all(16.0),
       child: Row(
         children: [
-          // Food icon
           Container(
             padding: const EdgeInsets.all(10.0),
             decoration: BoxDecoration(
@@ -169,7 +229,7 @@ class _FoodListItem extends StatelessWidget {
                 Row(
                   children: [
                     Text(
-                      "${food.grams}g - ${food.calories}kcal",
+                      "${food.grams}g - ${food.calories.toStringAsFixed(1)}kcal",
                       style: TextStyle(fontSize: 14, color: Colors.grey[600]),
                     ),
                   ],
@@ -180,21 +240,23 @@ class _FoodListItem extends StatelessWidget {
           if (isPlanMode)
             IconButton(
               onPressed: onConsume,
-              icon: Icon(Icons.check_circle_outline, color: Colors.green),
+              icon: isConsumed
+                  ? Icon(
+                      Icons.remove_circle,
+                      color: const Color.fromARGB(255, 212, 40, 28),
+                    )
+                  : Icon(Icons.check_circle, color: Colors.green),
+              tooltip: isConsumed
+                  ? "Desmarcar consumo"
+                  : "Marcar como consumido",
             ),
-          IconButton(
-            onPressed: () {
-              _showFoodOptions(context, food);
-            },
-            icon: Icon(Icons.more_vert, color: Colors.grey[600]),
-          ),
+          !isDashboard ? mealMenu : SizedBox.shrink(),
         ],
       ),
     );
   }
 
   Color _getFoodColor(String foodName) {
-    // Simple color assignment based on food name
     final colors = [
       Colors.orange,
       Colors.green,
@@ -207,8 +269,6 @@ class _FoodListItem extends StatelessWidget {
     ];
     return colors[foodName.hashCode % colors.length];
   }
-
-  void _showFoodOptions(BuildContext context, MealLogItem food) {}
 }
 
 Icon iconSwitch(String title) {

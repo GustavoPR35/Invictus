@@ -1,6 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:invictus/core/models/diet_model.dart';
-import 'package:invictus/core/models/exercise.dart';
 import 'package:invictus/core/models/exercise_model.dart';
 import 'package:invictus/core/models/food_model.dart';
 import 'package:invictus/core/models/meal_log_item.dart';
@@ -13,7 +12,7 @@ class FirestoreService {
 
   Future<List<WorkoutModel>> getUserWorkouts(String userId) async {
     try {
-      final userRef = _db.collection('users').doc(userId);
+      final userRef = _db.collection('usuarios').doc(userId);
 
       final snapshot = await _db
           .collection('workouts')
@@ -82,6 +81,25 @@ class FirestoreService {
     }
   }
 
+  Future<void> updateWorkout(String workoutId, String newName) async {
+    try {
+      await _db.collection('workouts').doc(workoutId).update({'name': newName});
+    } catch (e) {
+      print('Erro ao atualizar nome da ficha: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> removeWorkout(String workoutId) async {
+    try {
+      await _db.collection('workouts').doc(workoutId).delete();
+      await _removeDietSubcollection(workoutId);
+    } catch (e) {
+      print('Erro ao remover ficha: $e');
+      rethrow;
+    }
+  }
+
   Future<WorkoutModel> createWorkout({
     required String name,
     required String userId,
@@ -90,8 +108,8 @@ class FirestoreService {
     try {
       final newWorkoutMap = {
         'name': name,
-        'user_id': _db.collection('users').doc(userId),
-        'creator_id': _db.collection('users').doc(creatorId),
+        'user_id': _db.collection('usuarios').doc(userId),
+        'creator_id': _db.collection('usuarios').doc(creatorId),
         'created_at': FieldValue.serverTimestamp(),
       };
 
@@ -120,7 +138,7 @@ class FirestoreService {
       String exerciseName = 'Exercício'; // Nome padrão caso falhe
       try {
         final nameDoc = await _db
-            .collection('exercises_en')
+            .collection('exercises_pt')
             .doc(exercise.exerciseId)
             .get();
 
@@ -135,11 +153,11 @@ class FirestoreService {
       // 2. CRIAR O OBJETO COMPLETO COM O NOME
       // Nós usamos o 'copyWith' corrigido para criar uma nova instância
       // com os dados originais + o nome que acabamos de buscar.
-      final completeExercise = exercise.copyWith(name: exerciseName);
+      final completeExercise = exercise.copyWith(title: exerciseName);
 
       // 3. PREPARAR AS REFERÊNCIAS
       final workoutRef = _db.collection('workouts').doc(workoutId);
-      
+
       // Se exercise.id for nulo, doc() gera um ID.
       // Se não for nulo, ele usa o ID existente (bom para atualizações).
       final exerciseRef = workoutRef.collection('exercises').doc(exercise.id);
@@ -152,7 +170,7 @@ class FirestoreService {
       await exerciseRef.set(exerciseMap);
 
       // 6. RETORNAR O OBJETO COMPLETO
-      // É uma boa prática retornar o objeto final, 
+      // É uma boa prática retornar o objeto final,
       // incluindo o 'id' que pode ter sido recém-gerado.
       return completeExercise.copyWith(id: exerciseRef.id);
     } catch (e) {
@@ -163,7 +181,7 @@ class FirestoreService {
 
   Future<List<Map<String, dynamic>>> getExercicios() async {
     QuerySnapshot snapshot = await FirebaseFirestore.instance
-        .collection('exercises_en')
+        .collection('exercises_pt')
         .limit(5)
         .get();
     return snapshot.docs
@@ -171,16 +189,16 @@ class FirestoreService {
         .toList();
   }
 
-   Future<List<ExerciseModel>> searchExercises(String query) async {
+  Future<List<WorkoutExerciseModel>> searchExercises(String query) async {
     try {
       Query querySnapshot;
       String searchQuery = query.toLowerCase();
 
       if (query.isEmpty) {
-        querySnapshot = _db.collection('exercises_en').limit(20);
+        querySnapshot = _db.collection('exercises_pt').limit(20);
       } else {
         querySnapshot = _db
-            .collection('exercises_en')
+            .collection('exercises_pt')
             .where('name', isGreaterThanOrEqualTo: searchQuery)
             .where('name', isLessThanOrEqualTo: searchQuery + '\uf8ff')
             .limit(20);
@@ -189,7 +207,7 @@ class FirestoreService {
       final snapshot = await querySnapshot.get();
 
       final list = snapshot.docs.map((doc) {
-        return ExerciseModel.fromSnapshot(doc);
+        return WorkoutExerciseModel.fromSnapshot(doc);
       }).toList();
       return list;
     } catch (e) {
@@ -200,28 +218,95 @@ class FirestoreService {
     }
   }
 
-  Future<ExerciseModel> getExerciseById(String id) async {
-  try {
-    final doc = await _db.collection('exercises_en').doc(id).get();
+  Future<WorkoutExerciseModel> getExerciseById(String id) async {
+    try {
+      final doc = await _db.collection('exercises_pt').doc(id).get();
 
-    if (doc.exists) {
-      return ExerciseModel.fromSnapshot(doc);
-    } else {
-      throw Exception('Exercício com ID $id não encontrado.');
+      if (doc.exists) {
+        return WorkoutExerciseModel.fromSnapshot(doc);
+      } else {
+        throw Exception('Exercício com ID $id não encontrado.');
+      }
+    } catch (e) {
+      print('!!!!!!!!!!!!!! ERRO NO FIRESTORE SERVICE !!!!!!!!!!!!!!');
+      print('Erro ao buscar exercício pelo ID: $id');
+      print(e.toString());
+      print('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!');
+      rethrow;
     }
-  } catch (e) {
-    print('!!!!!!!!!!!!!! ERRO NO FIRESTORE SERVICE !!!!!!!!!!!!!!');
-    print('Erro ao buscar exercício pelo ID: $id');
-    print(e.toString());
-    print('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!');
-    rethrow;
   }
-}
 
+  Future<ExerciseModel> getExerciseDetailsById(String id) async {
+    try {
+      final doc = await _db.collection('exercises_pt').doc(id).get();
+
+      if (doc.exists) {
+        return ExerciseModel.fromSnapshot(doc);
+      } else {
+        throw Exception('Exercício com ID $id não encontrado.');
+      }
+    } catch (e) {
+      print('!!!!!!!!!!!!!! ERRO NO FIRESTORE SERVICE !!!!!!!!!!!!!!');
+      print('Erro ao buscar detalhes do exercício pelo ID: $id');
+      print(e.toString());
+      print('!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!');
+      rethrow;
+    }
+  }
 
   //========================= FIM FICHAS =========================//
 
   //========================= INÍCIO DIETAS =========================//
+
+  Future<void> updateDiet(String dietId, String newName) async {
+    try {
+      await _db.collection('diets').doc(dietId).update({'name': newName});
+    } catch (e) {
+      print('Erro ao atualizar nome da dieta: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> removeDiet(String dietId) async {
+    try {
+      await _db.collection('diets').doc(dietId).delete();
+      await _removeDietSubcollection(dietId);
+    } catch (e) {
+      print('Erro ao remover dieta: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> _removeDietSubcollection(String dietId) async {
+    final snapshot = await _db
+        .collection('diets')
+        .doc(dietId)
+        .collection('meal_items')
+        .get();
+    final WriteBatch batch = _db.batch();
+    for (final doc in snapshot.docs) {
+      batch.delete(doc.reference);
+    }
+    await batch.commit();
+  }
+
+  Future<void> updateMealItem(String path, Map<String, dynamic> data) async {
+    try {
+      await _db.doc(path).update(data);
+    } catch (e) {
+      print('Erro ao ATUALIZAR item: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> removeMealItem(String path) async {
+    try {
+      await _db.doc(path).delete();
+    } catch (e) {
+      print('Erro ao REMOVER item: $e');
+      rethrow;
+    }
+  }
 
   Future<List<MealLogItem>> getDailyLogItems(String userId, String date) async {
     try {
@@ -259,7 +344,7 @@ class FirestoreService {
 
   Future<List<DietModel>> getUserDiets(String userId) async {
     try {
-      final userRef = _db.collection('users').doc(userId);
+      final userRef = _db.collection('usuarios').doc(userId);
 
       final snapshot = await _db
           .collection('diets')
@@ -292,8 +377,8 @@ class FirestoreService {
     try {
       final newDietMap = {
         'name': name,
-        'user_id': _db.collection('users').doc(userId),
-        'creator_id': _db.collection('users').doc(creatorId),
+        'user_id': _db.collection('usuarios').doc(userId),
+        'creator_id': _db.collection('usuarios').doc(creatorId),
         'created_at': FieldValue.serverTimestamp(),
       };
 

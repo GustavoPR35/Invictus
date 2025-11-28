@@ -6,7 +6,6 @@ class MealLogItem {
   final DocumentReference foodRef;
   final String foodName;
   final double grams;
-
   final double calories;
   final double protein;
   final double carbs;
@@ -74,5 +73,10 @@ class MealLogItem {
       'fats': fats,
       'created_at': FieldValue.serverTimestamp(),
     };
+  }
+
+  @override
+  String toString() {
+    return "Alimento: ${foodName}, Quantidade: ${grams}g, Proteina: ${protein}g, Carbs: ${carbs}g, Fats: ${fats}g\n";
   }
 }

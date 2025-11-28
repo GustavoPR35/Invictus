@@ -9,7 +9,7 @@ class RegisterScreen extends StatefulWidget {
 
 class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
-  TextEditingController _dataController = TextEditingController();
+  final TextEditingController _dataController = TextEditingController();
 
   Future<void> _selectData(RegisterViewModel viewModel) async {
     DateTime? data = await showDatePicker(
@@ -19,7 +19,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
     if (data != null) {
       setState(() {
-        viewModel.setData(data);
+        final dateUtc = DateTime.utc(data.year, data.month, data.day, 12, 0, 0);
+        viewModel.setData(dateUtc);
         _dataController.text = data.toString().split(" ")[0];
       });
     }
@@ -29,6 +30,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        backgroundColor: Theme.of(context).colorScheme.surface,
         title: const Text("Erro no Cadastro"),
         content: Text(message),
         actions: <Widget>[

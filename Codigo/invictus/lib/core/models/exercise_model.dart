@@ -1,11 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:invictus/core/models/selectable_item.dart';
 
-class ExerciseModel extends SelectableItem{
-  final String exerciseId;
+class ExerciseModel {
+  final String id;
   final String name;
   final String gifUrl;
-
   final List<String> bodyParts;
   final List<String> targetMuscles;
   final List<String> secondaryMuscles;
@@ -13,8 +11,7 @@ class ExerciseModel extends SelectableItem{
   final List<String> instructions;
 
   ExerciseModel({
-    required String id,
-    required this.exerciseId,
+    required this.id,
     required this.name,
     required this.gifUrl,
     required this.bodyParts,
@@ -22,16 +19,14 @@ class ExerciseModel extends SelectableItem{
     required this.secondaryMuscles,
     required this.equipments,
     required this.instructions,
-  }) : super(id: id, title: name);
+  });
 
-  /// Convert Firestore -> Model
   factory ExerciseModel.fromSnapshot(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
 
     return ExerciseModel(
       id: doc.id,
-      exerciseId: data['exerciseId'] ?? '',
-      name: data['name'] ?? '',
+      name: data['name'] ?? 'no-name',
       gifUrl: data['gifUrl'] ?? '',
       bodyParts: List<String>.from(data['bodyParts'] ?? []),
       targetMuscles: List<String>.from(data['targetMuscles'] ?? []),
@@ -41,10 +36,9 @@ class ExerciseModel extends SelectableItem{
     );
   }
 
-  /// Convert Model -> Firestore
   Map<String, dynamic> toMap() {
     return {
-      'exerciseId': exerciseId,
+      'id': id,
       'name': name,
       'gifUrl': gifUrl,
       'bodyParts': bodyParts,
@@ -54,8 +48,6 @@ class ExerciseModel extends SelectableItem{
       'instructions': instructions,
     };
   }
-
-
 
   ExerciseModel copyWith({
     String? id,
@@ -70,7 +62,6 @@ class ExerciseModel extends SelectableItem{
   }) {
     return ExerciseModel(
       id: id ?? this.id,
-      exerciseId: exerciseId ?? this.exerciseId,
       name: name ?? this.name,
       gifUrl: gifUrl ?? this.gifUrl,
       bodyParts: bodyParts ?? this.bodyParts,
@@ -83,6 +74,6 @@ class ExerciseModel extends SelectableItem{
 
   @override
   String toString() {
-    return 'ExerciseModel(id: $id, exerciseId: $exerciseId, name: $name)';
+    return 'ExerciseModel(id: $id, name: $name)';
   }
 }

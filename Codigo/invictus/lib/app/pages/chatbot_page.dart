@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class ChatbotPage extends StatefulWidget {
   const ChatbotPage({super.key});
@@ -16,14 +17,11 @@ class _ChatbotPageState extends State<ChatbotPage> {
   final List<ChatMessage> _messages = [];
   bool _isLoading = false;
 
-  // API Configuration
-  // static const String _apiUrl = 'https://www.chatbase.co/api/v1/chat';
-  // static const String _apiKey = '8a4612e5-f03e-491f-8eee-d6ef09cb8fab';
-  // static const String _chatbotId = 'Ql80cN4hig7-xa295NKIv';
-  static const String _apiUrl =
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:streamGenerateContent?key=AIzaSyAo62O5q8H8SZMVhK4CNVM9U_faAIL6np4';
-  static const String _apiKey = '8a4612e5-f03e-491f-8eee-d6ef09cb8fab';
-  static const String _chatbotId = 'Ql80cN4hig7-xa295NKIv';
+  // API Configuration - usar getter para garantir que dotenv já foi carregado
+  String get _apiKey => dotenv.env['CHATBOT_API_KEY'] ?? '';
+
+  String get _apiUrl =>
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:streamGenerateContent?key=$_apiKey';
 
   @override
   void dispose() {
