@@ -139,4 +139,174 @@ class AppTheme {
     ),
     textTheme: const TextTheme(bodyLarge: TextStyle(color: AppColors.textDark)),
   );
+  static final ThemeData lightHighContrast = ThemeData(
+    brightness: Brightness.light,
+    scaffoldBackgroundColor: Colors.white, // Branco Puro
+
+    colorScheme: const ColorScheme.highContrastLight(
+      // Usamos seu azul mais escuro para máximo contraste no branco
+      primary: Color(0xFF0a1d47),
+      onPrimary: Colors.white,
+
+      secondary: Color(
+        0xFF0a1d47,
+      ), // Reduzimos cores secundárias para focar na leitura
+      onSecondary: Colors.white,
+
+      surface: Colors.white,
+      onSurface: Colors.black, // Preto puro para texto
+      // Cores de contêineres e bordas
+      surfaceContainer: Colors.white,
+      outline: Colors.black, // Cor para bordas
+      // Ajuste das suas cores semânticas para HC
+      surfaceBright: Color(
+        0xFF0a1d47,
+      ), // Topo do gradiente (agora sólido ou forte)
+      surfaceDim: Color(0xFF000000), // Base do gradiente
+      surfaceTint: Colors.black, // Letras do calendário
+      surfaceContainerHigh: Colors.black,
+      surfaceContainerHighest: Colors.white, // Fundo da lista
+      surfaceContainerLowest: Colors.black, // Borda da lista
+    ),
+
+    // Card com Borda Preta Grossa
+    cardTheme: CardThemeData(
+      color: Colors.white,
+      elevation: 0, // Sem sombra
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: Colors.black, width: 3), // Borda Grossa
+      ),
+    ),
+
+    // Botão com Borda e Texto Grande
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: const Color(0xFF0a1d47), // Azul Escuro
+        foregroundColor: Colors.white,
+        elevation: 0,
+        textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: const BorderSide(color: Colors.black, width: 2),
+        ),
+      ),
+    ),
+
+    // Ícones Pretos
+    iconTheme: const IconThemeData(color: Colors.black, size: 26),
+
+    // Bottom Bar com contraste
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: Colors.white,
+      indicatorColor: const Color(0xFF0a1d47),
+      labelTextStyle: WidgetStateProperty.all(
+        const TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+      ),
+      iconTheme: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return const IconThemeData(color: Colors.white);
+        }
+        return const IconThemeData(color: Colors.black);
+      }),
+    ),
+
+    textTheme: const TextTheme(
+      bodyLarge: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+      bodyMedium: TextStyle(color: Colors.black, fontWeight: FontWeight.w600),
+      titleLarge: TextStyle(color: Colors.black, fontWeight: FontWeight.w900),
+    ),
+  );
+
+  // ----------------------------------------------------
+  // 4. Dark Alto Contraste (High Contrast)
+  // ----------------------------------------------------
+  static final ThemeData darkHighContrast = ThemeData(
+    brightness: Brightness.dark,
+    scaffoldBackgroundColor: Colors.black, // Preto Puro
+
+    colorScheme: const ColorScheme.highContrastDark(
+      // Usamos seu Verde Neon, pois ele brilha muito no preto (ótimo contraste)
+      primary: Color(0xFFCCFF00),
+      onPrimary: Colors.black,
+
+      secondary: Color(0xFFCCFF00),
+      onSecondary: Colors.black,
+
+      surface: Colors.black,
+      onSurface: Colors.white, // Branco puro para texto
+
+      surfaceContainer: Colors.black,
+      outline: Colors.white, // Borda Branca
+      // Mapeando suas cores customizadas
+      scrim: Color(0xFFCCFF00), // Fontes de destaque
+      inversePrimary: Colors.black,
+      onInverseSurface: Colors.white,
+      tertiaryFixed: Color(0xFFCCFF00),
+      onTertiaryFixedVariant: Colors.black,
+
+      // Gradientes simplificados para Preto/Verde
+      surfaceBright: Color(0xFFCCFF00),
+      surfaceDim: Colors.black,
+
+      surfaceTint: Color(0xFFCCFF00),
+      surfaceContainerHigh: Color(0xFFCCFF00),
+      surfaceContainerHighest: Colors.black,
+      surfaceContainerLowest: Colors.white, // Borda Branca
+    ),
+
+    // Card Preto com Borda Branca Grossa
+    cardTheme: CardThemeData(
+      color: Colors.black,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(
+          color: Color(0xFFCCFF00),
+          width: 3,
+        ), // Borda Neon
+      ),
+    ),
+
+    // Botão Neon com Texto Preto
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: const Color(0xFFCCFF00),
+        foregroundColor: Colors.black,
+        elevation: 0,
+        textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: const BorderSide(color: Colors.white, width: 2),
+        ),
+      ),
+    ),
+
+    // Ícones Amarelos/Neon
+    iconTheme: const IconThemeData(color: Color(0xFFCCFF00), size: 26),
+
+    // Bottom Bar
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: Colors.black,
+      indicatorColor: const Color(0xFFCCFF00),
+      labelTextStyle: WidgetStateProperty.all(
+        const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+      ),
+      iconTheme: WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return const IconThemeData(color: Colors.black);
+        }
+        return const IconThemeData(color: Colors.white);
+      }),
+    ),
+
+    textTheme: const TextTheme(
+      bodyLarge: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+      bodyMedium: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+      titleLarge: TextStyle(
+        color: Color(0xFFCCFF00),
+        fontWeight: FontWeight.w900,
+      ),
+    ),
+  );
 }

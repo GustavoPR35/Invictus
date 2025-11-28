@@ -1,12 +1,39 @@
 import 'package:flutter/material.dart';
+import 'package:invictus/core/theme/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ThemeManager extends ChangeNotifier {
   ThemeMode _themeMode = ThemeMode.system;
   ThemeMode get themeMode => _themeMode;
+  bool _isHighContrast = false;
+  bool get isHighContrast => _isHighContrast;
 
   ThemeManager() {
     _loadThemeFromPrefs();
+  }
+
+  ThemeData get currentLightTheme {
+    if (_isHighContrast) {
+      return ThemeData(
+        colorScheme: const ColorScheme.highContrastLight(),
+        useMaterial3: true,
+      );
+    }
+    return AppTheme.lightTheme;
+  }
+
+  ThemeData get currentDarkTheme {
+    if (_isHighContrast) {
+      return ThemeData(
+        colorScheme: const ColorScheme.highContrastDark(),
+        useMaterial3: true,
+      );
+    }
+    return AppTheme.darkTheme;
+  }
+
+  void toggleContrast() {
+    _isHighContrast = !_isHighContrast;
   }
 
   // Alterna entre os temas e salva no SharedPreferences

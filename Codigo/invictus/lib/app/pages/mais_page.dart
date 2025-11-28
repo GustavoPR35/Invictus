@@ -705,7 +705,7 @@ class _MaisPageState extends State<MaisPage> {
           _DividerLine(color: dividerColor),
           _NavTile(
             iconBg: Colors.grey.shade800,
-            icon: Icons.leaderboard,
+            icon: Icons.storefront,
             title: 'Marketplace',
             subtitle: 'Encontre o profissional ideal',
             onTap: () {
@@ -719,22 +719,35 @@ class _MaisPageState extends State<MaisPage> {
           _SectionHeader(title: 'Preferências'),
           Consumer<ThemeManager>(
             builder: (context, manager, _) {
-              final temaAtual = manager.themeSelected();
+              String textoModo = manager.themeSelected();
+              if (manager.themeMode == ThemeMode.system) {
+                final brightness = MediaQuery.of(context).platformBrightness;
+                final tipoSistema = brightness == Brightness.dark
+                    ? "Escuro"
+                    : "Claro";
+                textoModo = "Sistema ($tipoSistema)";
+              }
+              String textoFinal = textoModo;
+              if (manager.isHighContrast) {
+                textoFinal += " - Alto Contraste";
+              }
               return ListTile(
                 leading: _IconBadge(
                   icon: Icons.color_lens_outlined,
-                  bg: Colors.indigo.shade800,
+                  bg: manager.isHighContrast
+                      ? Colors.black
+                      : Colors.indigo.shade800,
                 ),
                 title: const Text(
                   'Tema',
                   style: TextStyle(fontWeight: FontWeight.w500),
                 ),
                 subtitle: Text(
-                  temaAtual,
+                  textoFinal,
                   style: const TextStyle(color: Colors.grey),
                 ),
                 onTap: () {
-                  manager.toggleTheme(); // alterna o tema ao tocar
+                  manager.toggleTheme();
                 },
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -762,24 +775,19 @@ class _MaisPageState extends State<MaisPage> {
 
           // Grupo: Acessibilidade
           _SectionHeader(title: 'Acessibilidade'),
-          _SwitchTile(
-            iconBg: Colors.blueGrey.shade800,
-            icon: Icons.contrast_outlined,
-            title: 'Alto contraste',
-            value: altoContraste,
-            onChanged: (v) => setState(() => altoContraste = v),
+          Consumer<ThemeManager>(
+            builder: (context, manager, _) {
+              return _SwitchTile(
+                iconBg: Colors.blueGrey.shade800,
+                icon: Icons.contrast_outlined,
+                title: 'Alto contraste',
+                value: manager.isHighContrast,
+                onChanged: (v) => setState(() => manager.toggleContrast()),
+              );
+            },
           ),
           _DividerLine(color: dividerColor),
           _DividerLine(color: dividerColor),
-          _NavTile(
-            iconBg: Colors.blueGrey.shade800,
-            icon: Icons.format_size_outlined,
-            title: 'Tamanho da fonte',
-            subtitle: 'Médio',
-            onTap: () {},
-          ),
-          _DividerLine(color: dividerColor),
-
           // Grupo: Conta
           _SectionHeader(title: 'Conta'),
           _NavTile(
