@@ -10,6 +10,7 @@ class FoodList extends StatelessWidget {
   final Function(MealLogItem)? onItemConsumed;
   final Function(MealLogItem)? onItemEdit;
   final Function(MealLogItem)? onItemRemove;
+  final bool isDashboard;
   const FoodList({
     super.key,
     required this.foods,
@@ -20,6 +21,7 @@ class FoodList extends StatelessWidget {
     this.onItemConsumed,
     this.onItemEdit,
     this.onItemRemove,
+    this.isDashboard = false,
   });
 
   @override
@@ -130,6 +132,7 @@ class FoodList extends StatelessWidget {
                       onConsume: () => onItemConsumed?.call(food),
                       onEdit: () => onItemEdit?.call(food),
                       onRemove: () => onItemRemove?.call(food),
+                      isDashboard: isDashboard,
                     );
                   },
                 ),
@@ -146,6 +149,7 @@ class _FoodListItem extends StatelessWidget {
   final VoidCallback? onConsume;
   final VoidCallback? onEdit;
   final VoidCallback? onRemove;
+  final bool isDashboard;
   const _FoodListItem({
     required this.food,
     this.isPlanMode = false,
@@ -153,6 +157,7 @@ class _FoodListItem extends StatelessWidget {
     this.onConsume,
     this.onEdit,
     this.onRemove,
+    this.isDashboard = false,
   });
 
   @override
@@ -242,7 +247,7 @@ class _FoodListItem extends StatelessWidget {
                   ? "Desmarcar consumo"
                   : "Marcar como consumido",
             ),
-          mealMenu,
+          !isDashboard ? mealMenu : SizedBox.shrink(),
         ],
       ),
     );

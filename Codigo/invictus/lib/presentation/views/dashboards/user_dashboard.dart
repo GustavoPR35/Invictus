@@ -387,6 +387,7 @@ class _UserDashboardState extends State<UserDashboard> {
                 FoodList(
                   title: 'Próxima Refeição: $currentMealTitle',
                   foods: currentMealItems,
+                  isDashboard: true,
                 ),
                 const SizedBox(height: 16.0),
               ],
