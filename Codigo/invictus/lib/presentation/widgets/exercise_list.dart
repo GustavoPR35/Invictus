@@ -80,7 +80,7 @@ class ExerciseList extends StatelessWidget {
                     ),
                   ],
                 ),
-                IconButton(
+                !isTrainingMode ? IconButton(
                   onPressed: () async {
                     await fichasViewModel.openExerciseSelector(context);
                     await fichasViewModel.fetchWorkoutExercises(
@@ -88,7 +88,7 @@ class ExerciseList extends StatelessWidget {
                     );
                   },
                   icon: Icon(Icons.add, color: editButtonColor),
-                ),
+                ) : SizedBox.shrink(),
               ],
             ),
           ),

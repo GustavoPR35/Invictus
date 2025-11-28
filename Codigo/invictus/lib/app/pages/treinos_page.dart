@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:invictus/core/models/selectable_item.dart';
-import 'package:invictus/core/models/workout_model.dart';
 import 'package:invictus/core/services/firestore_service.dart';
 import 'package:invictus/presentation/viewmodels/fichas_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
