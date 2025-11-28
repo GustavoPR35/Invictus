@@ -6,6 +6,7 @@ import 'package:invictus/core/services/firestore_service.dart';
 import 'package:invictus/core/services/friends_service.dart';
 import 'package:invictus/core/services/leaderboard_service.dart';
 import 'package:invictus/core/services/location_service.dart';
+import 'package:invictus/core/services/marketplace_service.dart';
 import 'package:invictus/core/services/places_service.dart';
 import 'package:invictus/presentation/managers/theme_manager.dart';
 import 'package:invictus/presentation/viewmodels/dietas_viewmodel.dart';
@@ -14,6 +15,7 @@ import 'package:invictus/presentation/viewmodels/friends_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/leaderboard_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/location_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/login_viewmodel.dart';
+import 'package:invictus/presentation/viewmodels/marketplace_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/onboarding_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/register_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
@@ -36,6 +38,7 @@ final List<SingleChildWidget> servicesProviders = [
   Provider<DietasService>(
     create: (context) => DietasService(context.read<DailyService>()),
   ),
+  Provider<MarketplaceService>(create: (_) => MarketplaceService()),
 ];
 
 final List<SingleChildWidget> viewModelsProviders = [
@@ -80,5 +83,15 @@ final List<SingleChildWidget> viewModelsProviders = [
     ),
     update: (context, userViewModel, fichasViewModel) =>
         fichasViewModel!..updateUserViewModel(userViewModel),
+  ),
+  ChangeNotifierProxyProvider<UserViewModel, MarketplaceViewModel>(
+    create: (context) => MarketplaceViewModel(
+      context.read<MarketplaceService>(),
+      context.read<FichasService>(),
+      context.read<DietasService>(),
+      context.read<UserViewModel>(),
+    ),
+    update: (context, userViewModel, marketplaceViewModel) =>
+        marketplaceViewModel!..updateUserViewModel(userViewModel),
   ),
 ];
