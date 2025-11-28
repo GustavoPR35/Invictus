@@ -2,6 +2,10 @@
 
 O _**Invictus**_ propõe ser uma solução _"tudo em um"_ focada em promover um estilo de vida mais saudável de forma simplificada: com o propósito de auxiliar na organização de treinos e dietas, o _**Invictus**_ ajuda o usuário a continuar engajado em uma jornada linear de saúde.
 
+https://github.com/user-attachments/assets/dbd866ba-a2b0-44f0-9826-a81f4b73b376
+
+Assista o vídeo no [Youtube](https://youtu.be/IJHI44niOXY?si=mwb89kK9pUVtTVLW)
+
 ## Alunos integrantes da equipe
 * Enzo Castro Figueredo
 * Gustavo Pereira Rodrigues
