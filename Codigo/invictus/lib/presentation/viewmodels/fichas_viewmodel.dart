@@ -50,6 +50,20 @@ class FichasViewModel with ChangeNotifier {
   List<WorkoutExerciseModel> get plannedWorkoutExercises =>
       _plannedWorkoutExercises;
 
+  int estimatedDurationLeft = 0;
+
+  void calculateDurationLeft() {
+    // Exercícios que não estão em _completedExercisesInSession
+    List<WorkoutExerciseModel> remainingExercises = currentWorkoutExercises
+        .where((exercise) =>
+            !_completedExercisesInSession.contains(exercise.id))
+        .toList();
+    estimatedDurationLeft = remainingExercises.fold(
+      0,
+      (sum, item) => sum + (item.sets * 3),
+    );
+  }
+
   double get progressPercentage {
     if (totalExercisesCount == 0) return 0.0;
     return completedExercisesCount / totalExercisesCount;
@@ -68,8 +82,10 @@ class FichasViewModel with ChangeNotifier {
       _currentWorkoutExercises[index] = exercise.copyWith(status: newStatus);
       if (newStatus == ExerciseStatus.completed) {
         _completedExercisesInSession.add(exercise.id);
+        estimatedDurationLeft -= (exercise.sets * 3);
       } else {
         _completedExercisesInSession.remove(exercise.id);
+        estimatedDurationLeft += (exercise.sets * 3);
       }
       notifyListeners();
     }
@@ -195,7 +211,7 @@ class FichasViewModel with ChangeNotifier {
       );
       _currentWorkoutExercises = planExercises.map((exercise) {
         if (completedIds.contains(exercise.id)) {
-          _completedExercisesInSession.add(exercise.id!);
+          _completedExercisesInSession.add(exercise.id);
           return exercise.copyWith(status: ExerciseStatus.completed);
         }
         return exercise;
@@ -207,7 +223,7 @@ class FichasViewModel with ChangeNotifier {
     notifyListeners();
   }
 
-  void selectWorkout(WorkoutModel workout) {
+  Future<void> selectWorkout(WorkoutModel workout) async {
     _selectedWorkout = workout;
     _isItemsLoading = true;
     notifyListeners();
@@ -216,8 +232,10 @@ class FichasViewModel with ChangeNotifier {
       _fetchDailyLogItems();
       _plannedWorkoutExercises = [];
     } else {
-      _fetchWorkoutPlanExercises(workout.id);
+      await _fetchWorkoutPlanExercises(workout.id);
     }
+    notifyListeners();
+    calculateDurationLeft();
     notifyListeners();
   }
 
