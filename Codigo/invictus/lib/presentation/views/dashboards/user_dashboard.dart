@@ -268,8 +268,6 @@ class _UserDashboardState extends State<UserDashboard> {
     final locationViewModel = context.watch<LocationViewModel>();
     final bool isDailyMode = dietasViewModel.isDailyLogMode;
     final String currentMealTitle = dietasViewModel.currentMealDisplayName;
-    final List<MealLogItem> currentMealItems =
-        dietasViewModel.currentMealItemsForQuickAccess;
     final dynamic rawDias = userViewModel.user!.diasAtividade;
     List<String> diasTreino = [];
     if (rawDias is Set) {
@@ -277,6 +275,13 @@ class _UserDashboardState extends State<UserDashboard> {
     } else if (rawDias is List) {
       diasTreino = rawDias.map((e) => e.toString()).toList();
     }
+
+    @override
+    void initState() {
+      super.initState();
+      dietasViewModel.selectDiet(dietasViewModel.selectedDiet);
+    }
+    final List<MealLogItem> plannedMealItems = dietasViewModel.getPlannedItemsForCategory(dietasViewModel.currentMealCategoryKey);
 
     return SingleChildScrollView(
       child: SafeArea(
@@ -384,7 +389,8 @@ class _UserDashboardState extends State<UserDashboard> {
               if (!isDailyMode) ...[
                 FoodList(
                   title: 'Próxima Refeição: $currentMealTitle',
-                  foods: currentMealItems,
+                  foods: plannedMealItems,
+                  isDashboard: true,
                 ),
                 const SizedBox(height: 16.0),
               ],
@@ -398,6 +404,7 @@ class _UserDashboardState extends State<UserDashboard> {
                 },
                 // Para a Home, talvez você não queira permitir edição/status
                 onStatusChanged: null,
+                isDashboard: true,
               ),
             ],
           ),

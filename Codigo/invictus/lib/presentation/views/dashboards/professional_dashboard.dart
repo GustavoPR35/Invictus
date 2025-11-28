@@ -17,6 +17,10 @@ import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:invictus/presentation/widgets/food_list.dart';
 import 'package:invictus/presentation/widgets/exercise_list.dart';
+import 'package:invictus/presentation/views/clientes_screen.dart';
+import 'package:invictus/presentation/views/planos_screen.dart';
+import 'package:invictus/presentation/views/relatorios_screen.dart';
+import 'package:invictus/presentation/views/criar_anuncio_screen.dart';
 
 class ProfessionalDashboard extends StatefulWidget {
   const ProfessionalDashboard({super.key});
@@ -50,8 +54,6 @@ class _ProfessionalDashboardState extends State<ProfessionalDashboard> {
           const SizedBox(height: 20.0),
           _ChatsAtivosSection(),
           const SizedBox(height: 32.0),
-          _ConsultasCalendar(),
-          const SizedBox(height: 150.0),
         ],
       ),
     );
@@ -145,10 +147,10 @@ class _ActionsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final backgroundColor = Theme.of(
-      context,
-    ).colorScheme.surfaceContainerHighest;
-    final borderColor = Theme.of(context).colorScheme.surfaceContainerLowest;
+    final backgroundColor =
+        Theme.of(context).colorScheme.surfaceContainerHighest;
+    final borderColor =
+        Theme.of(context).colorScheme.surfaceContainerLowest;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(16.0),
@@ -162,26 +164,58 @@ class _ActionsSection extends StatelessWidget {
         padding: const EdgeInsets.all(16.0),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: const [
+          children: [
             _ActionsSectionItem(
               action: 'Clientes',
               icon: Icons.group,
-              itemColor: Color(0xFFFF9973),
+              itemColor: const Color(0xFFFF9973),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const ClientesPage(),
+                  ),
+                );
+              },
             ),
             _ActionsSectionItem(
-              action: 'Planos',
+              action: 'Meus\nanuncios',
               icon: Icons.assignment,
-              itemColor: Color(0xFFFFBA10),
+              itemColor: const Color(0xFFFFBA10),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const PlanosPage(),
+                  ),
+                );
+              },
             ),
             _ActionsSectionItem(
               action: 'Relatórios',
               icon: Icons.bar_chart,
-              itemColor: Color(0xFF8CBB87),
+              itemColor: const Color(0xFF8CBB87),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const RelatoriosPage(),
+                  ),
+                );
+              },
             ),
             _ActionsSectionItem(
-              action: 'Nova\nConsulta',
+              action: 'Criar\nanúncio',
               icon: Icons.add,
-              itemColor: Color(0xFF87BBA2),
+              itemColor: const Color(0xFF87BBA2),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const CriarAnuncioPage(),
+                  ),
+                );
+              },
             ),
           ],
         ),
@@ -190,24 +224,25 @@ class _ActionsSection extends StatelessWidget {
   }
 }
 
+
 class _ActionsSectionItem extends StatelessWidget {
   const _ActionsSectionItem({
     required this.action,
     required this.icon,
     required this.itemColor,
+    required this.onTap,
   });
 
   final String action;
   final IconData icon;
   final Color itemColor;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
       mouseCursor: SystemMouseCursors.click,
-      onTap: () {
-        // Handle action tap
-      },
+      onTap: onTap,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16.0),
         child: Stack(
@@ -284,7 +319,7 @@ class _ConsultasCalendarState extends State<_ConsultasCalendar> {
             ],
           ),
         ),
-        const SizedBox(height: 8.0),
+        const SizedBox(height: 16.0),
         WeekCalendar(
           onDaySelected: (DateTime selectedDate) {
             // Handle day selection
@@ -303,6 +338,12 @@ class _ChatsAtivosSection extends StatefulWidget {
 }
 
 class _ChatsAtivosSectionState extends State<_ChatsAtivosSection> {
+  final List<_ChatSectionItem> _itens = [
+    _ChatSectionItem(),
+    _ChatSectionItem(),
+    _ChatSectionItem(),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final fontColor = Theme.of(context).colorScheme.tertiaryFixed;
@@ -326,12 +367,8 @@ class _ChatsAtivosSectionState extends State<_ChatsAtivosSection> {
                   ),
                 ),
                 InkWell(
-                  mouseCursor: SystemMouseCursors.click,
-                  onTap: () {
-                    // Handle "See more" tap
-                  },
                   child: Text(
-                    "x conversas",
+                    "${_itens.length} conversas",
                     style: TextStyle(
                       fontSize: 14.0,
                       color: Theme.of(context).colorScheme.primary,
@@ -342,11 +379,14 @@ class _ChatsAtivosSectionState extends State<_ChatsAtivosSection> {
             ),
           ),
           const SizedBox(height: 8.0),
-          _ChatSectionItem(),
-          SizedBox(height: 8.0),
-          _ChatSectionItem(),
-          SizedBox(height: 8.0),
-          _ChatSectionItem(),
+
+          ..._itens.expand((item) => [
+                item,
+                const SizedBox(height: 8.0),
+              ]).toList()
+            ..removeLast(),
+            
+          
         ],
       ),
     );
@@ -368,17 +408,21 @@ class _ChatSectionItemState extends State<_ChatSectionItem> {
     ).colorScheme.surfaceContainerHighest;
     final borderColor = Theme.of(context).colorScheme.surfaceContainerLowest;
 
-    return ClipRRect(
+return ClipRRect(
+  borderRadius: BorderRadius.circular(16.0),
+  
+  child: Container(
+    width: double.infinity,
+    margin: const EdgeInsets.only(left: 32.0, right: 32.0),
+    decoration: BoxDecoration(
+      color: backgroundColor,
+      border: Border.all(color: borderColor),
       borderRadius: BorderRadius.circular(16.0),
-      child: Container(
-        width: double.infinity,
-        margin: const EdgeInsets.only(left: 32.0, right: 32.0),
-        decoration: BoxDecoration(
-          color: backgroundColor,
-          border: Border.all(color: borderColor),
-          borderRadius: BorderRadius.circular(16.0),
-        ),
-        padding: const EdgeInsets.all(16.0),
+    ),
+    padding: const EdgeInsets.all(16.0),
+      child: InkWell(
+        onTap: () =>  {
+        },  
         child: Row(
           children: [
             CircleAvatar(
@@ -420,6 +464,8 @@ class _ChatSectionItemState extends State<_ChatSectionItem> {
           ],
         ),
       ),
-    );
+    ),
+);
+
   }
 }

@@ -6,6 +6,8 @@ import 'package:invictus/presentation/managers/theme_manager.dart';
 import 'package:invictus/presentation/viewmodels/friends_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
 import 'package:invictus/presentation/views/friends_screen.dart';
+import 'package:invictus/presentation/views/leaderboard_screen.dart';
+import 'package:invictus/presentation/views/marketplace_screen.dart';
 import 'package:provider/provider.dart';
 
 class MaisPage extends StatefulWidget {
@@ -693,8 +695,24 @@ class _MaisPageState extends State<MaisPage> {
             iconBg: Colors.grey.shade800,
             icon: Icons.leaderboard,
             title: 'Leaderboard',
-            subtitle: 'Tabela de streaks',
-            onTap: () {},
+            subtitle: 'Ranking entre amigos',
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const LeaderboardScreen()),
+              );
+            },
+          ),
+          _DividerLine(color: dividerColor),
+          _NavTile(
+            iconBg: Colors.grey.shade800,
+            icon: Icons.leaderboard,
+            title: 'Marketplace',
+            subtitle: 'Encontre o profissional ideal',
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const MarketplaceScreen()),
+              );
+            },
           ),
 
           // Grupo: Preferências
