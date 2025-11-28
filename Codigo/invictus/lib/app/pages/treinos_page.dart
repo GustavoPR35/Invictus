@@ -409,7 +409,7 @@ class _TrainingTrackerState extends State<_TrainingTracker> {
             children: [
               Row(
                 children: [
-                  if (widget.duration != null) ...[
+                  if (widget.duration != null && !isDaily) ...[
                     Icon(Icons.timer, color: textColor, size: 16),
                     const SizedBox(width: 4),
                     Text(
