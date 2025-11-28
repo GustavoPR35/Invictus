@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:invictus/app/pages/escolha_profissional_page.dart';
+import 'package:invictus/core/models/user_model.dart' as UserModel;
 import 'package:invictus/presentation/managers/theme_manager.dart';
 import 'package:invictus/presentation/viewmodels/friends_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/user_viewmodel.dart';
@@ -273,11 +275,97 @@ class _MaisPageState extends State<MaisPage> {
     );
   }
 
+  void _showProfilePictureOptions(
+    BuildContext context,
+    UserViewModel userViewModel,
+  ) {
+    final theme = Theme.of(context);
+    final isDefaultImage =
+        userViewModel.user!.profilePicUrl == UserModel.DEFAULT_PROFILE_URL;
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Wrap(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Center(
+                  child: Column(
+                    children: [
+                      CircleAvatar(
+                        radius: 60,
+                        backgroundColor: theme.colorScheme.primary,
+                        child: CircleAvatar(
+                          radius: 57,
+                          backgroundImage: userViewModel.user != null
+                              ? NetworkImage(userViewModel.user!.profilePicUrl)
+                              : NetworkImage(UserModel.DEFAULT_PROFILE_URL),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        "Foto de Perfil",
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const Divider(),
+              ListTile(
+                leading: const Icon(Icons.camera_alt_outlined),
+                title: const Text('Tirar nova foto'),
+                onTap: () async {
+                  Navigator.pop(ctx);
+                  await userViewModel.pickImageOnly(ImageSource.camera);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_library_outlined),
+                title: const Text('Escolher da galeria'),
+                onTap: () async {
+                  Navigator.pop(ctx);
+                  await userViewModel.pickImageOnly(ImageSource.gallery);
+                },
+              ),
+              if (!isDefaultImage)
+                ListTile(
+                  leading: Icon(
+                    Icons.delete_outline,
+                    color: theme.colorScheme.error,
+                  ),
+                  title: Text(
+                    'Remover foto atual',
+                    style: TextStyle(color: theme.colorScheme.error),
+                  ),
+                  onTap: () async {
+                    Navigator.pop(ctx);
+                    await userViewModel.removeProfilePicture();
+                  },
+                ),
+              const SizedBox(height: 16),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final dividerColor = theme.dividerColor.withValues(alpha: 0.3);
     UserViewModel userViewModel = context.watch<UserViewModel>();
+
+    if (userViewModel.user == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
 
     return Scaffold(
       appBar: AppBar(title: const Text('Mais opções'), centerTitle: true),
@@ -314,10 +402,44 @@ class _MaisPageState extends State<MaisPage> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               children: [
-                CircleAvatar(
-                  radius: 20,
-                  backgroundImage: NetworkImage(
-                    userViewModel.user!.profilePicUrl!,
+                GestureDetector(
+                  onTap: () {
+                    _showProfilePictureOptions(context, userViewModel);
+                  },
+                  child: Stack(
+                    children: [
+                      CircleAvatar(
+                        radius: 26,
+                        backgroundColor: Theme.of(context).colorScheme.primary,
+                        child: CircleAvatar(
+                          radius: 24,
+                          backgroundImage: userViewModel.user != null
+                              ? NetworkImage(userViewModel.user!.profilePicUrl)
+                              : NetworkImage(UserModel.DEFAULT_PROFILE_URL),
+                          onBackgroundImageError: (_, __) {},
+                        ),
+                      ),
+                      Positioned(
+                        bottom: 0,
+                        right: 0,
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.secondary,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Theme.of(context).scaffoldBackgroundColor,
+                              width: 2,
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.edit,
+                            size: 12,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -347,10 +469,6 @@ class _MaisPageState extends State<MaisPage> {
                       ),
                     ],
                   ),
-                ),
-                TextButton(
-                  onPressed: () {},
-                  child: const Text('Editar perfil'),
                 ),
               ],
             ),

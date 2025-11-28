@@ -23,33 +23,40 @@ class AuthWrapper extends StatelessWidget {
           return const LoadingScreen();
         }
         if (!authSnapshot.hasData) {
-          userViewModel.clearUserData();
+          if (userViewModel.user != null) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              userViewModel.clearUserData();
+            });
+          }
           return const LoginScreen();
         }
-        final user = context.watch<UserViewModel>().user;
-        final isLoading = context.watch<UserViewModel>().isLoading;
-        if (user == null && !isLoading) {
-          Future.microtask(() => userViewModel.loadUserData());
-        }
-        if (isLoading || user == null) {
-          print(
-            "!!!!!!!!!! (ViewModel) carregando dados do usuário !!!!!!!!!!!!!",
-          );
-          return const LoadingScreen();
-        }
-        print("!!!!!!!!!! (ViewModel) existe dado do usuario !!!!!!!!!!!!!");
-        final bool isOnboardingComplete = user.onboardingComplete;
-        if (isOnboardingComplete) {
-          print(
-            "!!!!!!!!!!!!!! (ViewModel) onboarding concluido !!!!!!!!!!!!!!!",
-          );
-          return const AppLifecycleManager(child: MainScreen());
-        } else {
-          print(
-            "!!!!!!!!!!!!!! (ViewModel) onboarding necessario !!!!!!!!!!!!!!!",
-          );
-          return const AppLifecycleManager(child: OnboardingStep1());
-        }
+        // --- USUÁRIO LOGADO ---
+        final firebaseUser = authSnapshot.data!;
+
+        // Aqui precisamos "ouvir" o estado do ViewModel para saber se está carregando
+        // Usamos Consumer para reconstruir SÓ esse pedaço se o UserViewModel mudar
+        return Consumer<UserViewModel>(
+          builder: (context, vm, child) {
+            // Se o ViewModel não tem usuário ou é o errado -> Manda carregar
+            if (vm.user == null || vm.user!.uid != firebaseUser.uid) {
+              if (!vm.isLoading) {
+                // Agendar o load para depois do build também!
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  vm.loadUserData();
+                });
+              }
+
+              return const LoadingScreen();
+            }
+
+            // Tudo pronto
+            if (vm.user!.onboardingComplete) {
+              return const AppLifecycleManager(child: MainScreen());
+            } else {
+              return const AppLifecycleManager(child: OnboardingStep1());
+            }
+          },
+        );
       },
     );
   }

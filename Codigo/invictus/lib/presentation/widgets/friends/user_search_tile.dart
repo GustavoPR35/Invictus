@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:invictus/core/models/user_model.dart' as UserModel;
 import 'package:invictus/core/models/user_search_result.dart';
 
 class UserSearchTile extends StatelessWidget {
@@ -27,7 +28,7 @@ class UserSearchTile extends StatelessWidget {
         radius: 24,
         backgroundImage: user.profilePicUrl != null
             ? NetworkImage(user.profilePicUrl!)
-            : null,
+            : NetworkImage(UserModel.DEFAULT_PROFILE_URL),
         backgroundColor: colorScheme.secondary,
         child: user.profilePicUrl == null
             ? Text(

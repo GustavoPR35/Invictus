@@ -1,6 +1,10 @@
+import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:invictus/core/enums/streak_type.dart';
 import 'package:invictus/core/enums/user_role.dart';
 import 'package:invictus/core/models/user_model.dart';
@@ -11,15 +15,19 @@ enum DashboardMode { personal, professional }
 
 class UserViewModel extends ChangeNotifier {
   final DailyService _dailyService;
+
   UserViewModel(this._dailyService) {
     fetchUserStreaks();
   }
+
   Map<String, StreakType> _streakMap = {};
   Map<String, StreakType> get streakMap => _streakMap;
   UserModel? _user;
   UserModel? get user => _user;
   bool _isLoading = false;
   bool get isLoading => _isLoading;
+  bool _isAuthCheckComplete = false;
+  bool get isAuthCheckComplete => _isAuthCheckComplete;
   DashboardMode _currentDashboardMode = DashboardMode.personal;
   DashboardMode get currentDashboardMode => _currentDashboardMode;
   bool get canSwitchToProfessional => user?.isProfessional ?? false;
@@ -27,6 +35,38 @@ class UserViewModel extends ChangeNotifier {
   void setDashboardMode(DashboardMode mode) {
     _currentDashboardMode = mode;
     notifyListeners();
+  }
+
+  Future<void> pickImageOnly(ImageSource source) async {
+    final ImagePicker picker = ImagePicker();
+    try {
+      final XFile? image = await picker.pickImage(
+        source: source,
+        imageQuality: 100,
+      );
+      if (image != null) {
+        _isLoading = true;
+        notifyListeners();
+        if (FirebaseAuth.instance.currentUser == null) {
+          try {
+            await FirebaseAuth.instance
+                .authStateChanges()
+                .firstWhere((user) => user != null)
+                .timeout(const Duration(seconds: 10));
+          } catch (e) {
+            _isLoading = false;
+            notifyListeners();
+            return;
+          }
+        }
+        final user = FirebaseAuth.instance.currentUser;
+        if (user != null) {
+          await _uploadProfilePicture(File(image.path));
+        }
+      }
+    } catch (e) {
+      print("[ERROR] - userViewModel, pickImageOnly: $e");
+    }
   }
 
   int _calcularIdade(DateTime dataNascimento) {
@@ -79,6 +119,60 @@ class UserViewModel extends ChangeNotifier {
       return (gastoTotalDiario + 300).round(); // Superávit calórico
     } else {
       return gastoTotalDiario.round(); // Manutenção
+    }
+  }
+
+  Future<void> _uploadProfilePicture(File imageFile) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    try {
+      final storageRef = FirebaseStorage.instance
+          .ref()
+          .child('profile_pics')
+          .child('${user.uid}.jpg');
+      await storageRef.putFile(imageFile);
+      final String downloadUrl = await storageRef.getDownloadURL();
+      print("☁️ Upload concluído: $downloadUrl");
+      await FirebaseFirestore.instance
+          .collection('usuarios')
+          .doc(user.uid)
+          .update({'profilePicUrl': downloadUrl});
+      if (_user != null) {
+        _user = _user!.copyWith(profilePicUrl: downloadUrl);
+      } else {
+        await loadUserData();
+      }
+    } catch (e) {
+      print("🔥 Erro no Upload/Firestore: $e");
+      rethrow;
+    }
+  }
+
+  Future<void> removeProfilePicture() async {
+    final currentUser = _user;
+    if (currentUser == null) return;
+    if (currentUser.profilePicUrl == DEFAULT_PROFILE_URL) return;
+    try {
+      _isLoading = true;
+      notifyListeners();
+
+      try {
+        await FirebaseStorage.instance
+            .ref()
+            .child('profile_pics/${currentUser.uid}.jpg')
+            .delete();
+      } catch (e) {
+        print("Erro ao deletar arquivo antigo (não crítico): $e");
+      }
+      final updatedUser = currentUser.copyWith(
+        profilePicUrl: DEFAULT_PROFILE_URL,
+      );
+      await updateUserData(user: updatedUser);
+    } catch (e) {
+      print("Erro ao remover foto: $e");
+      _isLoading = false;
+      notifyListeners();
     }
   }
 
@@ -224,6 +318,7 @@ class UserViewModel extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('rememberMe');
       _user = null;
+      _isAuthCheckComplete = true;
       notifyListeners();
     } catch (e) {
       print("Erro ao fazer logout: $e");

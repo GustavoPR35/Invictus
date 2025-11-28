@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:invictus/core/models/user_model.dart' as UserModel;
 import 'package:invictus/core/models/user_search_result.dart';
 
 class FriendTile extends StatelessWidget {
@@ -32,7 +33,7 @@ class FriendTile extends StatelessWidget {
             radius: 24,
             backgroundImage: user.profilePicUrl != null
                 ? NetworkImage(user.profilePicUrl!)
-                : null,
+                : NetworkImage(UserModel.DEFAULT_PROFILE_URL),
             backgroundColor: colorScheme.primaryContainer,
             child: user.profilePicUrl == null
                 ? Text(

@@ -23,17 +23,17 @@ class _AppLifecycleManagerState extends State<AppLifecycleManager>
     super.dispose();
   }
 
-  @override
-  Future<void> didChangeAppLifecycleState(AppLifecycleState state) async {
-    super.didChangeAppLifecycleState(state);
-    if (state == AppLifecycleState.paused) {
-      final prefs = await SharedPreferences.getInstance();
-      final bool rememberMe = prefs.getBool('rememberMe') ?? true;
-      if (!rememberMe) {
-        await FirebaseAuth.instance.signOut();
-      }
-    }
-  }
+  // @override
+  // Future<void> didChangeAppLifecycleState(AppLifecycleState state) async {
+  //   super.didChangeAppLifecycleState(state);
+  //   if (state == AppLifecycleState.paused) {
+  //     final prefs = await SharedPreferences.getInstance();
+  //     final bool rememberMe = prefs.getBool('rememberMe') ?? true;
+  //     if (!rememberMe) {
+  //       await FirebaseAuth.instance.signOut();
+  //     }
+  //   }
+  // }
 
   @override
   Widget build(BuildContext context) {

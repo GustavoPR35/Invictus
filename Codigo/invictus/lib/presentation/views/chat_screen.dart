@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:invictus/core/models/message_model.dart';
+import 'package:invictus/core/models/user_model.dart' as UserModel;
 import 'package:invictus/core/services/chat_service.dart';
 import 'package:invictus/core/services/friends_service.dart';
 import 'package:invictus/presentation/viewmodels/chat_viewmodel.dart';
@@ -68,9 +69,9 @@ class _ChatScreenState extends State<ChatScreen> {
                   CircleAvatar(
                     radius: 18,
                     backgroundColor: appBarContentColor,
-                    backgroundImage: viewModel.otherUser?.profilePicUrl != null
+                    backgroundImage: viewModel.otherUser != null
                         ? NetworkImage(viewModel.otherUser!.profilePicUrl!)
-                        : null,
+                        : NetworkImage(UserModel.DEFAULT_PROFILE_URL),
                     child: viewModel.otherUser?.profilePicUrl == null
                         ? Text(
                             viewModel.otherUser?.nome

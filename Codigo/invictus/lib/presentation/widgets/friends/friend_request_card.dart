@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:invictus/core/models/user_model.dart' as UserModel;
 import 'package:invictus/core/models/user_search_result.dart';
 
 class FriendRequestCard extends StatelessWidget {
@@ -42,7 +43,7 @@ class FriendRequestCard extends StatelessWidget {
               radius: 28,
               backgroundImage: user.profilePicUrl != null
                   ? NetworkImage(user.profilePicUrl!)
-                  : null,
+                  : NetworkImage(UserModel.DEFAULT_PROFILE_URL),
               backgroundColor: colorScheme.secondary,
               child: user.profilePicUrl == null
                   ? Text(

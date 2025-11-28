@@ -6,6 +6,7 @@ import 'package:invictus/core/enums/streak_type.dart';
 import 'package:invictus/core/enums/user_role.dart';
 import 'package:invictus/core/models/meal_log_item.dart';
 import 'package:invictus/core/models/place_model.dart';
+import 'package:invictus/core/models/user_model.dart' as UserModel;
 import 'package:invictus/core/models/workout_model.dart';
 import 'package:invictus/presentation/viewmodels/dietas_viewmodel.dart';
 import 'package:invictus/presentation/viewmodels/fichas_viewmodel.dart';
@@ -27,7 +28,6 @@ class ProfessionalDashboard extends StatefulWidget {
 class _ProfessionalDashboardState extends State<ProfessionalDashboard> {
   @override
   Widget build(BuildContext context) {
-
     final userViewModel = context.watch<UserViewModel>();
 
     return SingleChildScrollView(
@@ -42,9 +42,9 @@ class _ProfessionalDashboardState extends State<ProfessionalDashboard> {
                   top: 175,
                   left: 0,
                   right: 0,
-                  child: _ActionsSection()
-                )
-              ]
+                  child: _ActionsSection(),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 20.0),
@@ -70,61 +70,64 @@ class _GradientHeader extends StatelessWidget {
     final String role = _getRoleString(userViewModel);
 
     return Container(
-            // Gradient Header
-            height: 200,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [gradientTop, gradientBottom],
-              ),
-            ),
-            child: Container(
-                  padding: const EdgeInsets.only(top: 8.0, bottom: 8.0, left: 32.0, right: 32.0),
-                  margin: const EdgeInsets.symmetric(horizontal: 16.0),
-                  width: double.infinity,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            userViewModel.user?.nome ?? 'Usuário',
-                            style: TextStyle(
-                              fontSize: 35.0,
-                              color: greetingsFontColor,
-                              letterSpacing: 2.0,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          Text(
-                            role,
-                            style: TextStyle(
-                              fontSize: 14.0,
-                              color: greetingsFontColor, 
-                            ),
-                          ),
-                        ],
-                      ),
-                      CircleAvatar(
-                        radius: 35,
-                        backgroundImage: NetworkImage(
-                          userViewModel.user?.profilePicUrl ?? '',
-                        ),
-                      ),
-                    ],
+      // Gradient Header
+      height: 200,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [gradientTop, gradientBottom],
+        ),
+      ),
+      child: Container(
+        padding: const EdgeInsets.only(
+          top: 8.0,
+          bottom: 8.0,
+          left: 32.0,
+          right: 32.0,
+        ),
+        margin: const EdgeInsets.symmetric(horizontal: 16.0),
+        width: double.infinity,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  userViewModel.user?.nome ?? 'Usuário',
+                  style: TextStyle(
+                    fontSize: 35.0,
+                    color: greetingsFontColor,
+                    letterSpacing: 2.0,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-          );
+                Text(
+                  role,
+                  style: TextStyle(fontSize: 14.0, color: greetingsFontColor),
+                ),
+              ],
+            ),
+            CircleAvatar(
+              radius: 35,
+              backgroundImage: NetworkImage(
+                userViewModel.user?.profilePicUrl ??
+                    UserModel.DEFAULT_PROFILE_URL,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
 String _getRoleString(UserViewModel userViewModel) {
   final user = userViewModel.user!;
-  
+
   if (user.isProfessional) {
     if (user.isPersonalTrainer && user.isNutritionist) {
       return 'Personal Trainer | Nutricionista';
@@ -220,20 +223,20 @@ class _ActionsSectionItem extends StatelessWidget {
               bottom: 0,
               right: 0,
               child: Column(
-                  children: [
-                    Icon(icon, color: itemColor, size: 32.0),
-                    const SizedBox(height: 8.0),
-                    Text(
-                      textAlign: TextAlign.center,
-                      action,
-                      style: TextStyle(
-                        fontSize: 14.0,
-                        color: itemColor,
-                        fontWeight: FontWeight.bold,
-                      ),
+                children: [
+                  Icon(icon, color: itemColor, size: 32.0),
+                  const SizedBox(height: 8.0),
+                  Text(
+                    textAlign: TextAlign.center,
+                    action,
+                    style: TextStyle(
+                      fontSize: 14.0,
+                      color: itemColor,
+                      fontWeight: FontWeight.bold,
                     ),
-                  ],
-                ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -380,9 +383,7 @@ class _ChatSectionItemState extends State<_ChatSectionItem> {
           children: [
             CircleAvatar(
               radius: 24,
-              backgroundImage: NetworkImage(
-                'https://via.placeholder.com/150',
-              ),
+              backgroundImage: NetworkImage('https://via.placeholder.com/150'),
             ),
             const SizedBox(width: 16.0),
             Expanded(
