@@ -1,0 +1,506 @@
+Processando a imagem em itens/sucrilhos.jpg
+
+
+========================================
+=== LISTA DE TEXTO BRUTO (Google Vision) ===
+========================================
+0: OFONTE DE VITAMINAS DO COMPLEXO B OSEM COLESTEROL COMO TODO CEREAL
+1: INFORMAÇÃO NUTRICIONAL Porção 30 g ( 3/4 de xícara )
+2: Valor energético
+3: Carboidratos
+4: Açúcares
+5: Proteinas
+6: Quantidade por porção
+7: 116 kcal
+8: 487 kJ
+9: 28 g . dos quais
+10: SVD ( • )
+11: 6
+12: 9
+13: .
+14: 12 g
+15: 1,19
+16: 1
+17: Gorduras totais
+18: 09. das quais
+19: O
+20: Gorduras saturadas
+21: 09
+22: о
+23: Goedaras trans
+24: 09
+25: Gorduras monoinsaturadas
+26: 09
+27: Gonduras pol - insaturadas
+28: 09
+29: "
+30: Colesterol
+31: 0mg
+32: Fibra alimentar
+33: 0,5.9
+34: 2
+35: Sódio
+36: 75 mg
+37: 3
+38: Feno
+39: 3,2 mg
+40: 23
+41: Zinco
+42: 2,2 mg
+43: 32
+44: Vitamina A
+45: 150 pg ER
+46: 25
+47: Vitamina C
+48: 9,0 mg
+49: 20
+50: Vitamina D
+51: 1,0 pg
+52: 20
+53: Vitamina 81
+54: 0,33 mg
+55: 27
+56: Vitamina B2
+57: 0,35 mg
+58: 27
+59: Niacina
+60: 4,5 mg
+61: 28
+62: Vitamina B6
+63: 0,39 mg
+64: 30
+65: Vitamina B12
+66: 0,809
+67: 33
+68: 5799
+69: 24
+70: Acido fólico
+71: % Valores Diários com base em uma dieta de 2.000 kcal ou 8.400 kl . Seus valores diários podem ser maiores ou menores dependendo de suas necessidades energéticas ** VD não estabeleddo Porções por pacote : 10
+72: INGREDIENTES : Milho , açúcar , malte , sal , ácido ascórbico e ascorbato de sódio ( vitamina C ) , niacina , ferro reduzido ( ferro ) , óxido de zinco ( zinco ) , palmitato de retinol ( vitamina A ) , maltodextrina , cianocobalamina ( vitamina B12 ) , colecalciferol ( vitamina D ) , cloridrato de piridoxina ( vitamina B6 ) , mononitrato de tiamina ( vitamina B1 ) , riboflavina ( vitamina B2 ) e folacina ( ácido fólico ) .
+73: CONTEM GLUTEN . ALERGICOS : CONTÉM DERIVADOS DE CEVADA . PODE CONTER AVEIA , SOJA E TRIGO .
+74: Manter em lugar fresco e seco .
+========================================
+
+-> Valor energetico: 116
+-> Carboidratos: 116.0g
+-> Proteinas: 116.0g
+
+ENVIANDO P CONTADOR ----> Calorias: 116 kcal, Acúcares: None
+============================================================
+============== PRÓXIMO!!! ==============
+============================================================
+
+Processando a imagem em itens/tabelaGenerica.jpg
+
+
+========================================
+=== LISTA DE TEXTO BRUTO (Google Vision) ===
+========================================
+0: INFORMAÇÃO NUTRICIONAL
+1: Porção 40g ( 4 Unidades )
+2: Quantidade por Porção
+3: % VD *
+4: Valor energético
+5: 76Kcal = 318kJ
+6: 4 %
+7: Carboidratos
+8: 10g
+9: 3 %
+10: Proteínas
+11: 2,6g
+12: 3 %
+13: Gorduras Totais
+14: 2,6g
+15: 5 %
+16: Gorduras Saturadas
+17: 1,1g
+18: 5 %
+19: Gorduras trans
+20: 0,3g
+21: **
+22: Fibra Alimentar
+23: Og
+24: 0 %
+25: Sódio
+26: 258mg
+27: 11 %
+28: * Valores diários de referência com base em uma dieta de 2000 kcal
+29: ou 8400kJ . Seus valores diários podem ser maiores ou menores dependendo de suas necessidades energéticas . ** VD não
+30: estabelecido
+========================================
+
+-> Valor energetico: 76
+-> Carboidratos: 10.0g
+
+ENVIANDO P CONTADOR ----> Calorias: 76 kcal, Acúcares: None
+============================================================
+============== PRÓXIMO!!! ==============
+============================================================
+
+Processando a imagem em itens/iogurte.jpeg
+
+
+========================================
+=== LISTA DE TEXTO BRUTO (Google Vision) ===
+========================================
+0: INFORMAÇÃO NUTRICIONAL
+1: Porple : 85 g ( 1 unidade )
+2: 100 g 85g
+3: Valor energético ( kcal )
+4: 73
+5: 62 J
+6: Carboidratos (
+7: 5 .
+8: 43 1
+9: Agicares totais ig
+10: 5
+11: 4,3
+12: 4
+13: 34 1
+14: Gorduras totais ( 5 )
+15: 4,1
+16: 3.5
+17: Side Ing
+18: Sorture saturadas ( g )
+19: 26
+20: 22
+21: 75
+22: 64
+23: Choo Img
+24: 145 123
+25: Mo corsim quanddades significativas de apa adoredus , gorduras trans e fibras almera Percentual de valores diários fomecidos pe
+========================================
+
+-> Valor energetico: 73
+-> Carboidratos: 5.0g
+
+ENVIANDO P CONTADOR ----> Calorias: 73 kcal, Acúcares: None
+============================================================
+============== PRÓXIMO!!! ==============
+============================================================
+
+Processando a imagem em itens/iogurte2.jpeg
+
+
+========================================
+=== LISTA DE TEXTO BRUTO (Google Vision) ===
+========================================
+0: INFORMAÇÃO NUTRICIONAL
+1: Pork : 150 g ( 1 unidade )
+2: 100 g 150g %
+3: Vor energético
+4: 59 90
+5: 5
+6: Carboidratos ( g )
+7: 6,1
+8: 9.2
+9: 3
+10: Apicares totais ( g )
+11: 8
+12: 9
+13: Agcares adicionados ( g ) 0
+14: 0
+15: 0
+16: 4
+17: 6
+18: 12
+19: 2,1
+20: 32
+21: $
+22: 주
+23: saturades (
+24: 13
+25: 1,9
+26: 10
+27: 0
+28: 0
+29: 0
+30: 63 54
+31: 144 216 22
+32: Thartal de valores dários formecidos pela p
+33: WYGRAL RECONSTITUIDO , LETE DESATA DATADO FERMENTO LACTIo cont
+34: COMERCIO DE LATICINS
+========================================
+
+-> Carboidratos: 6.1g
+
+ENVIANDO P CONTADOR ----> Calorias: None kcal, Acúcares: None
+============================================================
+============== PRÓXIMO!!! ==============
+============================================================
+
+Processando a imagem em itens/nutella.jpg
+
+
+========================================
+=== LISTA DE TEXTO BRUTO (Google Vision) ===
+========================================
+0: A COM nutella
+1: INFORMAÇÃO NUTRICIONAL Porção de 20 g ( 1 colher da sopa )
+2: Quantidade por porção
+3: 107 kcal 446 J
+4: VDC )
+5: utella
+6: MAGENS MERAMENTE AUSTRAS
+7: Energic
+8: Carboidra
+9: 12g
+10: P
+11: 2 %
+12: 130
+13: Gorduras Totals
+14: 629
+15: 176
+16: Gonduras Saturadas
+17: 2,19
+18: Gonduras Trans
+19: 09
+20: Fra Alimentar
+21: 26
+22: 050
+23: Sido
+24: REGESIRE
+25: 106
+26: 8,4
+27: " Nes dies de referência com bas
+28: 2000 klo 8.400 kJ . Seus valores dies podem ser malos ou menores dependendo de suas necesidad
+29: Fabricado no Brasil por FERRERO do BRASIL IND . DOC . ALIM . LTDA - Av . Ferrero 555 Boran - Pocos de Caldas - MG - BRASIL CEP : 37704-500 CNPIN'43.816.719 / 0001-08 . Indistria Bras
+========================================
+
+Não foi possível extrair os dados estruturados :(
+============================================================
+============== PRÓXIMO!!! ==============
+============================================================
+
+Processando a imagem em itens/nutella2.jpg
+
+
+========================================
+=== LISTA DE TEXTO BRUTO (Google Vision) ===
+========================================
+0: Carboidratos
+1: Valor Energético
+2: INFORMAÇÃO NUTRICIONAL Porção de 20 g ( 1 colher da sopa ) Quantidade por porção
+3: % VD ( * )
+4: 107 kcal 446 kJ
+5: 5 %
+6: =
+7: 4 %
+8: Proteínas
+9: 12g
+10: 2 %
+11: Gorduras Totais
+12: 1,3g
+13: 11 %
+14: Gorduras Trans
+15: Gorduras Saturadas
+16: 6,2g
+17: 10 %
+18: 2,1g
+19: Fibra Alimentar
+20: Og
+21: 2 %
+22: 0,6 g
+23: 1 %
+24: 8,4 mg
+25: Sódio
+26: VALORES DIÁRIOS DE REFERENCIA COM BASE EM UMA DIETA DE 2.000 kcal ou 8.400 kJ.SEUS VALORES DIÁRIOS PODEM SER MAIORES QU MENORES DEPENDENDO DE SUAS NECESSIDADES ENERGETICAS . VALOR DIÁRIO NÃO ESTABELECIDO INGREDIENTES : AÇÚCAR , ÓLEO VEGETAL ( PALMA ) , AVELAS ( 13 % ) , LEITE DESNATADO EM PO ( 87 % ) , CACAU EM PO PARCIALMENTE DESENGORDURADO ( 7,4 % ) , EMULSIFICANTE ALERGICOS : CONTEM AVELAS E DERIVADOS DE LEITE E SOJA . CONTEM LACTOSE . NÃO CONTÉM GLUTEN
+27: LECITINAS , AROMATIZANTE . COMPONENTES DO LEITE : 8,7 % .
+28: VALIDO ATE
+========================================
+
+-> Valor energetico: 20
+-> Carboidratos: 20.0g
+
+ENVIANDO P CONTADOR ----> Calorias: 20 kcal, Acúcares: None
+============================================================
+============== PRÓXIMO!!! ==============
+============================================================
+
+Processando a imagem em itens/goiabada.jpg
+
+
+========================================
+=== LISTA DE TEXTO BRUTO (Google Vision) ===
+========================================
+0: INFORMAÇÃO NUTRICIONAL Porção de 40 g ( 1 fatia )
+1: Quantidade por porção
+2: Valor energético Carboidratos
+3: % VD
+4: 131 kcal = 550 kJ
+5: 7
+6: 32 g , dos quais :
+7: 11
+8: Açúcar adicionado
+9: 25 g
+10: **
+11: ( Sacarose )
+12: Açúcar da fruta
+13: 79
+14: **
+15: ( Frutose )
+16: Proteínas
+17: 0,7 g
+18: 1
+19: Fibra Alimentar
+20: 3,4 g
+21: 14
+22: Potássio
+23: Vitamina A
+24: Vitamina C
+25: " Não contém quantidade significativa de gorduras totais , gorduras saturadas , gorduras trans e sódio " .
+26: 96 με
+27: 16
+28: 20 mg
+29: 44
+30: 110 mg
+31: **
+========================================
+
+-> Valor energetico: 131
+-> Carboidratos: 131.0g
+
+ENVIANDO P CONTADOR ----> Calorias: 131 kcal, Acúcares: None
+============================================================
+============== PRÓXIMO!!! ==============
+============================================================
+
+Processando a imagem em itens/monster0ac.jpg
+
+
+========================================
+=== LISTA DE TEXTO BRUTO (Google Vision) ===
+========================================
+0: INFORMAÇÃO NUTRICIONAL PORÇÃO DE 200ml ( 1 co QUANTIDADE POR PORÇÃO
+1: VALOR ENERGETICO
+2: % VD
+3: 11 kcal = 46 kJ
+4: 1
+5: CARBOIDRATOS
+6: 9
+7: 2,7 g , DOS QUAIS :
+8: 1
+9: AÇÚCARES
+10: Og
+11: "
+12: ERITRITOL
+13: 1,0g
+14: SODIO
+15: 6
+16: 152 mg
+17: 100
+18: VITAMINA B3 ( niacina )
+19: 16 mg
+20: VITAMINA B5
+21: 100
+22: ( ácido pantotenico )
+23: 5,0 mg
+24: 100
+25: VITAMINA B6 ( piridoxina )
+26: 1,3 mg
+27: VITAMINA B12
+28: 100
+29: ( cianocobalamina )
+30: 2,4 pg
+31: TAURINA
+32: 800 mg
+33: CAFEINA
+34: 65 mg
+35: INOSITOL
+36: GLUCORONOLACTONA
+37: 4,2 mg
+38: 4,2 mg
+39: Não contán
+40: ninas , gordurss
+========================================
+
+-> Valor energetico: 11
+-> Carboidratos: 9.0g
+
+ENVIANDO P CONTADOR ----> Calorias: 11 kcal, Acúcares: None
+============================================================
+============== PRÓXIMO!!! ==============
+============================================================
+
+Processando a imagem em itens/nesquick.jpg
+
+
+========================================
+=== LISTA DE TEXTO BRUTO (Google Vision) ===
+========================================
+0: Quantity per portion 13.5g / Cantidad por porción
+1: 13.5g
+2: NESQUIK + 25
+3: Semi - Skimme
+4: Quantity per packaging 29 /
+5: Porciones por envase
+6: Per / Por 13.5g NESQUIK
+7: % DV / VD *** Milk / leche
+8: semidescrema
+9: Energy Energia
+10: 52.00 / 217.71 ( kcal / kJ )
+11: 3 %
+12: 177.00 / 741.00
+13: Carbohydrates / Carbohidratos
+14: 12.00g
+15: 4 %
+16: 24.00g
+17: Total Sugars / Azúcares Totales
+18: 10.60g
+19: 12 % ( * ) 23.309
+20: Protein / Proteínas
+21: 0.529
+22: 1 %
+23: 8.80g
+24: Total Fat / Grasa Total
+25: 0.00g
+26: 0 %
+27: 5.50g
+28: Saturated Fat / Grasa Saturada
+29: 0.00g
+30: 0 %
+31: 3.30g
+32: Trans Fatty Acids / Grasa Trans
+33: 9
+34: 0.009
+35: 0.00g
+36: Fiber / Fibra Dietética
+37: 0.70g
+38: 3 %
+39: 0.70g
+40: Sodium / Sodlo
+41: 4.00mg
+42: 8 %
+43: 122.00mg
+44: Glcium / Calcio
+45: 92.00mg
+46: 9 %
+47: 392.00mg
+48: Tron / Hierro
+49: 3.20mg
+50: 23 %
+51: 3.30mg
+52: Vitamin B1 / Vitamina B1
+53: 0.23mg
+54: 19 %
+55: 0.30mg
+56: Vitamin C / Vitamina C
+57: 15.00mg
+58: 33 %
+59: 15.50mg
+60: Vitamin D Vitamina D
+61: 1.87pg
+62: 37 %
+63: 1.90μg
+========================================
+
+-> Valor energetico: 52
+-> Carboidratos: 12.0g
+-> Acucares: 10.6g
+-> Proteinas: 0.5g
+
+ENVIANDO P CONTADOR ----> Calorias: 52 kcal, Acúcares: 10.6g
+============================================================
+============== PRÓXIMO!!! ==============
+============================================================
+

@@ -1,0 +1,573 @@
+processando a imagem em sucrilhos.jpg
+
+
+========================================
+=== RESULTADOS DETALHADOS DO OCR (92 blocos) ===
+========================================
+
+Bloco #01 [BAIXA]
+  ├─ Texto....: O[OMIEDE VID
+  ├─ Confiança: 16.39%
+  └─ Coord....: Topo-Esq [35, 1] -> Base-Dir [141, 17]
+----------------------------------------
+Bloco #02 [BAIXA]
+  ├─ Texto....: (onueXo
+  ├─ Confiança: 6.92%
+  └─ Coord....: Topo-Esq [203, 3] -> Base-Dir [271, 17]
+----------------------------------------
+Bloco #03 [BAIXA]
+  ├─ Texto....: OSuGOLESIGROJCOYOIODOGRED
+  ├─ Confiança: 2.71%
+  └─ Coord....: Topo-Esq [37, 14] -> Base-Dir [281, 34]
+----------------------------------------
+Bloco #04 [BAIXA]
+  ├─ Texto....: INFORMACAO NUTRICionAl
+  ├─ Confiança: 17.44%
+  └─ Coord....: Topo-Esq [36, 39] -> Base-Dir [294, 64]
+----------------------------------------
+Bloco #05 [BAIXA]
+  ├─ Texto....: Porsso 30 9 (3/4 Bc xicars)
+  ├─ Confiança: 15.29%
+  └─ Coord....: Topo-Esq [44, 60] -> Base-Dir [284, 84]
+----------------------------------------
+Bloco #06 [BAIXA]
+  ├─ Texto....: Qolass DyDae
+  ├─ Confiança: 0.52%
+  └─ Coord....: Topo-Esq [119, 87] -> Base-Dir [241, 103]
+----------------------------------------
+Bloco #07 [BAIXA]
+  ├─ Texto....: 2vd
+  ├─ Confiança: 2.26%
+  └─ Coord....: Topo-Esq [263, 87] -> Base-Dir [309, 101]
+----------------------------------------
+Bloco #08 [BAIXA]
+  ├─ Texto....: Velonengre)
+  ├─ Confiança: 1.75%
+  └─ Coord....: Topo-Esq [15, 105] -> Base-Dir [105, 119]
+----------------------------------------
+Bloco #09 [BAIXA]
+  ├─ Texto....: USza4
+  ├─ Confiança: 0.63%
+  └─ Coord....: Topo-Esq [165, 105] -> Base-Dir [209, 119]
+----------------------------------------
+Bloco #10 [BAIXA]
+  ├─ Texto....: 7
+  ├─ Confiança: 18.70%
+  └─ Coord....: Topo-Esq [215, 103] -> Base-Dir [251, 119]
+----------------------------------------
+Bloco #11 [BAIXA]
+  ├─ Texto....: Carcoldar
+  ├─ Confiança: 1.58%
+  └─ Coord....: Topo-Esq [15, 119] -> Base-Dir [85, 135]
+----------------------------------------
+Bloco #12 [BAIXA]
+  ├─ Texto....: 29
+  ├─ Confiança: 28.57%
+  └─ Coord....: Topo-Esq [169, 119] -> Base-Dir [199, 135]
+----------------------------------------
+Bloco #13 [BAIXA]
+  ├─ Texto....: ASuosoes
+  ├─ Confiança: 0.37%
+  └─ Coord....: Topo-Esq [23, 135] -> Base-Dir [73, 149]
+----------------------------------------
+Bloco #14 [BAIXA]
+  ├─ Texto....: 09
+  ├─ Confiança: 12.39%
+  └─ Coord....: Topo-Esq [193, 135] -> Base-Dir [223, 151]
+----------------------------------------
+Bloco #15 [BAIXA]
+  ├─ Texto....: Noto
+  ├─ Confiança: 0.89%
+  └─ Coord....: Topo-Esq [15, 151] -> Base-Dir [67, 165]
+----------------------------------------
+Bloco #16 [BAIXA]
+  ├─ Texto....: Gorouros{o1n
+  ├─ Confiança: 1.15%
+  └─ Coord....: Topo-Esq [13, 164] -> Base-Dir [98, 178]
+----------------------------------------
+Bloco #17 [OK]
+  ├─ Texto....: 09
+  ├─ Confiança: 66.07%
+  └─ Coord....: Topo-Esq [173, 165] -> Base-Dir [197, 181]
+----------------------------------------
+Bloco #18 [BAIXA]
+  ├─ Texto....: Gan
+  ├─ Confiança: 8.35%
+  └─ Coord....: Topo-Esq [23, 179] -> Base-Dir [69, 195]
+----------------------------------------
+Bloco #19 [BAIXA]
+  ├─ Texto....: Gon
+  ├─ Confiança: 8.43%
+  └─ Coord....: Topo-Esq [23, 195] -> Base-Dir [97, 209]
+----------------------------------------
+Bloco #20 [BAIXA]
+  ├─ Texto....: Goyncencare8n
+  ├─ Confiança: 0.44%
+  └─ Coord....: Topo-Esq [23, 211] -> Base-Dir [151, 225]
+----------------------------------------
+Bloco #21 [BAIXA]
+  ├─ Texto....: Gaangaan
+  ├─ Confiança: 0.20%
+  └─ Coord....: Topo-Esq [23, 225] -> Base-Dir [143, 241]
+----------------------------------------
+Bloco #22 [BAIXA]
+  ├─ Texto....: (oe
+  ├─ Confiança: 25.79%
+  └─ Coord....: Topo-Esq [23, 241] -> Base-Dir [71, 255]
+----------------------------------------
+Bloco #23 [BAIXA]
+  ├─ Texto....: dauetar
+  ├─ Confiança: 0.30%
+  └─ Coord....: Topo-Esq [43, 257] -> Base-Dir [99, 271]
+----------------------------------------
+Bloco #24 [BAIXA]
+  ├─ Texto....: 1
+  ├─ Confiança: 25.29%
+  └─ Coord....: Topo-Esq [191, 257] -> Base-Dir [213, 269]
+----------------------------------------
+Bloco #25 [BAIXA]
+  ├─ Texto....: sodo
+  ├─ Confiança: 34.35%
+  └─ Coord....: Topo-Esq [13, 271] -> Base-Dir [47, 285]
+----------------------------------------
+Bloco #26 [OK]
+  ├─ Texto....: 19
+  ├─ Confiança: 57.93%
+  └─ Coord....: Topo-Esq [205, 273] -> Base-Dir [227, 287]
+----------------------------------------
+Bloco #27 [BAIXA]
+  ├─ Texto....: Kno
+  ├─ Confiança: 9.24%
+  └─ Coord....: Topo-Esq [15, 287] -> Base-Dir [45, 299]
+----------------------------------------
+Bloco #28 [BAIXA]
+  ├─ Texto....: ig
+  ├─ Confiança: 23.78%
+  └─ Coord....: Topo-Esq [187, 285] -> Base-Dir [229, 301]
+----------------------------------------
+Bloco #29 [BAIXA]
+  ├─ Texto....: Gnco
+  ├─ Confiança: 39.83%
+  └─ Coord....: Topo-Esq [15, 301] -> Base-Dir [47, 315]
+----------------------------------------
+Bloco #30 [BAIXA]
+  ├─ Texto....: Ga
+  ├─ Confiança: 1.45%
+  └─ Coord....: Topo-Esq [35, 317] -> Base-Dir [77, 331]
+----------------------------------------
+Bloco #31 [BAIXA]
+  ├─ Texto....: otaer
+  ├─ Confiança: 2.96%
+  └─ Coord....: Topo-Esq [179, 317] -> Base-Dir [237, 333]
+----------------------------------------
+Bloco #32 [BAIXA]
+  ├─ Texto....: 90m9
+  ├─ Confiança: 25.66%
+  └─ Coord....: Topo-Esq [185, 329] -> Base-Dir [230, 348]
+----------------------------------------
+Bloco #33 [BAIXA]
+  ├─ Texto....: ue
+  ├─ Confiança: 2.13%
+  └─ Coord....: Topo-Esq [23, 347] -> Base-Dir [65, 361]
+----------------------------------------
+Bloco #34 [BAIXA]
+  ├─ Texto....: 707o
+  ├─ Confiança: 9.29%
+  └─ Coord....: Topo-Esq [189, 347] -> Base-Dir [227, 363]
+----------------------------------------
+Bloco #35 [BAIXA]
+  ├─ Texto....: 1n289
+  ├─ Confiança: 0.68%
+  └─ Coord....: Topo-Esq [27, 361] -> Base-Dir [81, 375]
+----------------------------------------
+Bloco #36 [BAIXA]
+  ├─ Texto....: 0959
+  ├─ Confiança: 2.73%
+  └─ Coord....: Topo-Esq [185, 361] -> Base-Dir [231, 377]
+----------------------------------------
+Bloco #37 [BAIXA]
+  ├─ Texto....: Pni9
+  ├─ Confiança: 3.23%
+  └─ Coord....: Topo-Esq [29, 377] -> Base-Dir [81, 391]
+----------------------------------------
+Bloco #38 [BAIXA]
+  ├─ Texto....: 03S79
+  ├─ Confiança: 10.55%
+  └─ Coord....: Topo-Esq [184, 375] -> Base-Dir [231, 393]
+----------------------------------------
+Bloco #39 [BAIXA]
+  ├─ Texto....: Palea)
+  ├─ Confiança: 1.97%
+  └─ Coord....: Topo-Esq [29, 407] -> Base-Dir [83, 421]
+----------------------------------------
+Bloco #40 [BAIXA]
+  ├─ Texto....: 01909
+  ├─ Confiança: 5.98%
+  └─ Coord....: Topo-Esq [185, 407] -> Base-Dir [231, 421]
+----------------------------------------
+Bloco #41 [BAIXA]
+  ├─ Texto....: si98u
+  ├─ Confiança: 0.74%
+  └─ Coord....: Topo-Esq [29, 423] -> Base-Dir [87, 437]
+----------------------------------------
+Bloco #42 [BAIXA]
+  ├─ Texto....: 929
+  ├─ Confiança: 6.01%
+  └─ Coord....: Topo-Esq [185, 423] -> Base-Dir [229, 439]
+----------------------------------------
+Bloco #43 [BAIXA]
+  ├─ Texto....: 822
+  ├─ Confiança: 13.31%
+  └─ Coord....: Topo-Esq [23, 437] -> Base-Dir [49, 451]
+----------------------------------------
+Bloco #44 [BAIXA]
+  ├─ Texto....: 285
+  ├─ Confiança: 7.68%
+  └─ Coord....: Topo-Esq [28, 456] -> Base-Dir [78, 484]
+----------------------------------------
+Bloco #45 [BAIXA]
+  ├─ Texto....: Duocom
+  ├─ Confiança: 7.51%
+  └─ Coord....: Topo-Esq [75, 459] -> Base-Dir [137, 473]
+----------------------------------------
+Bloco #46 [BAIXA]
+  ├─ Texto....: Umg 8tu82utal
+  ├─ Confiança: 0.24%
+  └─ Coord....: Topo-Esq [181, 457] -> Base-Dir [301, 473]
+----------------------------------------
+Bloco #47 [BAIXA]
+  ├─ Texto....: Su
+  ├─ Confiança: 21.13%
+  └─ Coord....: Topo-Esq [79, 469] -> Base-Dir [107, 483]
+----------------------------------------
+Bloco #48 [BAIXA]
+  ├─ Texto....: Hor Gio Paa
+  ├─ Confiança: 0.23%
+  └─ Coord....: Topo-Esq [111, 469] -> Base-Dir [241, 485]
+----------------------------------------
+Bloco #49 [BAIXA]
+  ├─ Texto....: on
+  ├─ Confiança: 3.42%
+  └─ Coord....: Topo-Esq [24, 484] -> Base-Dir [58, 492]
+----------------------------------------
+Bloco #50 [BAIXA]
+  ├─ Texto....: Gons
+  ├─ Confiança: 10.54%
+  └─ Coord....: Topo-Esq [57, 481] -> Base-Dir [101, 495]
+----------------------------------------
+Bloco #51 [BAIXA]
+  ├─ Texto....: 8quncnun8 
+  ├─ Confiança: 0.56%
+  └─ Coord....: Topo-Esq [123, 481] -> Base-Dir [231, 495]
+----------------------------------------
+Bloco #52 [BAIXA]
+  ├─ Texto....: cnarorooat
+  ├─ Confiança: 0.54%
+  └─ Coord....: Topo-Esq [228, 479] -> Base-Dir [291, 498]
+----------------------------------------
+Bloco #53 [BAIXA]
+  ├─ Texto....: YDn
+  ├─ Confiança: 10.70%
+  └─ Coord....: Topo-Esq [27, 493] -> Base-Dir [69, 507]
+----------------------------------------
+Bloco #54 [BAIXA]
+  ├─ Texto....: 4o
+  ├─ Confiança: 12.06%
+  └─ Coord....: Topo-Esq [77, 491] -> Base-Dir [101, 505]
+----------------------------------------
+Bloco #55 [BAIXA]
+  ├─ Texto....: 080
+  ├─ Confiança: 27.81%
+  └─ Coord....: Topo-Esq [109, 493] -> Base-Dir [135, 505]
+----------------------------------------
+Bloco #56 [BAIXA]
+  ├─ Texto....: Aoro po Pxorer 80
+  ├─ Confiança: 0.05%
+  └─ Coord....: Topo-Esq [13, 503] -> Base-Dir [129, 519]
+----------------------------------------
+Bloco #57 [BAIXA]
+  ├─ Texto....: ingrcoienies: Muno
+  ├─ Confiança: 11.68%
+  └─ Coord....: Topo-Esq [17, 539] -> Base-Dir [153, 553]
+----------------------------------------
+Bloco #58 [BAIXA]
+  ├─ Texto....: Fune
+  ├─ Confiança: 5.50%
+  └─ Coord....: Topo-Esq [203, 539] -> Base-Dir [241, 553]
+----------------------------------------
+Bloco #59 [BAIXA]
+  ├─ Texto....: 4880
+  ├─ Confiança: 15.89%
+  └─ Coord....: Topo-Esq [269, 539] -> Base-Dir [305, 553]
+----------------------------------------
+Bloco #60 [BAIXA]
+  ├─ Texto....: seroko
+  ├─ Confiança: 13.12%
+  └─ Coord....: Topo-Esq [23, 551] -> Base-Dir [73, 565]
+----------------------------------------
+Bloco #61 [BAIXA]
+  ├─ Texto....: Pe
+  ├─ Confiança: 0.82%
+  └─ Coord....: Topo-Esq [82, 554] -> Base-Dir [106, 562]
+----------------------------------------
+Bloco #62 [BAIXA]
+  ├─ Texto....: roro &
+  ├─ Confiança: 12.31%
+  └─ Coord....: Topo-Esq [105, 551] -> Base-Dir [153, 565]
+----------------------------------------
+Bloco #63 [BAIXA]
+  ├─ Texto....: saom
+  ├─ Confiança: 5.02%
+  └─ Coord....: Topo-Esq [152, 538] -> Base-Dir [206, 566]
+----------------------------------------
+Bloco #64 [BAIXA]
+  ├─ Texto....: Omn @
+  ├─ Confiança: 3.22%
+  └─ Coord....: Topo-Esq [199, 551] -> Base-Dir [257, 565]
+----------------------------------------
+Bloco #65 [BAIXA]
+  ├─ Texto....: Go
+  ├─ Confiança: 0.49%
+  └─ Coord....: Topo-Esq [270, 552] -> Base-Dir [292, 560]
+----------------------------------------
+Bloco #66 [BAIXA]
+  ├─ Texto....: Jcno
+  ├─ Confiança: 4.17%
+  └─ Coord....: Topo-Esq [17, 563] -> Base-Dir [49, 575]
+----------------------------------------
+Bloco #67 [BAIXA]
+  ├─ Texto....: rodundo(crro)
+  ├─ Confiança: 12.81%
+  └─ Coord....: Topo-Esq [53, 560] -> Base-Dir [155, 578]
+----------------------------------------
+Bloco #68 [BAIXA]
+  ├─ Texto....: oriao &
+  ├─ Confiança: 18.32%
+  └─ Coord....: Topo-Esq [159, 561] -> Base-Dir [217, 577]
+----------------------------------------
+Bloco #69 [BAIXA]
+  ├─ Texto....: Anco Giro
+  ├─ Confiança: 1.34%
+  └─ Coord....: Topo-Esq [221, 563] -> Base-Dir [297, 577]
+----------------------------------------
+Bloco #70 [BAIXA]
+  ├─ Texto....: rhuco &
+  ├─ Confiança: 2.07%
+  └─ Coord....: Topo-Esq [35, 573] -> Base-Dir [95, 587]
+----------------------------------------
+Bloco #71 [BAIXA]
+  ├─ Texto....: An81 (uming
+  ├─ Confiança: 0.15%
+  └─ Coord....: Topo-Esq [107, 573] -> Base-Dir [195, 587]
+----------------------------------------
+Bloco #72 [BAIXA]
+  ├─ Texto....: monodou
+  ├─ Confiança: 11.01%
+  └─ Coord....: Topo-Esq [219, 573] -> Base-Dir [283, 587]
+----------------------------------------
+Bloco #73 [BAIXA]
+  ├─ Texto....: Qcorodun
+  ├─ Confiança: 4.39%
+  └─ Coord....: Topo-Esq [17, 585] -> Base-Dir [99, 599]
+----------------------------------------
+Bloco #74 [BAIXA]
+  ├─ Texto....: 802)
+  ├─ Confiança: 8.11%
+  └─ Coord....: Topo-Esq [187, 585] -> Base-Dir [217, 597]
+----------------------------------------
+Bloco #75 [BAIXA]
+  ├─ Texto....: (oka
+  ├─ Confiança: 3.55%
+  └─ Coord....: Topo-Esq [227, 585] -> Base-Dir [281, 599]
+----------------------------------------
+Bloco #76 [BAIXA]
+  ├─ Texto....: (umloa 0) dodorato 8
+  ├─ Confiança: 2.87%
+  └─ Coord....: Topo-Esq [17, 595] -> Base-Dir [165, 609]
+----------------------------------------
+Bloco #77 [BAIXA]
+  ├─ Texto....: Cineosi(mins
+  ├─ Confiança: 0.80%
+  └─ Coord....: Topo-Esq [164, 591] -> Base-Dir [277, 611]
+----------------------------------------
+Bloco #78 [BAIXA]
+  ├─ Texto....: nontro 80abn
+  ├─ Confiança: 0.91%
+  └─ Coord....: Topo-Esq [34, 605] -> Base-Dir [139, 621]
+----------------------------------------
+Bloco #79 [BAIXA]
+  ├─ Texto....: Aas
+  ├─ Confiança: 0.28%
+  └─ Coord....: Topo-Esq [158, 608] -> Base-Dir [210, 616]
+----------------------------------------
+Bloco #80 [BAIXA]
+  ├─ Texto....: Gu2 ooiu
+  ├─ Confiança: 9.35%
+  └─ Coord....: Topo-Esq [213, 607] -> Base-Dir [281, 621]
+----------------------------------------
+Bloco #81 [BAIXA]
+  ├─ Texto....: r
+  ├─ Confiança: 11.57%
+  └─ Coord....: Topo-Esq [32, 620] -> Base-Dir [56, 628]
+----------------------------------------
+Bloco #82 [BAIXA]
+  ├─ Texto....: l
+  ├─ Confiança: 4.64%
+  └─ Coord....: Topo-Esq [104, 620] -> Base-Dir [138, 628]
+----------------------------------------
+Bloco #83 [BAIXA]
+  ├─ Texto....: (ooo(oiko)
+  ├─ Confiança: 5.95%
+  └─ Coord....: Topo-Esq [147, 617] -> Base-Dir [223, 633]
+----------------------------------------
+Bloco #84 [BAIXA]
+  ├─ Texto....: ConTem GlUTeiL aleRgkos: (onte Dernados
+  ├─ Confiança: 1.47%
+  └─ Coord....: Topo-Esq [19, 635] -> Base-Dir [303, 649]
+----------------------------------------
+Bloco #85 [BAIXA]
+  ├─ Texto....: De Cevada Fode (ohter Avel Soiae irco
+  ├─ Confiança: 2.23%
+  └─ Coord....: Topo-Esq [27, 647] -> Base-Dir [295, 661]
+----------------------------------------
+Bloco #86 [BAIXA]
+  ├─ Texto....: Manlerem luga Irero
+  ├─ Confiança: 2.60%
+  └─ Coord....: Topo-Esq [57, 671] -> Base-Dir [217, 687]
+----------------------------------------
+Bloco #87 [BAIXA]
+  ├─ Texto....: Saco
+  ├─ Confiança: 0.98%
+  └─ Coord....: Topo-Esq [227, 671] -> Base-Dir [263, 683]
+----------------------------------------
+Bloco #88 [BAIXA]
+  ├─ Texto....: 149
+  ├─ Confiança: 14.70%
+  └─ Coord....: Topo-Esq [187, 299] -> Base-Dir [227, 317]
+----------------------------------------
+Bloco #89 [BAIXA]
+  ├─ Texto....: 199
+  ├─ Confiança: 2.18%
+  └─ Coord....: Topo-Esq [187, 389] -> Base-Dir [227, 407]
+----------------------------------------
+Bloco #90 [BAIXA]
+  ├─ Texto....: Aco
+  ├─ Confiança: 2.96%
+  └─ Coord....: Topo-Esq [47, 435] -> Base-Dir [75, 448]
+----------------------------------------
+Bloco #91 [BAIXA]
+  ├─ Texto....: 8
+  ├─ Confiança: 15.32%
+  └─ Coord....: Topo-Esq [190, 434] -> Base-Dir [224, 454]
+----------------------------------------
+Bloco #92 [BAIXA]
+  ├─ Texto....: oa
+  ├─ Confiança: 2.97%
+  └─ Coord....: Topo-Esq [135, 456] -> Base-Dir [161, 472]
+----------------------------------------
+
+========================================
+=== LISTA DE TEXTO BRUTO (Para Regex) ===
+========================================
+0: O[OMIEDE VID
+1: (onueXo
+2: OSuGOLESIGROJCOYOIODOGRED
+3: INFORMACAO NUTRICionAl
+4: Porsso 30 9 (3/4 Bc xicars)
+5: Qolass DyDae
+6: 2vd
+7: Velonengre)
+8: USza4
+9: 7
+10: Carcoldar
+11: 29
+12: ASuosoes
+13: 09
+14: Noto
+15: Gorouros{o1n
+16: 09
+17: Gan
+18: Gon
+19: Goyncencare8n
+20: Gaangaan
+21: (oe
+22: dauetar
+23: 1
+24: sodo
+25: 19
+26: Kno
+27: ig
+28: Gnco
+29: Ga
+30: otaer
+31: 90m9
+32: ue
+33: 707o
+34: 1n289
+35: 0959
+36: Pni9
+37: 03S79
+38: Palea)
+39: 01909
+40: si98u
+41: 929
+42: 822
+43: 285
+44: Duocom
+45: Umg 8tu82utal
+46: Su
+47: Hor Gio Paa
+48: on
+49: Gons
+50: 8quncnun8 
+51: cnarorooat
+52: YDn
+53: 4o
+54: 080
+55: Aoro po Pxorer 80
+56: ingrcoienies: Muno
+57: Fune
+58: 4880
+59: seroko
+60: Pe
+61: roro &
+62: saom
+63: Omn @
+64: Go
+65: Jcno
+66: rodundo(crro)
+67: oriao &
+68: Anco Giro
+69: rhuco &
+70: An81 (uming
+71: monodou
+72: Qcorodun
+73: 802)
+74: (oka
+75: (umloa 0) dodorato 8
+76: Cineosi(mins
+77: nontro 80abn
+78: Aas
+79: Gu2 ooiu
+80: r
+81: l
+82: (ooo(oiko)
+83: ConTem GlUTeiL aleRgkos: (onte Dernados
+84: De Cevada Fode (ohter Avel Soiae irco
+85: Manlerem luga Irero
+86: Saco
+87: 149
+88: 199
+89: Aco
+90: 8
+91: oa
+========================================
+
+-> Carboidratos: 29.0
+
+-> Acucares: 8.0
+
+ENVIANDO P CONTADOR ----> calorias == None kcal, acucares == 8.0
+
+
+ ressss: {'carboidratos': '29.0', 'acucares': '8.0'}
